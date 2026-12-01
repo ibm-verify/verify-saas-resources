@@ -1,0 +1,92 @@
+info:
+  name: Retrieves all supporting data for a given application
+  type: http
+  seq: 15
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/applications/:applicationId/supportingdata"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: referenceType
+      value: string
+      type: query
+      description: Type of objects to be returned in the supporting data response. This can take any value returned in the 'type' attribute of response e.g. 'profile', 'permissionSet', 'account' etc
+      disabled: true
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: Unique identifier of an application
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/supportingdata"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "resources": [
+              {
+                "displayName": "string",
+                "id": "string",
+                "type": "string",
+                "meta": {
+                  "resourceType": "string"
+                },
+                "schemas": [
+                  "string"
+                ]
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/supportingdata"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/applications/{applicationId}/supportingdata`
+
+  manageAppAccessAdmin (Manage application lifecycle) or manageAppAccessOwner (Manage application entitlements)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getreconsupportingdata)

@@ -1,0 +1,6 @@
+info:
+  name: Entitlement Management
+  type: folder
+
+request:
+  auth: inherit

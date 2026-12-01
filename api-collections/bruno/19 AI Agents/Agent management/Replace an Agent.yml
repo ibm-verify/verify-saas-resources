@@ -1,0 +1,135 @@
+info:
+  name: Replace an Agent
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/Agents/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{agent_id}}"
+      type: path
+      description: Unique identifier of the agent (UUID)
+  body:
+    type: json
+    data: |-
+      {
+        "displayName": "Production API Service",
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:ibm:2.0:Agent"
+        ],
+        "status": "ACTIVE",
+        "description": "API service for production workloads",
+        "externalIds": [
+          "ext-agent-123",
+          "legacy-id-456"
+        ],
+        "owners": [
+          {
+            "value": "user-123",
+            "type": "User",
+            "$ref": "/cdprofilemgmt/v2.0/Users/user-123",
+            "display": "John Doe"
+          }
+        ],
+        "tags": [
+          "production",
+          "api-service"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/Agents/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/Agents/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/Agents/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/Agents/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /v1.0/Agents/{id}`
+
+  Fully replaces an agent (SCIM 2.0 PUT). Immutable fields (`id`, `meta`) are ignored. **Entitlements:** - `tenantAdmin` — full access (all operations) - `agentOwner` — full create, read, update, and delete access, and status changes - `writeAgents` — update metadata only; cannot change status - `manageAgentStatus` — update status only; all other fields must match existing values
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `schemas` | array of string | yes | **REQUIRED** - SCIM schema URIs; sent in this request |
+  | `displayName` | string | yes | **REQUIRED** - Human-readable name for the agent. Must be unique within tenant. Max 255 characters.; sent in this request |
+  | `status` | string | no | Agent status. Optional in PUT — if not provided, defaults to `UNDER_REVIEW`.; one of `ACTIVE`, `SUSPENDED`, `UNDER_REVIEW`; sent in this request |
+  | `description` | string | no | Detailed description of the agent's purpose (optional). Max 1024 characters.; sent in this request |
+  | `externalIds` | array of string | no | External identifiers from source systems (optional). Each externalId must be unique within the tenant. Max 10 items, each max 128 chars.; sent in this request |
+  | `owners` | array of object | no | Owner user IDs (optional).; fields: `value`, `type`, `$ref`, `display`; sent in this request |
+  | `tags` | array of string | no | Custom tags for categorization (optional).; sent in this request |
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/put_v1-0-agents-id)

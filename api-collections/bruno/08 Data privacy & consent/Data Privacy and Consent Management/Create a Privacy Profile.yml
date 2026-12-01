@@ -1,0 +1,86 @@
+info:
+  name: Create a Privacy Profile
+  type: http
+  seq: 31
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/privacy/profiles"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "string",
+        "purposes": [
+          {
+            "id": "string",
+            "accessTypes": [
+              {
+                "id": "string",
+                "approvalRequired": false
+              }
+            ],
+            "attributes": [
+              {
+                "accessTypes": [],
+                "id": "string"
+              }
+            ]
+          }
+        ],
+        "id": "string",
+        "description": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/profiles"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /config/v1.0/privacy/profiles`
+
+  Use this API to create a privacy profile. Entitlements required: managePrivacyProfile (Manage privacy profiles)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Unique name of the privacy profile.; sent in this request |
+  | `purposes` | array of object | yes | Array of purposes; fields: `id`, `accessTypes`, `attributes`; sent in this request |
+  | `id` | string | no | An Identifier, will be generated if not provided.; sent in this request |
+  | `description` | string | no | An optional description of the privacy profile; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/postprofileid)

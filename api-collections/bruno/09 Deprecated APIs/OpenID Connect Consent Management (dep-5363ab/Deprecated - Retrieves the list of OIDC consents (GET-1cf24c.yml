@@ -1,0 +1,121 @@
+info:
+  name: Deprecated - Retrieves the list of OIDC consents (GET /v1.0/consents)
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/consents"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. Use the following query parameters: count - Defines the total number of results that are returned from the data store. The maximum value is 1000...."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Sorts the returned results. Each attribute must be prefixed with either + for ascending or - for descending. Use a comma (,) to separate multiple attributes. Note : If you are not using the Swagger..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Returns results based on the search criteria. Valid operators for strings are =, !=, and contains. Use double quotation marks for the search values. Valid operators for booleans are = and ! Valid...
+      disabled: true
+    - name: base
+      value: string
+      type: query
+      description: Applies a base criteria to the search. Valid operators for strings are = , != and contains. Use double quotation marks for the search values. Valid operators for booleans are = and ! Valid operators...
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "Displays results based on the filter criteria. Filter values are inclusive or exclusive only. They cannot be combined. Use a comma (,) to separate multiple filter parameters. Note : If you are not..."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/consents"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "limit": 0,
+            "page": 0,
+            "total": 0,
+            "consents": [
+              {
+                "id": "52a3374e-604b-4d8a-bedb-a51ceb96389b",
+                "appId": "2919856898870752436",
+                "category": "application",
+                "clientId": "6f1bdd22-eb94-456d-b2c3-ae97181053a3",
+                "clientName": "string",
+                "name": "string",
+                "preferred_username": "string",
+                "realmName": "cloudIdentityRealm",
+                "username": "string",
+                "entitlements": [
+                  "string"
+                ],
+                "entitlementLabels": [
+                  "string"
+                ],
+                "scopes": [
+                  "string"
+                ]
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/consents"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/consents`
+
+  Deprecated: This API is deprecated and will be removed after June 2022. Migrate OIDC applications to Advanced consent type and start using the Data Privacy and Consent Management APIs. Retrieves the list of OIDC or OAuth consents that belongs to this tenant. Entitlements required: readOidcConsents (Read OIDC and OAuth consents) or manageOidcConsents (Manage OIDC and OAuth consents)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/readconsents_0)

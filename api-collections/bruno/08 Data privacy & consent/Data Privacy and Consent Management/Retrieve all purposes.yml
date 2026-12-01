@@ -1,0 +1,93 @@
+info:
+  name: Retrieve all purposes
+  type: http
+  seq: 2
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/privacy/purposes"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. A maximum of 50 results are returned if no pagination query parameters are specified. Specify the following parameters: **count** - Defines the total..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Returns results based on the search criteria. Valid operators for strings are =, !=, and contains. Use double quotation marks for the search values. Valid operators for booleans are = and ! Valid...
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "purposes": [
+              {
+                "accessTypes": [
+                  {
+                    "id": "string"
+                  }
+                ],
+                "name": "string",
+                "id": "string",
+                "tags": [
+                  "string"
+                ],
+                "version": 0,
+                "similarToVersion": 0,
+                "defaultConsentDuration": 1,
+                "description": "string",
+                "state": 0,
+                "previousConsentApply": true,
+                "hasDraft": false,
+                "latestVersion": 0
+              }
+            ],
+            "page": 0,
+            "limit": 0,
+            "count": 0,
+            "total": 0
+          }
+
+docs: |-
+  `GET /config/v1.0/privacy/purposes`
+
+  Use this API to retrieve all purposes. Entitlements required (one of the following): readPurpose (Read privacy purposes and EULA) managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getpurposes)

@@ -1,0 +1,108 @@
+info:
+  name: Deprecated - Preview the value that would be computed for this attribute
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/attributequery/preview"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "attribute": {
+          "datatype": "string",
+          "name": "externalId",
+          "sourceType": "schema",
+          "id": "string",
+          "description": "The user's id.",
+          "scope": "tenant",
+          "tags": [
+            "string"
+          ],
+          "value": "string",
+          "credName": "ibmid.uid",
+          "credNameOverrides": "{ \"auth0\": \"uid\" }",
+          "schemaAttribute": {
+            "attributeName": "car",
+            "customAttribute": true,
+            "name": "customAttribute5",
+            "scimName": "car"
+          },
+          "profileAttribute": {
+            "name": "username"
+          }
+        },
+        "uid": "50UCTG33KX",
+        "user": {},
+        "idsuser": {}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/attributequery/preview"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "errorCode": "string",
+            "error": "string",
+            "name": "string",
+            "credName": "string",
+            "value": {},
+            "type": "string",
+            "schemaAttribute": {
+              "attributeName": "car",
+              "customAttribute": true,
+              "name": "customAttribute5",
+              "scimName": "car"
+            }
+          }
+
+docs: |-
+  `POST /v1.0/attributequery/preview`
+
+  Preview the value that would be computed for this attribute. Entitlements required: manageAttributes.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `attribute` | object | yes | fields: `id`, `name`, `description`, `scope`, `sourceType`, `datatype`, `tags`, `value`, ...; sent in this request |
+  | `uid` | string | no | Cloud Directory user identifier; sent in this request |
+  | `user` | object | no | Cloud Directory user account in SCIM format. Refer to the response model specified in User Management Version 2.0 - /v2.0/Users/{id}. Use...; sent in this request |
+  | `idsuser` | object | no | Identity source user token in a normalized Map of String -> String[] format.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/preview)

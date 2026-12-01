@@ -1,0 +1,132 @@
+info:
+  name: Gets the list of accounts for the specified application
+  type: http
+  seq: 5
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: accountStats
+      value: "False"
+      type: query
+      description: If set to true, returns the statistics of accounts as per Compliance status. Default value is false.
+      disabled: true
+    - name: page
+      value: string
+      type: query
+      description: Ordinality of the page to fetch
+      disabled: true
+    - name: limit
+      value: string
+      type: query
+      description: Total number of accounts to return in each page. It cannot be greater than count
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: 'Search query to filter the accounts. It can be based on `status` and `finerStatus` fields. Free text search is also supported. Examples: 1. "finerStatus=NON_COMPLIANT" - Get all Non-Compliant...'
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Attribute to sort the results. Supported attributes are: 1. creationTime: Timestamp for account creation 2. userName: account username (Default) 3. finerStatus: account compliance status Specify `-`..."
+      disabled: true
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: Unique identifier of an application
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["templateId", "totalCount"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "templateId": "string",
+            "totalCount": 0,
+            "accounts": [
+              {
+                "status": "string",
+                "accountId": "string",
+                "userName": "string",
+                "creationTime": 0,
+                "deletionTime": 0,
+                "owner": {
+                  "userName": "string",
+                  "givenName": "string",
+                  "lastName": "string",
+                  "email": "user@example.com",
+                  "id": "string",
+                  "realm": "string"
+                },
+                "finerStatus": "string",
+                "reconciliationId": "string"
+              }
+            ],
+            "complianceStats": {
+              "applicationId": "string",
+              "totalAccounts": 0,
+              "totalCompliantCount": 0,
+              "totalNonCompliantCount": 0,
+              "totalUnmatchedCount": 0,
+              "totalOrphanCount": 0,
+              "totalUnmanagedCount": 0,
+              "totalFailedCount": 0,
+              "totalNoneCount": 0
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/applications/{applicationId}/accounts`
+
+  Entitlements required: manageAppAccessAdmin or manageappaccessowner or readappconfig. Get the list or statistics of accounts for the specified application.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getaccountslist)

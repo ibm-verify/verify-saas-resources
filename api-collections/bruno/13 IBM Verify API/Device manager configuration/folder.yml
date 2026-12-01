@@ -1,0 +1,6 @@
+info:
+  name: Device manager configuration
+  type: folder
+
+request:
+  auth: inherit

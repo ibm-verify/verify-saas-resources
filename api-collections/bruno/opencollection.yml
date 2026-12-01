@@ -1,0 +1,322 @@
+opencollection: 1.0.0
+
+info:
+  name: IBM Security Verify — Complete
+  version: "1"
+
+request:
+  auth:
+    type: oauth2
+    flow: client_credentials
+    accessTokenUrl: "{{baseUrl}}/v1.0/endpoint/default/token"
+    credentials:
+      clientId: "{{client_id}}"
+      clientSecret: "{{client_secret}}"
+      placement: body
+    tokenConfig:
+      id: verify
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: true
+      autoRefreshToken: true
+  variables:
+    - name: baseUrl
+      value: https://{{hostname}}
+    - name: user_id
+      value: ""
+    - name: group_id
+      value: ""
+    - name: application_id
+      value: ""
+    - name: api_client_id
+      value: ""
+    - name: policy_id
+      value: ""
+    - name: password_policy_id
+      value: ""
+    - name: password_policy_name
+      value: ""
+    - name: webhook_purpose
+      value: ""
+    - name: webhook_id
+      value: ""
+    - name: attribute_id
+      value: ""
+    - name: dynamic_group_id
+      value: ""
+    - name: sms_enrollment_id
+      value: ""
+    - name: email_enrollment_id
+      value: ""
+    - name: totp_enrollment_id
+      value: ""
+    - name: voice_enrollment_id
+      value: ""
+    - name: trxn_id
+      value: ""
+    - name: signature_verification_id
+      value: ""
+    - name: signature_enrollment_id
+      value: ""
+    - name: session_id
+      value: ""
+    - name: fido_registration_id
+      value: ""
+    - name: questions_enrollment_id
+      value: ""
+    - name: authenticator_client_id
+      value: ""
+    - name: authenticator_id
+      value: ""
+    - name: policy_revision_id
+      value: ""
+    - name: app_client_id
+      value: ""
+    - name: api_access_token
+      value: ""
+    - name: otp_code
+      value: ""
+    - name: user_email
+      value: ""
+    - name: redirect_uri
+      value: https://localhost:3000/callback
+    - name: username
+      value: ""
+    - name: user_password
+      value: ""
+    - name: qr_verification_id
+      value: ""
+    - name: qr_dsi
+      value: ""
+    - name: ciba_auth_req_id
+      value: ""
+    - name: device_code
+      value: ""
+    - name: fido_rp_id
+      value: ""
+    - name: dead_letter_id
+      value: ""
+    - name: grant_id
+      value: ""
+    - name: certificate_id
+      value: ""
+    - name: agent_id
+      value: ""
+    - name: mfa_provider_id
+      value: ""
+    - name: verification_id
+      value: ""
+    - name: access_type_id
+      value: ""
+    - name: accesspolicy_id
+      value: ""
+    - name: account_id
+      value: ""
+    - name: action
+      value: ""
+    - name: alias_uuid
+      value: ""
+    - name: app_id
+      value: ""
+    - name: appconsent_id
+      value: ""
+    - name: application
+      value: ""
+    - name: assignment_id
+      value: ""
+    - name: attribute_name
+      value: ""
+    - name: auth_detail_type_id
+      value: ""
+    - name: authpolicyid
+      value: ""
+    - name: campaign_id
+      value: ""
+    - name: campaigntype
+      value: ""
+    - name: client_registration_id
+      value: ""
+    - name: clientid
+      value: ""
+    - name: config_id
+      value: ""
+    - name: consent_id
+      value: ""
+    - name: consent_provider_id
+      value: ""
+    - name: credential_id
+      value: ""
+    - name: device_manager_id
+      value: ""
+    - name: domain
+      value: ""
+    - name: email_address
+      value: ""
+    - name: entitlement
+      value: ""
+    - name: eula_id
+      value: ""
+    - name: federation_name
+      value: ""
+    - name: file_name
+      value: ""
+    - name: identity_source_id
+      value: ""
+    - name: instance_id
+      value: ""
+    - name: job_id
+      value: ""
+    - name: locale
+      value: ""
+    - name: md_id
+      value: ""
+    - name: metadata_id
+      value: ""
+    - name: multi_id
+      value: ""
+    - name: name
+      value: ""
+    - name: oidc_client_id
+      value: ""
+    - name: op_name
+      value: ""
+    - name: operation_id
+      value: ""
+    - name: otp_id
+      value: ""
+    - name: password_id
+      value: ""
+    - name: permission
+      value: ""
+    - name: profile_id
+      value: ""
+    - name: property_name
+      value: ""
+    - name: property_value
+      value: ""
+    - name: provider_id
+      value: ""
+    - name: purpose_id
+      value: ""
+    - name: question_id
+      value: ""
+    - name: recaptcha_id
+      value: ""
+    - name: reconciliation_id
+      value: ""
+    - name: reference
+      value: ""
+    - name: relyingparty_id
+      value: ""
+    - name: request_id
+      value: ""
+    - name: resource
+      value: ""
+    - name: resource_name
+      value: ""
+    - name: resource_type
+      value: ""
+    - name: rule_id
+      value: ""
+    - name: signature_id
+      value: ""
+    - name: smartcard_provider_id
+      value: ""
+    - name: source_type_id
+      value: ""
+    - name: sts_client_id
+      value: ""
+    - name: subtenant_uuid
+      value: ""
+    - name: template_id
+      value: ""
+    - name: template_path
+      value: ""
+    - name: theme_id
+      value: ""
+    - name: tokentype_id
+      value: ""
+    - name: transaction_id
+      value: ""
+    - name: trx_id
+      value: ""
+    - name: type
+      value: ""
+    - name: user
+      value: ""
+    - name: userconsent_id
+      value: ""
+    - name: version
+      value: ""
+    - name: workflow_id
+      value: ""
+  scripts:
+    - type: before-request
+      code: |-
+        // IBM Verify: skip requests tagged "destructive" (DELETE) during runs unless explicitly allowed.
+        // Set VERIFY_ALLOW_DESTRUCTIVE=true in .env to allow them.
+        if (req.getTags().includes('destructive') && bru.getProcessEnv('VERIFY_ALLOW_DESTRUCTIVE') !== 'true') {
+          console.warn('[IBM Verify] Skipped destructive request (set VERIFY_ALLOW_DESTRUCTIVE=true to allow): ' + req.getName());
+          bru.runner.skipRequest();
+        }
+    - type: tests
+      code: |-
+        const code = res.getStatus();
+        const body = (() => { try { return res.getBody(); } catch (e) { return null; } })();
+        const isJsonBody = body !== null && typeof body === 'object';
+        const errText = isJsonBody ? (body.messageId || body.detail || body.error) : undefined;
+        if (code >= 200 && code < 300 && isJsonBody) {
+          test('Content-Type is JSON', () => expect(String(res.getHeader('Content-Type') || '').toLowerCase()).to.include('json'));
+        }
+        if (code >= 400) {
+          test('Error response has messageId, detail or error', () => expect(errText).to.be.a('string'));
+        }
+        test('Response time under 5000 ms', () => expect(res.getResponseTime()).to.be.below(5000));
+
+docs:
+  content: |
+    Requests for the IBM Security Verify REST API, grouped the way the API reference groups them.
+
+    ## Get started
+    1. In the environment, set `hostname` (your tenant host, for example `hostname.verify.ibm.com`, without `https://`), `client_id` and `client_secret`.
+    2. Send **00 Authentication > Get Access Token (Client Credentials)**. The token is stored and refreshed for you.
+    3. Send any other request.
+
+    The API client needs the entitlements for the requests that you send. Each request lists the entitlements it needs.
+
+    ## Folders
+    Folders follow the sidebar of the [IBM Verify API reference](https://docs.verify.ibm.com/verify/reference): a numbered folder for each heading, a subfolder for each section, then the operations.
+    - **00 Authentication** holds the token requests. Send these first.
+    - **01 Users & Groups** to **19 AI Agents** follow the reference, in order.
+    - Search for a task or an endpoint path instead of browsing. Each request links to its reference page.
+
+    ## Variables
+    Requests that create or list a resource store its ID in a collection variable, so the next request can use it. Some requests need an ID that no request returns. Set it as a collection variable before you send the request.
+
+    ## Before you send write requests
+    Use a non-production tenant. DELETE requests are skipped unless `VERIFY_ALLOW_DESTRUCTIVE=true` is set in `.env`. PUT and PATCH requests are not guarded. Several replace tenant-wide settings with sample values, so check the body first.
+
+    ## Sample values
+    Request bodies, query parameters and path values hold sample data that shows the shape of the call. Replace them with your own data before you send the request.
+
+    ## Source
+    Each request has a `Source:` line. The method and path of every request come from the IBM Verify OpenAPI specification or from a page of the API reference that is not in that specification.
+
+    _Release 3.8.0, built 2026-11-30_
+
+    ## Bruno notes
+    - Auth is collection-level OAuth 2.0 (client credentials, token ID `verify`). Bruno fetches and refreshes the token itself.
+    - Copy `.env.example` to `.env` and fill in `VERIFY_HOSTNAME`, `VERIFY_CLIENT_ID` and `VERIFY_CLIENT_SECRET`. `.env` is git-ignored. Select the "IBM Security Verify — Environment" environment.
+    - A few requests need a secret value that you supply, for example a password, a JWT assertion or a push certificate. Enter it in the environment under **Secrets**. Bruno keeps the value in its own encrypted store, not in the collection or in `.env`.
+    - IDs captured by scripts are run variables: they are not saved to disk and reset when Bruno restarts. Set one by hand in Collection Settings > Vars if needed.
+    - Tags: `read-only` (GET), `destructive` (DELETE), `smoke`. Run a subset with `bru run -r --tags=smoke --env "IBM Security Verify — Environment"`.
+    - Destructive requests are skipped in runs unless `VERIFY_ALLOW_DESTRUCTIVE=true` is in `.env`.
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

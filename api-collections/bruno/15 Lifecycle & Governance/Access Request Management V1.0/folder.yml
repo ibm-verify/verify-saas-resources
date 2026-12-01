@@ -1,0 +1,6 @@
+info:
+  name: Access Request Management V1.0
+  type: folder
+
+request:
+  auth: inherit

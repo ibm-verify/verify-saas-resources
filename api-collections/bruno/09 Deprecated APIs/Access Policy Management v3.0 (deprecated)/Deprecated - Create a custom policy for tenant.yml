@@ -1,0 +1,122 @@
+info:
+  name: Deprecated - Create a custom policy for tenant
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v3.0/policyvault/accesspolicy"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Auth Policy",
+        "rules": [
+          {
+            "conditions": {
+              "subjectAttributes": {
+                "attributes": []
+              },
+              "ipAddress": {
+                "opCode": "MATCH",
+                "values": []
+              },
+              "geoLocation": {
+                "enabled": true,
+                "opCode": "IS or IS_NOT"
+              }
+            },
+            "id": "12345",
+            "name": "Test rule",
+            "result": {
+              "authnMethods": [
+                "urn:ibm:security:authentication:asf:macotp"
+              ],
+              "extendedAction": {
+                "action": "ACTION_MFA_ALWAYS"
+              }
+            },
+            "alwaysRun": true,
+            "firstFactor": false,
+            "valid": false
+          }
+        ],
+        "description": "Policy for authentication.",
+        "schemaVersion": "urn:access:policy:4.0:schema",
+        "containsFirstFactor": false,
+        "enforcementType": "fedSSO"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v3.0/policyvault/accesspolicy"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v3.0/policyvault/accesspolicy"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+
+docs: |-
+  **Deprecated** in the IBM Verify API reference.
+
+  `POST /v3.0/policyvault/accesspolicy`
+
+  Deprecated: This API is deprecated and will be removed after 23 December 2023. Use the Version 5.0 REST interface to create a custom policy. Entitlements required: manageAccessPolicies (Manage Access Policies) To know more about Access-policy-rules click here
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The string label of the policy that is used for display purposes.; sent in this request |
+  | `rules` | array of object | yes | The list of rules for the policy.; fields: `name`, `id`, `conditions`, `result`, `alwaysRun`, `firstFactor`, `valid`; sent in this request |
+  | `description` | string | no | A textual description of the policy.; sent in this request |
+  | `schemaVersion` | string | no | The schema version of the policy.; sent in this request |
+  | `containsFirstFactor` | boolean | no | Does this policy contain first factor rules.; sent in this request |
+  | `enforcementType` | string | no | Policy enforcement type, one of 'fedSSO', 'nativeApp', 'nativeAppMobile', 'nativeAppWeb', 'adaptiveNativeAppWeb', 'adaptiveNativeAppMobile'; one of `fedSSO`, `nativeApp`, `nativeAppMobile`, `nativeAppWeb`, `adaptiveNativeAppWeb`, `adaptiveNativeAppMobile`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createv3policy)

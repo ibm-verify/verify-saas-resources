@@ -1,0 +1,103 @@
+info:
+  name: Authorize the user to use OIDC (POST /oauth2/authorize)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/oauth2/authorize"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: string
+      - name: response_type
+        value: string
+      - name: response_mode
+        value: query
+      - name: redirect_uri
+        value: https://example.com/resource
+      - name: state
+        value: string
+      - name: nonce
+        value: string
+      - name: prompt
+        value: none
+      - name: max_age
+        value: string
+      - name: code_challenge
+        value: string
+      - name: code_challenge_method
+        value: plain
+      - name: scope
+        value: string
+      - name: claims
+        value: string
+      - name: login_hint
+        value: string
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/authorize"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /oauth2/authorize`
+
+  Use this API to authorize a user to use OIDC. This endpoint requires valid login session cookies for the tenant.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `client_id` | string | yes | The OIDC client ID.; sent in this request |
+  | `ui_locales` | string | no | A space-delimited list of preferred languages for the user interface, ordered by preference. This parameter takes precedence over the lang... |
+  | `authorization_details` | array of object | no | The JSON array of JSON objects that represent fine-grained permissions. |
+  | `response_type` | string | no | A space-delimited list of response types. Valid response types are: code, token, id_token.; sent in this request |
+  | `response_mode` | string | no | The response mode. It defaults to query for the authorization_code flow, and to fragment for the implicit or hybrid flow.; one of `query`, `fragment`, `form_post`, `query.jwt`, `fragment.jwt`, `form_post.jwt`; sent in this request |
+  | `redirect_uri` | string | no | The redirect URI.; sent in this request |
+  | `state` | string | no | The state. An opaque value that is used to maintain the state between the request and the callback. Minimum length is 8 characters.; sent in this request |
+  | `nonce` | string | no | Nonce. The string value that is used to associate a client session with an ID Token to mitigate replay attacks. This attribute is required...; sent in this request |
+  | `prompt` | string | no | Whether the user is prompted for reauthentication. When the value is "login", the user is reauthenticated. When the value is "none", the...; one of `none`, `login`; sent in this request |
+  | `max_age` | string | no | Maximum authentication age. Specifies the allowable elapsed time, in seconds, since the last time the user was authenticated.; sent in this request |
+  | `code_challenge` | string | no | Code challenge. Required if the OIDC client is configured to require proof key for code exchange (PKCE).; sent in this request |
+  | `code_challenge_method` | string | no | Code challenge method for PKCE. Defaults to plain if not specified.; one of `plain`, `S256`; sent in this request |
+  | `scope` | string | no | A space-delimited list of scopes that are associated with this authorization request.; sent in this request |
+  | `claims` | string | no | The JSON that contains the claims for id_token or userinfo endpoint.; sent in this request |
+  | `login_hint` | string | no | Login hint. Value to use when prompting the user for login. Optional for OIDC request. This value is the username as a string (e.g...; sent in this request |
+  | `request` | string | no | The request object in the form of a signed JWT. This can be used as an alternative to sending the individual properties in the form. |
+  | `request_uri` | string | no | The URI referencing the request object. |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_oauth2-authorize)

@@ -1,0 +1,89 @@
+info:
+  name: Update a Privacy Profile
+  type: http
+  seq: 33
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/privacy/profiles/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{profile_id}}"
+      type: path
+      description: Profile Id
+  body:
+    type: json
+    data: |-
+      {
+        "name": "string",
+        "purposes": [
+          {
+            "id": "string",
+            "accessTypes": [
+              {
+                "id": "string",
+                "approvalRequired": false
+              }
+            ],
+            "attributes": [
+              {
+                "accessTypes": [],
+                "id": "string"
+              }
+            ]
+          }
+        ],
+        "description": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/profiles/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `PUT /config/v1.0/privacy/profiles/{id}`
+
+  Use this API to update an existing privacy profile. Entitlements required: managePrivacyProfile (Manage privacy profiles)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Unique name of the privacy profile.; sent in this request |
+  | `purposes` | array of object | yes | Array of purposes; fields: `id`, `accessTypes`, `attributes`; sent in this request |
+  | `description` | string | no | An optional description of the privacy profile; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/putprofileid)

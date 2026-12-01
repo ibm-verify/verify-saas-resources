@@ -1,0 +1,90 @@
+info:
+  name: Start / Stop Account Synchronization
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/applications/:applicationId/reconciliation"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: Unique identifier of an application. Value can be obtained from Get Application List (Gets the list of all applications that were onboarded by tenant administrator. ) API
+  body:
+    type: json
+    data: |-
+      {
+        "action": "string",
+        "reconType": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/reconciliation"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "reconciliationId": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/reconciliation"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /v1.0/applications/{applicationId}/reconciliation`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle), manageappaccessowner (Manage application entitlements). Start or stop Account Synchronization operation for the given application as per the configured Adoption and Remediation policies.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `action` | string | yes | Action can be specified as - start to start a new account sync operation or - stop to cancel a currently running account sync operation.; sent in this request |
+  | `reconType` | string | no | Optional attribute to specify type as supportingdata to retrieve only supporting data for the application from target to Verify...; sent in this request |
+  | `filterConditions` | array of object | no | Optional filter conditions to scope the reconciliation to a subset of accounts. Supported only when `reconType` is `fullrecon` or... |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/startreconciliation)

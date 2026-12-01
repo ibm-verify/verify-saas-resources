@@ -1,0 +1,115 @@
+info:
+  name: Compare a clear text value to a custom hashed attribute value for a user
+  type: http
+  seq: 25
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/Users/:id/compare"
+  headers:
+    - name: Accept
+      value: application/scim+json
+    - name: Content-Type
+      value: application/scim+json
+  params:
+    - name: id
+      value: "{{user_id}}"
+      type: path
+      description: id path parameter.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "urn:ietf:params:scim:schemas:extension:ibm:2.0:User:customAttributes.passcode",
+        "schemas": [
+          "urn:ietf:params:scim:schemas:ibm:core:2.0:user:Compare"
+        ],
+        "value": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/Users/:id/compare"
+      method: POST
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Users/:id/compare"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/Users/:id/compare"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  `POST /v2.0/Users/{id}/compare`
+
+  Entitlement required: manageUserGroups (Manage users and groups), or manageAllUserGroups (Synchronize users and groups), or manageUserStandardGroups (Manage users and standard groups), or manageUsers (Manage all users), or manageUsersInStandardGroups (Manage users in standard groups). Note: You only need one entitlement, but you can have more than one.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/scim+json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `schemas` | array of string | yes | An array of strings that contain the URIs that indicate the namespaces of the SCIM schemas that define the attributes in the current JSON...; sent in this request |
+  | `name` | string | yes | The hashed custom attribute name. Use the fully qualified SCIM name as shown in the example for passcode.; sent in this request |
+  | `value` | string | yes | The value to compare.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/compare)

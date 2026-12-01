@@ -1,0 +1,6 @@
+info:
+  name: Access Policy Management v3.0 (deprecated)
+  type: folder
+
+request:
+  auth: inherit

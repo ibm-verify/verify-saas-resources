@@ -1,0 +1,111 @@
+info:
+  name: List API Clients
+  type: http
+  seq: 1
+  tags:
+    - read-only
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/apiclients"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: The prefix for the paging parameter is "pagination=". If no pagination parameters are passed in, all results are returned. The maximum allowed value for limit or count is 1000. count is the total...
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: The prefix for the sort parameter is "sort=". Each attribute must be prefixed with either + or - (+ ascending, - descending). Multiple attributes must be separated by a comma (,). The valid fields...
+      disabled: true
+    - name: search
+      value: ""
+      type: query
+      description: The prefix for all search operations is "search=". Valid operators for strings are = , != and contains Valid operators for booleans are = and != Valid operators for numbers are >=, >, &lt=, &lt, =...
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: The prefix for the filter parameter is "filter=" Valid formats are either inclusive only or exclusive only. These must not be intermingled. Multiple filter parameters must be separated by a comma...
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const items = body.apiClients || body.items || body.apiClients || body.applications || body.policies || body.webhooks || [];
+        if (Array.isArray(items) && items.length > 0 && items[0].id) {
+          bru.setVar("api_client_id", items[0].id);
+          console.log("Set api_client_id from list =", items[0].id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Success
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "apiClients": [
+              {
+                "id": "abc123",
+                "clientName": "Sample API Client",
+                "enabled": true,
+                "entitlements": [
+                  "manageUsers",
+                  "readUsers"
+                ]
+              }
+            ],
+            "total": 1
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  List all API clients (service accounts) in the tenant. The first client ID is stored in `api_client_id`.
+
+  **API reference:** Gets a list of the configured API clients. Note: The response contains the API client ID but does not contain the client secret.
+
+  **Entitlements:** `manageAPIClients`, `readAPIClients`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getapiclients)

@@ -1,0 +1,125 @@
+info:
+  name: Get the requestable access list for self
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/access/requestable"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: details
+      value: "False"
+      type: query
+      description: If true, the object details information of the other microservices are resolved.
+      disabled: true
+    - name: limit
+      value: "50"
+      type: query
+      description: The maximum number of elements for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "accessInfo": {
+          "name": "Basic access",
+          "description": "Provides access to the application with basic authorization"
+        },
+        "accessType": [
+          "string"
+        ],
+        "application": [
+          "string"
+        ],
+        "sort": {
+          "attribute": "name",
+          "asc": false
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/access/requestable"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "<unique identifier>",
+                "name": "Test entitlement unique name",
+                "description": "Test entitlement description",
+                "accessType": "permission",
+                "application": "<unique identifier>",
+                "hasRights": false,
+                "properties": {
+                  "rightsRef": "permissionSet",
+                  "rightsLabel": "Rights",
+                  "mandatory": "false",
+                  "multivalue": "true",
+                  "type": "reference",
+                  "canonicalValues": "[admin, user]"
+                },
+                "applicationDetails": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string"
+                },
+                "accessStatus": "string"
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v1.0/access/requestable`
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `accessInfo` | object | no | Rest representation for AccessInfo.; fields: `name`, `description`; sent in this request |
+  | `accessType` | array of string | no | Type of the access; sent in this request |
+  | `application` | array of string | no | Unique identifier of the application; sent in this request |
+  | `sort` | object | no | Rest representation for sort.; fields: `attribute`, `asc`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findrequestableaccessesforself_0)

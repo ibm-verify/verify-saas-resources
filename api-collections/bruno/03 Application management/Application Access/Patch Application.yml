@@ -1,0 +1,133 @@
+info:
+  name: Patch Application
+  type: http
+  seq: 19
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/applications/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{application_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "op": "add",
+          "path": "/providers/oidc/properties",
+          "value": {
+            "entityId": "{{agent_id}}",
+            "entityType": "agent"
+          }
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: PATCH
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: PATCH
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: PATCH
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Partially update an application using JSON Patch operations.
+
+  **API reference:** Applies one or more JSON Patch operations to update an application. The request body is an array of patch operation objects.
+
+  PATH: "tags" — Application Tags
+    op=add     : Adds a single tag.
+                 [{"op":"add","path":"tags","value":"purpose=on_behalf"}]
+
+    op=replace : Replaces all existing tags with the provided array.
+                 [{"op":"replace","path":"tags","value":["purpose=on_behalf","purpose=on_behalf_of"]}]
+
+    op=remove  : Removes all tags. No value field required.
+                 [{"op":"remove","path":"tags"}]
+
+  PATH: "/providers/oidc/properties"
+    op=add     : Associates an agent with the OIDC application. Both entityType and entityId are required in the value object.
+                 [{"op":"add","path":"/providers/oidc/properties","value":{"entityType":"agent","entityId":""}}]
+
+    op=remove entityId   : Removes both the entityId and entityType. No value field required.
+                 [{"op":"remove","path":"/providers/oidc/properties/entityId"}]
+
+    op=remove entityType : Removes both the entityId and entityType. No value field required.
+                 [{"op":"remove","path":"/providers/oidc/properties/entityType"}]
+
+  **Entitlements:** `manageAppAccessAdmin`
+
+  **Body fields** (`application/json-patch+json`, an array of objects)
+
+  A list of JSON Patch operations (`op`, `path`, `value`). Operations: `add`, `remove`, `replace`.
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchapplication)

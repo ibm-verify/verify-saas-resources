@@ -1,0 +1,105 @@
+info:
+  name: Create a smartcard and other X.509 certificate provider
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/smartcard-providers"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "identitySourceEnabled": false,
+        "identitySourceId": "<UUID>",
+        "instanceName": "MTLS-Auth provider",
+        "jitpEnabled": false,
+        "subjectKeyIdentifier": "6D:55:3E:F9:5D:82:14:C5:03:D2:93:4A:64:D9:0A:A1:CC:FB:B9:A0",
+        "uniqueUserIdentifier": "string",
+        "enabled": false,
+        "attributeMappings": [
+          {
+            "attrId": "3",
+            "idsAttrName": "mail",
+            "jitpOption": "ALWAYS",
+            "postEval": {
+              "custom": "idsuser.$property[0]",
+              "id": "base64encoding"
+            }
+          }
+        ],
+        "smartcardProviderId": "<UUID>",
+        "uniqueUserIdentifierRequestRule": "requestContext.subjectCN[0].split('@')[0]"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/smartcard-providers"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/smartcard-providers"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /config/v1.0/smartcard-providers`
+
+  Creates the smartcard and other X.509 certificate provider. Entitlements required: manageIdentitySources (Manage identity providers).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `instanceName` | string | yes | A descriptive name to represent this instance.; sent in this request |
+  | `identitySourceId` | string | yes | The identity provider id.; sent in this request |
+  | `jitpEnabled` | boolean | yes | Specify whether Just-In-Time-Provisioning is enabled.; sent in this request |
+  | `uniqueUserIdentifier` | string | yes | The unique attribute that is used to identify an existing user in the Verify identity provider or perform a JITP with its value for userName; sent in this request |
+  | `identitySourceEnabled` | boolean | yes | Read only information about the configured identity provider's enabled status.; sent in this request |
+  | `subjectKeyIdentifier` | string | yes | Subject Key Identifier of the immediate certificate authority that is issuing the X.509 client certificates.; sent in this request |
+  | `enabled` | boolean | no | Specify whether this instance is enabled.; sent in this request |
+  | `attributeMappings` | array of object | no | The attribute mappings configuration.; fields: `idsAttrName`, `attrId`, `jitpOption`, `postEval`; sent in this request |
+  | `smartcardProviderId` | string | no | Read only and generated after creating this provider.; sent in this request |
+  | `uniqueUserIdentifierRequestRule` | string | no | The custom rule to evaluate the uniqueUserIdentifier attribute value.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createsmartcardprovider)

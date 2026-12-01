@@ -1,0 +1,132 @@
+info:
+  name: Get Policy Revision
+  type: http
+  seq: 8
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id/revision/:revId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{policy_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+    - name: revId
+      value: "{{policy_revision_id}}"
+      type: path
+      description: revId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has policy name", () => expect(res.getBody().name).to.be.a("string"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id/revision/:revId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": 123456,
+            "name": "Step-up for Sensitive Apps",
+            "description": "New revision of the policy",
+            "rules": [],
+            "meta": {
+              "state": "ACTIVE",
+              "schema": "urn:access:policy:5.0:schema",
+              "revision": 2,
+              "label": "Updated rule conditions",
+              "predefined": false,
+              "created": 1793577600000,
+              "createdBy": "admin",
+              "modified": 1793577600000,
+              "modifiedBy": "admin"
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id/revision/:revId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIBI1234X The access token in the request is not valid.",
+            "messageId": "CSIBI1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id/revision/:revId"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIBI1234X The authenticated user does not have permissions to perform the requested operation.",
+            "messageId": "CSIBI1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id/revision/:revId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIBI1234X The resource cannot be found.",
+            "messageId": "CSIBI1234X"
+          }
+
+docs: |-
+  Retrieve one revision of an access policy. `:revId` is the integer revision number.
+
+  **API reference:** Retrieves a specific access policy revision.
+
+  **Entitlements:** `readAccessPolicies`, `manageAccessPolicies`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getaccesspolicyrevision)

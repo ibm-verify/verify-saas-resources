@@ -1,0 +1,119 @@
+info:
+  name: Get Dynamic Group
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/dynamicgroups/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: details
+      value: "false"
+      type: query
+      description: If details is set to true, it provides additional information about the user who created or last modified the dynamic group.
+      disabled: true
+    - name: attributes
+      value: string
+      type: query
+      description: "Filter the result based on attributes. Supported attributes: id, name, description, status, conditionSet, updatedConditionSet. For example: search=id,name,conditionSet (The response is filtered to..."
+      disabled: true
+    - name: id
+      value: "{{dynamic_group_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+            "name": "Pune security department",
+            "description": "All users of Security department from Pune",
+            "status": "active",
+            "countUsers": 3,
+            "evaluationStartTime": 1728898904061,
+            "evaluationEndTime": 1728898904061,
+            "publishedTime": 1728898904061,
+            "creationUser": "3260007ABC",
+            "creationDate": 1728898904061,
+            "lastModUser": "3260007ADC",
+            "lastModTime": 1728898904061
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+
+docs: |-
+  Retrieve a single dynamic group by ID.
+
+  **API reference:** The dynamic group details provide key information such as the dynamic group’s name, description, status, and the number of users. It also includes timestamps for evaluation, publishing, creation, and last modification. Details about the users who created or last modified the group can be retrieved if needed.
+  The dynamic group’s conditions are stored in conditionSet. If the details flag is set to true, additional user details will be populated.
+  In case of an error, an error message will be returned.
+
+  **Entitlements:** `tenantAdmin`, `manageDynamicGroups`, `readDynamicGroups`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-dynamicgroups-id)

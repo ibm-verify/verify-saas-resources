@@ -1,0 +1,127 @@
+info:
+  name: Deprecated - Retrieve all the identity source instances of the tenant that have this
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/identitysources/property/:propertyName/:propertyValue"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: propertyName
+      value: "{{property_name}}"
+      type: path
+      description: The property name to search for in the identity source instances.
+    - name: propertyValue
+      value: "{{property_value}}"
+      type: path
+      description: The property value to search for in the identity source instances.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["identitySources", "total"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/identitysources/property/:propertyName/:propertyValue"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "identitySources": [
+              {
+                "enabled": true,
+                "instanceName": "Cloud Directory",
+                "properties": [
+                  {
+                    "key": "realm",
+                    "sensitive": false,
+                    "value": "cloudIdentityRealm"
+                  }
+                ],
+                "sourceTypeId": 5,
+                "status": "configured",
+                "predefined": false,
+                "attributeMappings": [
+                  {
+                    "attrId": "12",
+                    "idsAttrName": "dept",
+                    "jitpOption": "ALWAYS",
+                    "postEval": {}
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/identitysources/property/:propertyName/:propertyValue"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/identitysources/property/:propertyName/:propertyValue"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The retrieval failed because the resource wasn't found",
+            "messageId": "CSIAG0605E"
+          }
+
+docs: |-
+  **Deprecated** in the IBM Verify API reference.
+
+  `GET /v1.0/identitysources/property/{propertyName}/{propertyValue}`
+
+  This API is deprecated and will be removed after June 1 2025. Use the Version 2.0 API: /v2.0/identitysources/property/{propertyName}/{propertyValue} The REST interface that retrieves all the identity source instances of the tenant. Entitlements required: readIdentitySources , manageIdentitySources
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getinstancesbypropertyv1)

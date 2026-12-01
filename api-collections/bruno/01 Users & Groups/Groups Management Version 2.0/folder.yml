@@ -1,0 +1,13 @@
+info:
+  name: Groups Management Version 2.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    SCIM 2.0 Group management. Groups are used for role-based access control and application entitlements. `group_id` is automatically set when you create a group or list groups.
+
+    📖 [SCIM 2.0 Groups documentation](https://docs.verify.ibm.com/verify/reference/getgroups_20)
+  type: text/markdown

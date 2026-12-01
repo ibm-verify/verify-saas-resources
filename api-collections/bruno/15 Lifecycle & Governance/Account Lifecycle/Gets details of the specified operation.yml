@@ -1,0 +1,119 @@
+info:
+  name: Gets details of the specified operation
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/accounts/operations/:operationId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: operationId
+      value: "{{operation_id}}"
+      type: path
+      description: operationId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["accountName", "accountOwner", "applicationName", "gracePeriod", "icon", "id", "lastUpdatedTime", "message"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/accounts/operations/:operationId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "accountName": "string",
+            "accountOwner": {
+              "id": "string",
+              "name": "string"
+            },
+            "applicationName": "string",
+            "gracePeriod": 0,
+            "icon": "https://example.com/resource",
+            "id": "string",
+            "lastUpdatedTime": 0,
+            "message": {
+              "description": "string",
+              "status": 0,
+              "details": {
+                "statusCode": 0,
+                "error": "string",
+                "message": "string"
+              }
+            },
+            "origin": "AM (Automatic)",
+            "requestor": {
+              "id": "string",
+              "name": "string"
+            },
+            "status": "string",
+            "submissionTime": 0,
+            "type": "AP (Account Provisioning)"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/accounts/operations/:operationId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/accounts/operations/:operationId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  `GET /v1.0/accounts/operations/{operationId}`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle), manageAppAccessOwner (Manage application entitlements)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getoperation)

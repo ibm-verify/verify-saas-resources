@@ -1,0 +1,119 @@
+info:
+  name: "Update Factor Configuration: SMS OTP"
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v2.0/factors/smsotp"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": true,
+        "charset": "0123456789",
+        "length": 6,
+        "expiry": 300,
+        "retries": 2
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/smsotp"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/smsotp"
+      method: PUT
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/smsotp"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/smsotp"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Update the global SMS OTP configuration. This is a PUT, so send every required field; read the current values with the matching Get request first. Returns 204.
+
+  **Entitlements:** `manageMFAMethods`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `charset` | string | yes | The allowed alphanumeric character set for one-time password generation; sent in this request |
+  | `enabled` | boolean | yes | The enabled state of SMS one-time password to be used in runtime flows; sent in this request |
+  | `expiry` | integer | yes | The number of seconds until the one-time password expires; sent in this request |
+  | `length` | integer | yes | The length of the one-time password; sent in this request |
+  | `retries` | integer | yes | The number of retry attempts before the verification is marked as failed; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatesmsotpconfiguration_20)

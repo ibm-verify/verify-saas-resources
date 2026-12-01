@@ -1,0 +1,6 @@
+info:
+  name: 04 Attribute management
+  type: folder
+
+request:
+  auth: inherit

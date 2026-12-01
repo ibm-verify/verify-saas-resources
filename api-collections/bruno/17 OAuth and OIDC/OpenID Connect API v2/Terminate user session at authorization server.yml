@@ -1,0 +1,73 @@
+info:
+  name: Terminate user session at authorization server
+  type: http
+  seq: 12
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/oauth2/rplogout"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: client_id
+      value: string
+      type: query
+      description: The OIDC client ID.
+      disabled: true
+    - name: id_token_hint
+      value: string
+      type: query
+      description: The ID Token that was previously issued by the authorization server to an application as a hint about the user's current authenticated session.
+      disabled: true
+    - name: post_logout_redirect_uri
+      value: string
+      type: query
+      description: The post logout redirection URI.
+      disabled: true
+    - name: state
+      value: string
+      type: query
+      description: The state is an opaque value that is used to maintain the state between the request and the callback. The minimum length is 8 characters.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/rplogout"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `GET /oauth2/rplogout`
+
+  The API logs the user out from the authorization server. The endpoint requires valid login session cookies for the tenant.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_oauth2-rplogout)

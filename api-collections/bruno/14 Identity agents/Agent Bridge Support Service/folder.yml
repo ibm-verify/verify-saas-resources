@@ -1,0 +1,16 @@
+info:
+  name: Agent Bridge Support Service
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    IBM Verify Connect (IVC) agent management. Agents bridge IBM Security Verify to on-premises LDAP/AD.
+
+    **IVC On-Prem Agents:** `GET /config/v1.0/onpremagents`
+    **New Agents API:** `GET /v1.0/Agents` (capital A)
+
+    📖 [Agent Management documentation](https://docs.verify.ibm.com/verify/reference/getagents)
+  type: text/markdown

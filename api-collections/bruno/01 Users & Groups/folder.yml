@@ -1,0 +1,6 @@
+info:
+  name: 01 Users & Groups
+  type: folder
+
+request:
+  auth: inherit

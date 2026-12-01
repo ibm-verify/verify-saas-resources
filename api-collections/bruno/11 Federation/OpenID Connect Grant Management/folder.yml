@@ -1,0 +1,6 @@
+info:
+  name: OpenID Connect Grant Management
+  type: folder
+
+request:
+  auth: inherit

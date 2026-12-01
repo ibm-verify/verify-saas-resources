@@ -1,0 +1,95 @@
+info:
+  name: Create an admin entitlement
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/entitlements"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: resourceType
+      value: user
+      type: query
+      description: Resource type of the admin entitlement.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "name": "adminEntitlement",
+        "type": "role",
+        "description": "Admin Entitlement",
+        "subType": "regular",
+        "hasScope": 0,
+        "properties": {
+          "resourceType": "string"
+        },
+        "conditionSet": [
+          {}
+        ],
+        "children": [
+          "string"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/admin/entitlements"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "d865f244-43dc-4a54-bb6d-fe31ed81d821"
+          }
+
+docs: |-
+  `POST /v1.0/admin/entitlements`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageEntitlements [Manage Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the admin entitlement.; sent in this request |
+  | `type` | string | yes | Type of the admin entitlement.; one of `role`, `permission`; sent in this request |
+  | `description` | string | no | Description of the admin entitlement.; sent in this request |
+  | `subType` | string | no | [Deprecated] Sub type of the admin entitlement.; one of `regular`, `dynamic`; sent in this request |
+  | `hasScope` | integer | no | Indicates whether the entitlement supports scoping. The 0 value means the entitlement does not support scope, while 1 indicates that it...; one of `0`, `1`; set by the server; sent in this request |
+  | `properties` | object | no | fields: `resourceType`; sent in this request |
+  | `conditionSet` | array of object | no | [Deprecated] Condition set to determine the users that belong to this role. And, Example...; sent in this request |
+  | `children` | array of string | no | List of unique identifiers of children.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createadminentitlement)

@@ -1,0 +1,147 @@
+info:
+  name: Patch User
+  type: http
+  seq: 24
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v2.0/Users/:id"
+  headers:
+    - name: Content-Type
+      value: application/scim+json
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+    - name: id
+      value: "{{user_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": [
+          "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+        ],
+        "Operations": [
+          {
+            "op": "replace",
+            "path": "name.givenName",
+            "value": "Johnny"
+          },
+          {
+            "op": "replace",
+            "path": "active",
+            "value": true
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/Users/:id"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v2.0/Users/:id"
+      method: PATCH
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Users/:id"
+      method: PATCH
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/Users/:id"
+      method: PATCH
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  Partially update a user using SCIM Patch operations (`add`, `replace`, `remove`).
+
+  **Entitlements:** `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `updateAnyUser`, `manageUsers`, `manageUsersInStandardGroups`
+
+  **Body fields** (`application/scim+json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `schemas` | array of string | yes | The body of each SCIM PATCH request must contain the "schemas" attribute with the URI value...; sent in this request |
+  | `Operations` | array of object | yes | An array of operation objects to be performed. Operation objects must have exactly one "op" member, whose value indicates the operation to...; fields: `op`, `path`, `value`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchuser)

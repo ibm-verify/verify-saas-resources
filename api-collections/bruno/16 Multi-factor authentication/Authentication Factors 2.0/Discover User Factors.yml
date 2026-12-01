@@ -1,0 +1,167 @@
+info:
+  name: Discover User Factors
+  type: http
+  seq: 2
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/factors/discover"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/discover"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "emailotp": {
+              "allowlist": [
+                "string"
+              ],
+              "denylist": [
+                "string"
+              ],
+              "enabled": true,
+              "path": "/v2.0/factors/emailotp"
+            },
+            "fido2": {
+              "enabled": true,
+              "path": "/v2.0/factors/fido2",
+              "relyingParties": [
+                {
+                  "assertionOptionsPath": "/v2.0/factors/fido2/relyingparties/1e5fa156-3754-4265-8796-1a2f0a6f036f/assertion/options",
+                  "assertionResultPath": "/v2.0/factors/fido/relyingparties/1e5fa156-3754-4265-8796-1a2f0a6f036f/assertion/result",
+                  "attestationOptionsPath": "/v2.0/factors/fido2/relyingparties/1e5fa156-3754-4265-8796-1a2f0a6f036f/attestation/options",
+                  "attestationResultPath": "/v2.0/factors/fido2/relyingparties/1e5fa156-3754-4265-8796-1a2f0a6f036f/attestation/result",
+                  "displayName": "My Relying Party",
+                  "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+                  "origins": [
+                    "string"
+                  ],
+                  "rpId": "fido.example.com"
+                }
+              ]
+            },
+            "qr": {
+              "enabled": true,
+              "path": "/v2.0/factors/<type>"
+            },
+            "questions": {
+              "enabled": true,
+              "path": "/v2.0/factors/questions",
+              "profiles": [
+                {
+                  "enabled": true,
+                  "enrollments": {
+                    "maxAnswerLength": 128,
+                    "minAnswerLength": 1,
+                    "minRequiredAnswers": 3,
+                    "regexMatch": "^[a-zA-Z0-9_ ]+$",
+                    "requireUniqueAnswers": true
+                  },
+                  "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+                  "name": "default",
+                  "questions": [
+                    {
+                      "question": "What is your mother's maiden name?",
+                      "questionKey": "mothersMaidenName"
+                    }
+                  ]
+                }
+              ]
+            },
+            "restrictions": {
+              "appliedOn": "2018-07-16T02:13:47.719Z",
+              "appliedToIDS": "ids1.realm1.com,ids2.realm2.com",
+              "deadline": "2018-07-16T02:13:47.719Z",
+              "reqFactors": 2
+            },
+            "signatures": {
+              "enabled": true,
+              "path": "/v2.0/factors/<type>"
+            },
+            "smsotp": {
+              "enabled": true,
+              "path": "/v2.0/factors/<type>"
+            },
+            "totp": {
+              "enabled": true,
+              "enrollments": 1,
+              "path": "/v2.0/factors/totp"
+            },
+            "voiceotp": {
+              "enabled": true,
+              "path": "/v2.0/factors/<type>"
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/discover"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/discover"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Returns all authentication factors enrolled by a specific user, across all factor types.
+
+  **Entitlements:** `manageEnrollMFAMethodAnyUser`, `manageEnrollMFAMethod`, `readEnrollMFAMethodAnyUser`, `readEnrollMFAMethod`, `authnAnyUser`, `authn`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/listfactordiscoverables_20)

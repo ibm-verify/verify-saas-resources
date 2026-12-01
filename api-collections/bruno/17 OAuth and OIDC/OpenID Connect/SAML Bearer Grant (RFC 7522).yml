@@ -1,0 +1,101 @@
+info:
+  name: SAML Bearer Grant (RFC 7522)
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/endpoint/default/token"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: grant_type
+        value: urn:ietf:params:oauth:grant-type:saml2-bearer
+      - name: client_id
+        value: "{{client_id}}"
+      - name: assertion
+        value: "{{saml_assertion_base64}}"
+      - name: scope
+        value: openid
+  auth: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/default/token"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "access_token": "<REDACTED>",
+            "token_type": "Bearer",
+            "expires_in": 7200,
+            "grant_id": "string"
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/default/token"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  RFC 7522 SAML 2.0 Bearer Assertion Grant. Exchange a SAML assertion for an OAuth 2.0 access token. Useful for bridging from SAML-based federation to OAuth 2.0.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `grant_type` | string | yes | The grant type. The valid grant types for API clients is: client_credentials. The valid grant types for OIDC applications are...; one of `client_credentials`, `authorization_code`, `refresh_token`, `password`, `urn:ietf:params:oauth:grant-type:device_code`, `urn:ietf:params:oauth:grant-type:jwt-bearer`; default `client_credentials`; sent in this request |
+  | `scope` | string | yes | A space-delimited list of scopes that are associated with this token.; default `openid`; sent in this request |
+  | `code` | string | no | The authorization code. It is only required for "authorization_code" grant types. |
+  | `code_verifier` | string | no | The code verifier. This optional attribute is for "authorization_code" grant types, when public clients are being used. |
+  | `redirect_uri` | string | no | The redirect URI. It is only required for "authorization_code" grant types. |
+  | `username` | string | no | Username credential. Only required for "password" grant type. |
+  | `password` | string | no | Password credential. Only required for "password" grant type. |
+  | `device_code` | string | no | Device verification code. Only required for "urn:ietf:params:oauth:grant-type:device_code" grant type. |
+  | `refresh_token` | string | no | The refresh token. It is only required for "refresh_token" grant types. |
+  | `client_id` | string | no | The API client's or OIDC application's client ID that is required when the basic authorization header is not set.; sent in this request |
+  | `client_secret` | string | no | The API client's or OIDC application's client secret that is required when the basic authorization header is not set and the client is not... |
+  | `assertion` | string | no | Signed and/or encrypted JWT-bearer token. It is only required for "urn:ietf:params:oauth:grant-type:jwt-bearer" grant type.; sent in this request |
+  | `client_assertion` | string | no | The JWT assertion being used to authenticate the client. |
+  | `client_assertion_type` | string | no | The format of client assertion. When using client_secret_jwt or private_key_jwt client assertion, the value here must be... |
+
+  **Source:** IBM Verify OpenAPI spec (`{opName}` set to `default`)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handletoken)

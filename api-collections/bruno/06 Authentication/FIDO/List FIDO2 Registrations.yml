@@ -1,0 +1,134 @@
+info:
+  name: List FIDO2 Registrations
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/factors/fido2/registrations"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. You can use the following query parameters: page - Use to identify the requested page, or the offset. limit - Use to define the total number of..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Returns results based on the search criteria. Valid operators for Strings are = , != and contains. Use double quotation marks for the search values. Valid operators for Booleans are = and != Valid...
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "Displays results based on the filter criteria. Filter values to be inclusive or exclusive only. It cannot be combined. Use a comma (,) to separate multiple filter parameters. Note : The filter..."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/registrations"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "fido2": [
+              {
+                "attributes": {
+                  "attestationFormat": "packed",
+                  "attestationType": "Basic",
+                  "counter": 0,
+                  "credentialId": "string",
+                  "credentialPublicKey": "string",
+                  "nickname": "My FIDO Authenticator",
+                  "rpId": "string",
+                  "userPresent": true,
+                  "userVerified": true,
+                  "aaGuid": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+                  "icon": "string",
+                  "description": "string"
+                },
+                "created": "2018-07-16T02:13:47.719Z",
+                "enabled": true,
+                "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+                "references": {
+                  "rpUuid": "string"
+                },
+                "type": "<type>",
+                "updated": "2018-07-16T02:13:47.719Z",
+                "userId": "50CP15KFD3",
+                "validated": true,
+                "attempted": "2018-07-16T02:13:47.719Z",
+                "assertion": "string"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/registrations"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/registrations"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  List FIDO2/WebAuthn credential registrations, optionally filtered by user.
+
+  **Entitlements:** `manageEnrollMFAMethodAnyUser`, `manageEnrollMFAMethod`, `readEnrollMFAMethodAnyUser`, `readEnrollMFAMethod`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getfidoregistrations_v20)

@@ -1,0 +1,121 @@
+info:
+  name: Verify Voice OTP Enrollment Code
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications/:vId"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: returnJwt
+      value: "False"
+      type: query
+      description: If included and set to 'true', a JWT will be included in the verification response.
+      disabled: true
+    - name: id
+      value: "{{voice_enrollment_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+    - name: vId
+      value: "{{verification_id}}"
+      type: path
+      description: Verification ID. Defaults to the ID captured by the folder's Initiate Verification request.
+  body:
+    type: json
+    data: |-
+      {
+        "otp": "{{otp_code}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications/:vId"
+      method: POST
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications/:vId"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications/:vId"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Submit the OTP or response to complete verification against the enrollment.
+
+  **API reference:** Attempt a voice one-time password verification.
+
+  A verification may only be attempted if the state is PENDING.
+
+  **NB**: Once a verification's state has changed from PENDING, it will cease to exist after a given time.
+
+  **NB**: When the query parameter 'returnJwt' is included and set to 'true', the response will change from a **204** with no content to a **200** with a JSON body. This body will contain an assertion in the form of a JWT, which serves as cryptographic proof of the factor performed. The format of the response body is:
+  {
+      "assertion": "ey..."
+  }
+
+  **Entitlements:** `authnAnyUser`, `authn`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `otp` | string | yes | The one-time password value; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/attemptvoiceotpverification_20)

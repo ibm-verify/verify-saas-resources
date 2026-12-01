@@ -1,0 +1,101 @@
+info:
+  name: Get Dynamic Client
+  type: http
+  seq: 9
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/oauth2/register/:clientId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Authorization
+      value: Bearer {{api_access_token}}
+  params:
+    - name: clientId
+      value: "{{app_client_id}}"
+      type: path
+      description: clientId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/register/:clientId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "client_id": "dyn-abc123",
+            "client_name": "My Dynamic Client",
+            "redirect_uris": [
+              "https://app.example.com/callback"
+            ],
+            "token_endpoint_auth_method": "client_secret_basic"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/oauth2/register/:clientId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/oauth2/register/:clientId"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  Retrieve the dynamic client registration profile using the **registration access token** (stored in `api_access_token`). This uses a different token than the standard `access_token` — this is the `registration_access_token` returned when the client was created via RFC 7591.
+
+  **API reference:** Use this API to read a dynamic client. If dynamic client registration is configured to require bearer token authentication, the token needs to have the manageAppAccessAdmin (Manage application lifecycle) entitlement.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_oauth2-register-id)

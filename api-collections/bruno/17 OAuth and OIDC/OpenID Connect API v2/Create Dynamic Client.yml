@@ -1,0 +1,105 @@
+info:
+  name: Create Dynamic Client
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/oauth2/register"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "redirect_uris": [
+          "https://app.example.com/callback"
+        ],
+        "client_name": "My Dynamic Client",
+        "token_endpoint_auth_method": "client_secret_basic",
+        "all_users_entitled": true
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body.client_id) { bru.setVar("app_client_id", body.client_id); }
+        if (body.registration_access_token) { bru.setVar("api_access_token", body.registration_access_token); }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/oauth2/register"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "client_id": "dyn-client-abc123",
+            "client_secret": "<REDACTED>",
+            "client_name": "My Dynamic Client",
+            "registration_access_token": "rat-token-xyz",
+            "redirect_uris": [
+              "https://app.example.com/callback"
+            ]
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/oauth2/register"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  RFC 7591 Dynamic Client Registration. Creates an OAuth2 client in the tenant. `client_id`, `client_secret`, and `registration_access_token` are stored in collection variables.
+
+  **API reference:** Use this API to create a dynamic client. If dynamic client registration is configured to require bearer token authentication, the token needs to have the manageAppAccessAdmin (Manage application lifecycle) entitlement.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `redirect_uris` | array of string | yes | Array of redirection URIs for use in redirect-based flows.; sent in this request |
+  | `all_users_entitled` | boolean | no | Set to true if all users are entitled to use this client.; sent in this request |
+  | `client_name` | string | no | Client name.; sent in this request |
+  | `token_endpoint_auth_method` | string | no | The client authentication method for the token endpoint.; one of `default`, `client_secret_basic`, `client_secret_post`, `private_key_jwt`, `tls_client_auth`; sent in this request |
+
+  68 fields in all. The table lists the required fields and the ones this request sends; the documentation page lists the rest.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_oauth2-register)

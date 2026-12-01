@@ -1,0 +1,85 @@
+info:
+  name: PATCH a device manager configuration
+  type: http
+  seq: 8
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/config/v1.0/mdm/device-managers/:deviceManagerId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: deviceManagerId
+      value: "{{device_manager_id}}"
+      type: path
+      description: deviceManagerId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/device-managers/:deviceManagerId"
+      method: PATCH
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/device-managers/:deviceManagerId"
+      method: PATCH
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/device-managers/:deviceManagerId"
+      method: PATCH
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PATCH /config/v1.0/mdm/device-managers/{deviceManagerId}`
+
+  Update the device manager configuration with PATCH and returns the modified device-manager. Entitlements required: manageIdentitySources (Manage identity providers).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchdevicemanager)

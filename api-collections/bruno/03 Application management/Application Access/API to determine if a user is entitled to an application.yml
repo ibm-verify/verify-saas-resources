@@ -1,0 +1,108 @@
+info:
+  name: API to determine if a user is entitled to an application
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/user/applications/:applicationId/entitlement"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: The application ID for which entitlement is requested.
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "string",
+        "groups": [
+          {
+            "uuid": "00000000-0000-0000-0000-000000000000",
+            "name": "string"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/user/applications/:applicationId/entitlement"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "authPolicyId": "string",
+            "entitled": false
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/user/applications/:applicationId/entitlement"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/user/applications/:applicationId/entitlement"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /v1.0/user/applications/{applicationId}/entitlement`
+
+  Entitlements required: Any authenticated user
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `userId` | string | yes | Unique Identifier of the user; sent in this request |
+  | `groups` | array of object | no | List of unique identifiers of the groups which the above user is a member; fields: `name`, `uuid`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getuserentitlementforapplication)

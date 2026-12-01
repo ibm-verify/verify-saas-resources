@@ -1,0 +1,104 @@
+info:
+  name: Retrieve the list of metadata service entries
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["mds"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "mds": [
+              {
+                "enabled": false,
+                "id": "2f6462e0-3544-4a45-a418-85edd59269a1",
+                "lastUpdate": 0,
+                "nextUpdate": 0,
+                "predefined": false,
+                "revision": 13,
+                "status": "SUCCESS",
+                "trustAnchorIds": "[\"FIDO MDS JWT cert\"]",
+                "url": "https://mds3.fidoalliance.org/"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `GET /config/v2.0/factors/fido2/metadata/mds`
+
+  Retrieve the list of metadata service entries. Entitlements: - manageMFAMethods (Manage second-factor authentication method configuration) - readMFAMethods (Read second-factor authentication method configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/list_2)

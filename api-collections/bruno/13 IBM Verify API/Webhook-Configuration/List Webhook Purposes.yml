@@ -1,0 +1,98 @@
+info:
+  name: List Webhook Purposes
+  type: http
+  seq: 5
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/webhooks/purposes"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const ps = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })().purposes;
+        if (ps && ps.length && ps[0].id) { bru.setVar("webhook_purpose", ps[0].id); }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has purposes array", () => expect(res.getBody().purposes).to.be.an("array"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/purposes"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "purposes": [
+              {
+                "id": "usercreated",
+                "name": "USER_CREATED",
+                "description": "Fired when a user is created"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/purposes"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/purposes"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  List all available webhook purposes (event types that can be subscribed to).
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhookpurposes)

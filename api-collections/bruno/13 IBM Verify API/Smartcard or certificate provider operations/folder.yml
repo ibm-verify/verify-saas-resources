@@ -1,0 +1,6 @@
+info:
+  name: Smartcard or certificate provider operations
+  type: folder
+
+request:
+  auth: inherit

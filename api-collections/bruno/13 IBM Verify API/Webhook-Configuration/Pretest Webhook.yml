@@ -1,0 +1,122 @@
+info:
+  name: Pretest Webhook
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/webhooks/pretest"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Pretest webhook",
+        "type": "realtime",
+        "purpose": [
+          "{{webhook_purpose}}"
+        ],
+        "urls": [
+          "https://webhook.example.com/ibm-verify"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has statusCode", () => expect(res.getBody().statusCode).to.be.a("number"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/pretest"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "statusCode": 200,
+            "callDurationMs": 142,
+            "requestID": "6a4d1d6e-3a8b-4f0b-9f0e-0f3c1a2b7c11"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/pretest"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/pretest"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Test a webhook configuration before creating it. The body is a `WebhookConfig` (`name`, `type`, `purpose` and `urls` are required); there is no webhook ID in the path. `type` is `realtime` or `notification`. `purpose` values come from List Webhook Purposes, which stores the first one in `webhook_purpose`. Returns a `WebhookTestResponse`.
+
+  **API reference:** Test a webhook configuration before creation.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the webhook; sent in this request |
+  | `purpose` | array of string | yes | Purpose of this webhook. What extensions or integrations is it achieving. Valid purposes can be found using the purposes API.; sent in this request |
+  | `type` | string | yes | Type of webhook. Options are 'realtime' and 'notification'; sent in this request |
+  | `urls` | array of string | yes | URLs this webhook should use when invoked. Accessed in round-robin manner. Often failing URLs will be dropped from rotation for 5 minutes...; sent in this request |
+  | `authentication` | object | no | WebhookAuthentication composes all of the different supported authentication types for webhook requests; fields: `basic`, `header`, `jwt`, `mtls`, `oauth`, `type` |
+  | `expectedStatus` | array of integer | no | ExpectedStatus is the HTTP status expected from the API invoked by this webhook. If not present a status code between 200 and 299 is... |
+  | `headers` | array of object | no | Headers with static values to include in the requests made by this webhook when invoked. Can be overridden using a transform.; fields: `key`, `value` |
+  | `metadata` | object | no | fields: `connector`, `contactEmail`, `contactName`, `createdBy`, `createdByType`, `dateCreated`, `dateModified`, `modifiedBy`, ... |
+  | `notification` | object | no | NotificationWebhookConfig is the criteria used to select notifications for sending; fields: `deadletters`, `enabled`, `interests`, `recordDeadletters` |
+  | `references` | array of object | no | References to this webhook by extensions or integrations. Readonly. A Webhook cannot be deleted while it has any references.; fields: `created`, `location`, `metadata`, `name` |
+  | `resources` | object | no | Resources defined by this webhook. |
+  | `transform` | object | no | fields: `incoming`, `outgoing` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhookpretest)

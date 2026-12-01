@@ -1,0 +1,160 @@
+info:
+  name: Get Verification Status
+  type: http
+  seq: 11
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: returnJwt
+      value: "False"
+      type: query
+      description: If included and set to 'true', a JWT will be included in the verification response.
+      disabled: true
+    - name: id
+      value: "{{authenticator_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+    - name: vId
+      value: "{{signature_verification_id}}"
+      type: path
+      description: Verification ID. Defaults to the ID captured by the folder's Initiate Verification request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "txn-a1b2c3d4-0000-0000-0000-000000000001",
+            "state": "PENDING",
+            "expiryTime": "2026-11-01T00:02:00.000Z",
+            "authenticationMethods": [
+              {
+                "id": "f867dceb-a360-44f4-883f-70723272d27f",
+                "methodType": "signature",
+                "subType": "fingerprint",
+                "additionalData": [
+                  {
+                    "name": "foo",
+                    "value": "bar"
+                  }
+                ]
+              }
+            ],
+            "authenticatorId": "7b676daa-8725-472d-a7f2-88f05c0b798b",
+            "completionTime": "2018-04-19T09:21:38.414Z",
+            "creationTime": "2018-04-19T09:21:38.414Z",
+            "logic": "OR",
+            "owner": "50TPV1B8Q9",
+            "pushNotification": {
+              "completionTime": "2018-04-19T09:21:38.414Z",
+              "message": "You have a pending authentication challenge",
+              "pushToken": "5fw75HqyXnivkpmb%3AudWNSI7s",
+              "send": true,
+              "sendState": "SENDING",
+              "startTime": "2018-04-19T09:21:38.414Z",
+              "title": "IBM Verify"
+            },
+            "transactionData": "{\\\"originIpAddress\\\":\\\"192.168.222.222\\\",\\\"originUserAgent\\\":\\\"Mozilla Firefox 11\\\",\\\"additionalData\\\":[{\\\"name\\\":\\\"foo\\\",\\\"value\\\":\\\"bar\\\"}],\\\"message\\\":\\\"There is an action that needs your attention.\\\",\\\"timestamp\\\":\\\"2018-04-19T09:21:38.414Z\\\"}",
+            "transactionUri": "https://tenant.ice.ibmcloud.com/v1.0/authenticators/{id}/verification/{trxnId}",
+            "userActions": [
+              {
+                "id": "f867dceb-a360-44f4-883f-70723272d27f",
+                "userAction": "VERIFY_ATTEMPT",
+                "signedData": "563r324F3214=="
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Poll the result of an IBM Verify push notification. Check `state`: PENDING, SUCCESS, or FAILED.
+
+  **API reference:** Retrieve a specific verification transaction that is associated with an authenticator registration.
+
+  **Entitlements:** `manageAuthenticatorsAnyUser`, `readAuthenticatorsAnyUser`, `manageAuthenticators`, `readAuthenticators`, `authnAnyUser`, `authn`, `verifyAuthenticator`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getverification)

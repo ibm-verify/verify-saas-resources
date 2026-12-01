@@ -1,0 +1,103 @@
+info:
+  name: Create a privacy rule in a tenant
+  type: http
+  seq: 27
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/privacy/rules"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "conditions": [
+          {
+            "accessTypeId": "string",
+            "purposeId": "string",
+            "attributeId": "string",
+            "geography": {
+              "continentCode": "EU",
+              "countryCode": "DE",
+              "subdivisionOneCode": "BY",
+              "subdivisionTwoCode": "BY"
+            },
+            "purposeTag": "string",
+            "isExternalSubject": false,
+            "subjectGroup": "string"
+          }
+        ],
+        "decision": {
+          "result": "ALLOW",
+          "reason": "string",
+          "script": "string"
+        },
+        "legalCategory": 1,
+        "name": "string",
+        "description": "string",
+        "startTime": 1589178082,
+        "endTime": 1590178082,
+        "discloseable": true,
+        "assentUIDefault": false,
+        "tags": [
+          "string"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/rules"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /config/v1.0/privacy/rules`
+
+  Use this API to create a privacy rule. Entitlements required: managePrivacyPolicy (Manage privacy rules and policy)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the Privacy Rule. Max 100 chars.; sent in this request |
+  | `legalCategory` | integer | yes | Privacy rule's legal category: do_not_show : 1, transparency : 2, opt_in_out : 3, consent : 4; sent in this request |
+  | `decision` | object | yes | An object that contains the result or script. In case both are specified, then the script supercedes the result.; fields: `result`, `reason`, `script`; sent in this request |
+  | `conditions` | array of object | yes | fields: `accessTypeId`, `purposeId`, `attributeId`, `geography`, `purposeTag`, `isExternalSubject`, `subjectGroup`; sent in this request |
+  | `description` | string | no | Short description about the privay rule. Max 512 chars.; sent in this request |
+  | `startTime` | integer | no | Privacy Rule start epoch timestamp, nullable; sent in this request |
+  | `endTime` | integer | no | Privacy rule epoch timestamp, nullable; sent in this request |
+  | `discloseable` | boolean | no | A boolean flag that is an informational field to indicate whether the rule information can be disclosed to the enduser. Defaulted to true.; default `True`; sent in this request |
+  | `assentUIDefault` | boolean | no | A boolean flag that is an informational field which can be used during consent collection page, to indicate whether the consent 'allow/opt...; default `False`; sent in this request |
+  | `tags` | array of string | no | Tags to indicate what the tags associated with the rule,only alphanumeric values without spaces, max of 10 tags per policy, with each tag...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/postprivacyrule)

@@ -1,0 +1,15 @@
+info:
+  name: OpenID Connect API v2
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    OIDC dynamic client management, consent/grant management, SAML federation, and identity provider connections.
+
+    ⚠️ The dynamic client requests (Get/Update/Delete) use `{{api_access_token}}` — the RFC 7591 registration access token — not the standard `{{access_token}}`.
+
+    📖 [OIDC documentation](https://docs.verify.ibm.com/verify/reference/getclientregistration)
+  type: text/markdown

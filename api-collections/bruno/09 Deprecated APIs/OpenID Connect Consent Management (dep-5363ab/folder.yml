@@ -1,0 +1,6 @@
+info:
+  name: OpenID Connect Consent Management (deprecated)
+  type: folder
+
+request:
+  auth: inherit

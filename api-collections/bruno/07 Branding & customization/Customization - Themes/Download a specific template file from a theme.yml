@@ -1,0 +1,112 @@
+info:
+  name: Download a specific template file from a theme
+  type: http
+  seq: 7
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/branding/themes/:themeId/:templatePath"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: themeId
+      value: "{{theme_id}}"
+      type: path
+      description: Generated themeId for the requested theme. The themeID can be obtained from the GET call. See the "List all the themes" API.
+    - name: templatePath
+      value: "{{template_path}}"
+      type: path
+      description: "Path to the template file as found in the theme .zip file. Example templatePath: authentication/saml/error/fr/routing_error.html"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId/:templatePath"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId/:templatePath"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId/:templatePath"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId/:templatePath"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v1.0/branding/themes/{themeId}/{templatePath}`
+
+  Downloads a single template file from a theme. Entitlements required: manageTemplates (Manage templates and themes) or readTemplates (Read templates and themes)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/gettemplate_0)

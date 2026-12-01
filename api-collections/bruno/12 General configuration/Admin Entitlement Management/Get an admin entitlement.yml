@@ -1,0 +1,79 @@
+info:
+  name: Get an admin entitlement
+  type: http
+  seq: 7
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/admin/entitlements/:entitlement"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: details
+      value: "False"
+      type: query
+      description: If true the Details field will be filled
+      disabled: true
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: Code of the admin entitlement.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["name", "type"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/entitlements/:entitlement"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "adminEntitlement",
+            "type": "role",
+            "code": "d866d244-43dc-4a54-bb6d-fe31ed81d822",
+            "label": "Admin Entitlement",
+            "description": "Admin Entitlement",
+            "subType": "regular",
+            "ootb": false,
+            "disabled": false,
+            "status": "active",
+            "hasScope": 0,
+            "assignPolicy": 0,
+            "subscription": "cig"
+          }
+
+docs: |-
+  `GET /v1.0/admin/entitlements/{entitlement}`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getadminentitlement)

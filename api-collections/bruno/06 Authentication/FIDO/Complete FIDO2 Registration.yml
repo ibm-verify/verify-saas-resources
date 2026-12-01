@@ -1,0 +1,168 @@
+info:
+  name: Complete FIDO2 Registration
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/result"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: rpId
+      value: "{{fido_rp_id}}"
+      type: path
+      description: rpId path parameter.
+  body:
+    type: json
+    data: |-
+      {
+        "nickname": "My Security Key",
+        "rawId": "VGhpcyBpcyBhbiBJRAo=",
+        "response": {
+          "attestationObject": "o2....",
+          "clientDataJSON": "ey...."
+        },
+        "type": "public-key"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body.id) { bru.setVar("fido_registration_id", body.id); }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/result"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "attributes": {
+              "attestationFormat": "packed",
+              "attestationType": "Basic",
+              "counter": 0,
+              "credentialId": "string",
+              "credentialPublicKey": "string",
+              "nickname": "My FIDO Authenticator",
+              "rpId": "string",
+              "userPresent": true,
+              "userVerified": true,
+              "aaGuid": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+              "icon": "string",
+              "description": "string"
+            },
+            "created": "2018-07-16T02:13:47.719Z",
+            "enabled": true,
+            "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+            "references": {
+              "rpUuid": "string"
+            },
+            "type": "<type>",
+            "updated": "2018-07-16T02:13:47.719Z",
+            "userId": "50CP15KFD3",
+            "validated": true,
+            "attempted": "2018-07-16T02:13:47.719Z",
+            "assertion": "string"
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/result"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/result"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/result"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Complete the WebAuthn registration by submitting the attestation from the browser. The new registration ID is stored in `fido_registration_id`.
+
+  **API reference:** Complete a FIDO registration. Present an attestation object containing a public key to the server for attestation verification and storage.
+
+  **Entitlements:** `manageEnrollMFAMethodAnyUser`, `manageEnrollMFAMethod`, `verifyAuthenticator`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `response` | object | yes | fields: `clientDataJSON`, `attestationObject`; sent in this request |
+  | `id` | string | yes | The credential identifier that is received from the WebAuthn client |
+  | `nickname` | string | yes | The friendly name for the registration; sent in this request |
+  | `rawId` | string | yes | The credential identifier that is received from the WebAuthn client; sent in this request |
+  | `type` | string | yes | The credential type. It must be 'public-key' for FIDO; sent in this request |
+  | `enabled` | boolean | no | The enabled state of the enrollment to be used in runtime flows |
+  | `getTransports` | array of string | no | The transports supported by the authenticator |
+  | `getClientExtensionResults` | object | no | The results of processing client extensions requested by the Relying Party |
+  | `authenticatorAttachment` | string | no | The authenticator's attachment modality |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/attestationresult)

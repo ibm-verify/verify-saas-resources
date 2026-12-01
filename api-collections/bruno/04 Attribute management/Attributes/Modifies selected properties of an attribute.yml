@@ -1,0 +1,107 @@
+info:
+  name: Modifies selected properties of an attribute
+  type: http
+  seq: 9
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/attributes/:attrId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: attrId
+      value: "{{attribute_id}}"
+      type: path
+      description: attribute identifier
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Hobbies",
+        "description": "The hobbies of the user",
+        "sourceType": "static",
+        "datatype": "string[]",
+        "tags": "sso",
+        "value": "Reading",
+        "credName": "user_hobbies",
+        "credNameOverrides": {},
+        "function": {
+          "name": "uppercase",
+          "custom": "args.user.name.givenName"
+        },
+        "customProperties": {}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/attributes/:attrId"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/attributes/:attrId"
+      method: PATCH
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  `PATCH /v1.0/attributes/{attrId}`
+
+  Modifies the attribute with the specified ID for this tenant. Unlike the PUT API, the request body for PATCH does not need to be the full attribute model but instead should only contain the properties of the attribute that need to be updated. Entitlements required: manageAttributes.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | no | The human-readable name of the attribute. Maximum length is 2048 characters; sent in this request |
+  | `description` | string | no | The description of the attribute. Maximum length is 2048 characters; sent in this request |
+  | `sourceType` | string | no | The type of the attribute source from which the attribute value is derived; one of `static`, `credential`, `schema`; sent in this request |
+  | `datatype` | string | no | The type of derived data that is expected for the attribute. Defaults to string; one of `string`, `boolean`, `integer`, `string[]`, `integer[]`; sent in this request |
+  | `tags` | array of string | no | The tags used to categorize attributes. Maximum number of tags is 25; sent in this request |
+  | `value` | string | no | The default value of the attribute. This value also refers to the fixed value for sourceType="static". Maximum length is 2048 characters; sent in this request |
+  | `credName` | string | no | The name of the attribute in the login session credentials. Maximum length is 2048 characters; sent in this request |
+  | `credNameOverrides` | object | no | Realm specific name of the attribute in the login session credentials. This property is specified in the form of key-value pairs where the...; sent in this request |
+  | `function` | object | no | fields: `name`, `custom`; sent in this request |
+  | `customProperties` | object | no | Identifies the attribute custom properties that is attached to this attribute. These custom properties can be any user-defined key-value...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchsingleattribute)

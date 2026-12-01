@@ -1,0 +1,85 @@
+info:
+  name: Deprecated - Modify campaign instances
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/admin/instances"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "event": "delete",
+          "id": "string"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Status is one of [204, 207]", () => expect([204, 207]).to.include(res.getStatus()));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances"
+      method: PATCH
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PATCH /v1.0/admin/instances`
+
+  The api to Modify campaign instances v1.0 (v1.0/admin/instances) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: PATCH /v2.0/instances API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Modify a set of campaign instances. If called by application owner, the API can modify only instances that the owner created or that the associated applications are all owned by the owner. Entitlements required: manageAccessWorkflow [Manage Access Request Work Flows].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `event` | string | yes | The action to be applied to the campaign. Allowed values: 'delete', 'pause', 'restart', 'runnow' 'end', 'harddelete'; sent in this request |
+  | `id` | string | no | Campaign instance Id; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/bulkreplacev1)

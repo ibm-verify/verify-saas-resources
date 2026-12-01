@@ -1,0 +1,166 @@
+info:
+  name: Create Question Enrollment
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/questions"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{user_id}}",
+        "attributes": {
+          "questions": [
+            {
+              "questionKey": "mothersMaidenName",
+              "answer": "smith"
+            }
+          ]
+        },
+        "references": {
+          "profileId": "1e5fa156-3754-4265-8796-1a2f0a6f036f"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body.id) { bru.setVar("questions_enrollment_id", body.id); }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "enr-620b2a00-0000-0000-0000-000000000001",
+            "userId": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "type": "questions",
+            "attributes": {
+              "questions": [
+                {
+                  "questionKey": "mothersMaidenName"
+                }
+              ]
+            },
+            "created": "2018-07-16T02:13:47.719Z",
+            "enabled": true,
+            "references": {
+              "profileId": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+              "questions": [
+                {
+                  "question": "What is your mother's maiden name?",
+                  "questionKey": "mothersMaidenName"
+                }
+              ]
+            },
+            "updated": "2018-07-16T02:13:47.719Z",
+            "validated": true
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Enroll a user in knowledge-based authentication (security questions). The enrollment ID is stored in `questions_enrollment_id`.
+
+  **API reference:** Create a knowledge question enrollment.
+
+  If the number of answers submitted is fewer than the minimum required for a valid enrollment, then the enrollment is created but is considered incomplete. The 'validated' attribute value is 'false' and the enrollment is not available for productive runtime verifications.
+
+  If the authenticated user has the entitlement 'manageEnrollMFAMethodAnyUser', then the 'userId' attribute must be present in the request payload. Otherwise, the enrollment is associated with the authenticated user.
+
+  **NB:** To have this feature installed on the tenant please contact support.
+
+  **Entitlements:** `manageEnrollMFAMethodAnyUser`, `manageEnrollMFAMethod`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `attributes` | object | yes | A knowledge questions enrollment's attributes.; fields: `questions`; sent in this request |
+  | `references` | object | yes | A knowledge questions enrollment's references.; fields: `profileId`; sent in this request |
+  | `userId` | string | no | The unique identifier of the associated user; sent in this request |
+  | `enabled` | boolean | no | The enabled state of the enrollment that is used in the runtime flows |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createkqenrollment_20)

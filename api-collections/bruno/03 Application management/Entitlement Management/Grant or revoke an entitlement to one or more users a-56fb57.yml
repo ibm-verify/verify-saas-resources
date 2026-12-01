@@ -1,0 +1,132 @@
+info:
+  name: Grant or revoke an entitlement to one or more users and groups
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/entitlements/:entitlement"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: Code of the entitlement.
+  body:
+    type: json
+    data: |-
+      {
+        "grant": {
+          "users": [
+            {
+              "user": "50T65SKD8C",
+              "group": "50CFD1VTR1",
+              "rights": [
+                "string"
+              ],
+              "entitlementRights": {}
+            }
+          ],
+          "groups": [
+            {
+              "brt": false,
+              "group": "50CFD1VTR1",
+              "rights": [
+                "string"
+              ],
+              "entitlementRights": {}
+            }
+          ],
+          "dynamicGroups": [
+            {
+              "brt": false,
+              "dynamicGroup": "5010001b-bd62-4da6-b5ef-8d1c6e507ce8",
+              "rights": [
+                "string"
+              ],
+              "entitlementRights": {}
+            }
+          ]
+        },
+        "revoke": {
+          "users": [
+            {
+              "user": "50T65SKD8C",
+              "group": "50CFD1VTR1",
+              "assignmentOrigin": "approval"
+            }
+          ],
+          "groups": [
+            {
+              "delete_visibility_violation": false,
+              "group": "50CFD1VTR1"
+            }
+          ],
+          "dynamicGroups": [
+            {
+              "dynamicGroup": "5010001b-bd62-4da6-b5ef-8d1c6e507ce8"
+            }
+          ]
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 207]", () => expect([200, 207]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/entitlements/:entitlement"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "success": false,
+              "code": "<unique_identifier>",
+              "operation": "grant",
+              "messageId": "<message_error_id>",
+              "messageDescription": "<message_text>"
+            }
+          ]
+
+docs: |-
+  `POST /v1.0/entitlements/{entitlement}`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements]. Note: The API could be used to mark the Basic access as requestable for the end-user. In order to mark application roles and permissions as requestable, Fine Grained Access Request beta plan needs to be enabled.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `grant` | object | no | Bulk object used to grant one or more users, groups, dynamic groups to an entitlement.; fields: `users`, `groups`, `dynamicGroups`; sent in this request |
+  | `revoke` | object | no | Bulk object used to revoke one or more users, groups and dynamic groups from an entitlement.; fields: `users`, `groups`, `dynamicGroups`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/grantrevokeentitlementbulk)

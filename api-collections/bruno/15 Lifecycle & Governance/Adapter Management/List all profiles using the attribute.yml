@@ -1,0 +1,87 @@
+info:
+  name: List all profiles using the attribute
+  type: http
+  seq: 2
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/attribute/profiles?attributeid=string"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: state
+      value: string
+      type: query
+      description: State filter.Value can be Draft or Published
+      disabled: true
+    - name: attributeid
+      value: string
+      type: query
+      description: Unique UUID of the attribute
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/attribute/profiles?attributeid=string"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "attributeid": "string",
+              "tenant_id": "string",
+              "profile_id": "string",
+              "state": "string",
+              "targetEndpoint": "string",
+              "name": "string"
+            }
+          ]
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/attribute/profiles?attributeid=string"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /config/v1.0/attribute/profiles`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getattributeprofileusage)

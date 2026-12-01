@@ -1,0 +1,120 @@
+info:
+  name: Get Group
+  type: http
+  seq: 5
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/Groups/:id"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: attributes
+      value: string
+      type: query
+      description: The list of attributes that are passed in as comma-separated values that are used when passing the result back to the caller. To improve performance, specify in the list only the attributes that you...
+      disabled: true
+    - name: membershipType
+      value: firstLevelUsersAndGroups
+      type: query
+      description: 'Type of members of the group to retrieve: "firstLevelUsersAndGroups" (default) returns the users and groups directly contained in the group."allNestedUsers" returns all the users (including nested...'
+      disabled: true
+    - name: memberAttributes
+      value: string
+      type: query
+      description: The list of attributes that are passed in as comma-separated values for returning the members of the groups when passing the result back to the caller. To improve performance, specify in the list...
+      disabled: true
+    - name: memberCount
+      value: string
+      type: query
+      description: The count that indicates the number of members from this group that will be returned. A negative value is interpreted as 0. A value of 0 indicates that no member results are to be returned, except...
+      disabled: true
+    - name: memberStartIndex
+      value: string
+      type: query
+      description: A 1-based index that indicates the start index that is used when the members in the group are returned. A value less than 1 is interpreted as 1.
+      disabled: true
+    - name: nextPage
+      value: string
+      type: query
+      description: The bookmark that indicates the next page of members to be returned.
+      disabled: true
+    - name: limit
+      value: string
+      type: query
+      description: Limit the number of member records that are returned. The range is 1 to 2500. If not specified, the default limit is 2500.
+      disabled: true
+    - name: id
+      value: "{{group_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Success
+    request:
+      url: "{{baseUrl}}/v2.0/Groups/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "a1b2c3d4-0000-0000-0000-000000000001",
+            "displayName": "Engineering",
+            "members": [],
+            "schemas": [
+              "urn:ietf:params:scim:schemas:core:2.0:Group"
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Groups/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  Retrieve a single group by ID.
+
+  **Entitlements:** `readUserGroups`, `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `readGroups`, `readStandardGroups`, `readGroupMembers`, `readStandardGroupMembers`, `manageGroups`, `manageStandardGroups`, `manageGroupMembers`, `manageStandardGroupMembers`, `memberCount`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getgroup)

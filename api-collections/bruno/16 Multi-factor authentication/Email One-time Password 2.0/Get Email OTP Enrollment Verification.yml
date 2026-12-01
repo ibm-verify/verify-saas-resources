@@ -1,0 +1,129 @@
+info:
+  name: Get Email OTP Enrollment Verification
+  type: http
+  seq: 11
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/factors/emailotp/:id/verifications/:vId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{email_enrollment_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+    - name: vId
+      value: "{{verification_id}}"
+      type: path
+      description: Verification ID. Defaults to the ID captured by the folder's Initiate Verification request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/emailotp/:id/verifications/:vId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "txn-a1b2c3d4-0000-0000-0000-000000000001",
+            "userId": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "type": "emailotp",
+            "state": "PENDING",
+            "attempts": 0,
+            "correlation": "4567",
+            "created": "2018-07-16T02:13:47.719Z",
+            "emailAddress": "jessica@example.com",
+            "expiry": "2018-07-16T02:13:47.719Z",
+            "retries": 4,
+            "updated": "2018-07-16T02:13:47.719Z"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/emailotp/:id/verifications/:vId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/emailotp/:id/verifications/:vId"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/factors/emailotp/:id/verifications/:vId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Retrieve the status and result of a Email OTP enrollment verification.
+
+  **API reference:** Retrieve a email one-time password verification.
+
+  **NB**: Once a verification's state has changed from PENDING, it will cease to exist after a given time.
+
+  **Entitlements:** `authnAnyUser`, `authn`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getemailotpverification_20)

@@ -1,0 +1,6 @@
+info:
+  name: Identity Sources V1 - Deprecated
+  type: folder
+
+request:
+  auth: inherit

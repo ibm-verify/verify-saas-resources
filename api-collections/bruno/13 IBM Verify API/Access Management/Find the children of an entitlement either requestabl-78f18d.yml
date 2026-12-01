@@ -1,0 +1,109 @@
+info:
+  name: Find the children of an entitlement either requestable or requested or granted to self
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/access/entitlements/:entitlement/children"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: lvl
+      value: "0"
+      type: query
+      description: Max depth level in case of nested roles.
+      disabled: true
+    - name: includeRights
+      value: "False"
+      type: query
+      description: Includes rights for each children if present.
+      disabled: true
+    - name: limit
+      value: "50"
+      type: query
+      description: The maximum number of elements for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: Code of the entitlement
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/access/entitlements/:entitlement/children"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "<unique identifier>",
+                "name": "Test entitlement unique name",
+                "label": "Admin Entitlement",
+                "type": "role",
+                "hasScope": 0,
+                "rights": false,
+                "rightsValues": [
+                  "string"
+                ],
+                "extRef": "<unique_identifier>",
+                "lvl": 0,
+                "path": "/<parent_code>/<child_code>/",
+                "countChildren": 0,
+                "properties": {
+                  "rightsRef": "permissionSet",
+                  "rightsLabel": "Rights",
+                  "mandatory": "false",
+                  "multivalue": "true",
+                  "type": "reference",
+                  "canonicalValues": "[admin, user]"
+                }
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/access/entitlements/{entitlement}/children`
+
+  Find the children of an application entitlement of type role. If the application entitlement is either requestable or requested or granted to caller. Entitlements required: manageAccessRequest [Manage access request].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getentitlementchildrenforself)

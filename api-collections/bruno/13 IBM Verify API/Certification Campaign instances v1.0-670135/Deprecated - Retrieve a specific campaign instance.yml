@@ -1,0 +1,75 @@
+info:
+  name: Deprecated - Retrieve a specific campaign instance
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/admin/instances/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "tenantId": "string",
+            "tenantUUID": "00000000-0000-0000-0000-000000000000",
+            "campaignConfigurationId": "string",
+            "priority": "string",
+            "name": "string",
+            "assignmentSources": [
+              "string"
+            ],
+            "timeLastStart": "2026-11-01T00:00:00Z",
+            "timeLastPause": "2026-11-01T00:00:00Z",
+            "timeClosed": "2026-11-01T00:00:00Z",
+            "timeRemaining": 0,
+            "state": "string",
+            "progress": 0
+          }
+
+docs: |-
+  `GET /v1.0/admin/instances/{id}`
+
+  The api to get a specific campaign instance v1.0 (v1.0/admin/instances/{id}) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/instances/{id} API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get a specific campaign instance. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/admingetcampaigninstancebyid)

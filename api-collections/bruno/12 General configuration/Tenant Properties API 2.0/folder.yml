@@ -1,0 +1,13 @@
+info:
+  name: Tenant Properties API 2.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Tenant-level configuration management including branding, password policies, factor settings, push credentials, and notification templates.
+
+    📖 [Configuration documentation](https://docs.verify.ibm.com/verify/reference/gettenantconfiguration)
+  type: text/markdown

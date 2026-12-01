@@ -1,0 +1,87 @@
+info:
+  name: Check verification status of an email authentication domain
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/notification/config/v1.0/email-domain-auth/:domain/verify"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: domain
+      value: "{{domain}}"
+      type: path
+      description: Domain name
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["domain", "fullyVerified", "providers"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/notification/config/v1.0/email-domain-auth/:domain/verify"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "domain": "example.com",
+            "fullyVerified": false,
+            "providers": [
+              {
+                "domainVerified": true,
+                "ownershipVerified": false,
+                "provider": "email-provider",
+                "requiredAction": "ADD_PROVIDER_DNS"
+              }
+            ]
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/notification/config/v1.0/email-domain-auth/:domain/verify"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `POST /notification/config/v1.0/email-domain-auth/{domain}/verify`
+
+  Checks the DNS records for the specified domain and returns the verification status for all configured providers. Entitlements required: manageEmailNotificationDomainAuth (Manage Email Notification Domain Authentication).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/verifydomainauthentication)

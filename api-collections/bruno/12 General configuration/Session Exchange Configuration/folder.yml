@@ -1,0 +1,6 @@
+info:
+  name: Session Exchange Configuration
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,6 @@
+info:
+  name: WS Federation Management
+  type: folder
+
+request:
+  auth: inherit

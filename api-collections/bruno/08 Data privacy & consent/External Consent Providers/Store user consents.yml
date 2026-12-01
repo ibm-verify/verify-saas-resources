@@ -1,0 +1,128 @@
+info:
+  name: Store user consents
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/privacy/providers/:id/consents"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: includeConsents
+      value: string
+      type: query
+      description: Indicates if the consent objects should be returned when the operation is successful.
+      disabled: true
+    - name: id
+      value: "{{provider_id}}"
+      type: path
+      description: External consent provider identifier registered on Verify.
+  body:
+    type: json
+    data: |-
+      {
+        "subjectId": "string",
+        "isExternalSubject": false,
+        "geoIP": "192.0.2.1",
+        "consents": [
+          {
+            "purposeId": "string",
+            "accessTypeId": "string",
+            "attributeId": "string",
+            "attributeValue": "string",
+            "startTime": 0,
+            "endTime": 0,
+            "isGlobal": false,
+            "status": "active",
+            "state": "allow",
+            "customAttributes": {}
+          }
+        ],
+        "sys": {
+          "sources": {},
+          "trace": false,
+          "traceVars": {}
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 207]", () => expect([200, 207]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/privacy/providers/:id/consents"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "results": [
+              {
+                "result": "success",
+                "path": "https://example.com/resource",
+                "consent": {
+                  "id": "string",
+                  "purposeId": "string",
+                  "accessTypeId": "string",
+                  "attributeId": "string",
+                  "attributeValue": "string",
+                  "startTime": 0,
+                  "endTime": 0,
+                  "isGlobal": false,
+                  "status": "active",
+                  "state": "allow",
+                  "geoIP": "192.0.2.1",
+                  "customAttributes": {}
+                },
+                "error": {
+                  "messageId": "string",
+                  "messageDescription": "string",
+                  "extraInfo": "string"
+                }
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v2.0/privacy/providers/{id}/consents`
+
+  Store consents in the external provider. Entitlements required: createPrivacyConsent (Create privacy consent records)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `subjectId` | string | no | Identifies the subject that the consent is associated with. The consent object may override this value.; sent in this request |
+  | `isExternalSubject` | boolean | no | Identifies if the subject is a Verify user. The consent object may override this value. This is not checked for external consent provider...; sent in this request |
+  | `geoIP` | string | no | Client IP address making this request. If this is not provided, the client IP address is computed using the corresponding header(s) used by...; sent in this request |
+  | `consents` | array of object | no | fields: `purposeId`, `accessTypeId`, `attributeId`, `attributeValue`, `startTime`, `endTime`, `isGlobal`, `status`, ...; sent in this request |
+  | `sys` | object | no | fields: `sources`, `trace`, `traceVars`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/storeuserconsents)

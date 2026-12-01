@@ -1,0 +1,137 @@
+info:
+  name: Create Authenticator Client
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/authenticators/clients"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "accessTokenLifetime": 3600,
+        "authorizationCodeLifetime": 120,
+        "enabled": false,
+        "name": "VerifyAuthenticator",
+        "refreshTokenLifetime": 63115200
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body.id || body.clientId) { bru.setVar("authenticator_client_id", body.id || body.clientId); }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/clients"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "accessTokenLifetime": 3600,
+            "authorizationCodeLifetime": 120,
+            "enabled": false,
+            "id": "ecb2bbbb-fd45-4ce9-957f-f18eaf65dfe8",
+            "name": "VerifyAuthenticator",
+            "refreshTokenLifetime": 63115200
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/clients"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/clients"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/clients"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Create a new authenticator client profile (for custom mobile apps using the IBM Verify SDK). The new client ID is stored in `authenticator_client_id`.
+
+  **API reference:** Create an authenticator client for IBM Verify instances or custom mobile authenticators that are built from the IBM Verify SDK.
+
+  **Entitlements:** `manageAuthenticatorsConfig`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The display name of the OAuth client; sent in this request |
+  | `enabled` | boolean | yes | Whether the OAuth client is enabled for runtime use; sent in this request |
+  | `accessTokenLifetime` | integer | yes | The length of time, in seconds, an access token will be valid; sent in this request |
+  | `refreshTokenLifetime` | integer | yes | The length of time, in seconds, a refresh token will be valid; sent in this request |
+  | `authorizationCodeLifetime` | integer | yes | The length of time, in seconds, an authorization code will be valid; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createclient)

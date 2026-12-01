@@ -1,0 +1,246 @@
+info:
+  name: Retrieves the list of all assignments associated with the specified campaign instance
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/instances/:id/assignments"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+  params:
+    - name: assigneesId
+      value: ""
+      type: query
+      description: The filter for the assignee. Provide multiple values in new lines or separated by commas. For example, 607000JX53, 6050001F7Z, 50EEPX4TQC
+      disabled: true
+    - name: actions
+      value: ""
+      type: query
+      description: "The filter for the reviewer action. Possible values for reviewer actions are: none, approved, rejected, redirected, escalated, noMoreOnTarget. Provide multiple values in new lines or separated by..."
+      disabled: true
+    - name: reviewersId
+      value: ""
+      type: query
+      description: The filter for the campaign reviewer. Provide multiple values in new lines or separated by commas. For example, 607000JX53, 6050001F7Z, 50EEPX4TQC
+      disabled: true
+    - name: appsId
+      value: ""
+      type: query
+      description: The filter for the campaign application. Provide multiple values in new lines or separated by commas. For example,7728662622850583652, 7729580475382480456
+      disabled: true
+    - name: assignmentType
+      value: ""
+      type: query
+      description: "The filter for the assignment type: 'role', 'permission', 'account'. Multiple values can be selected."
+      disabled: true
+    - name: assignmentName
+      value: ""
+      type: query
+      description: "The filter for the assignment names. Here, for following campaign types: userassignment/groupassignment: Provide entitlement name . groupmembership: provide group name. account: Provide account..."
+      disabled: true
+    - name: assignmentStatus
+      value: ""
+      type: query
+      description: "The filter for the assignment value type: 'compliant', 'non_compliant', 'orphan', 'unmanaged', 'unmatched'. Multiple values can be selected."
+      disabled: true
+    - name: groupsId
+      value: ""
+      type: query
+      description: "The filter for the group Ids. For following campaign types: userassignment: The results are filtered based on the discretionary groups . groupassignment/groupmembership: The results are filtered..."
+      disabled: true
+    - name: asSupervisor
+      value: "false"
+      type: query
+      description: Consider the calling user as a supervisor of the campaign when set to true.
+      disabled: true
+    - name: assignmentSource
+      value: assigned
+      type: query
+      description: "Filter campaign assignments based on the source: 'all', 'assigned', 'delegated'."
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "The generic filter for returning campaign assignments that contain the passed string in one of the following attributes: assignee.name, assignee.email, assignee.fullName, assignee.firstName,..."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "The attribute of the campaign assignment that is used to sort results. The possible values are: application, assignee, accountname, entitlementname, accountstatus, reviewer, lastaction, type,..."
+      disabled: true
+    - name: sortDesc
+      value: "true"
+      type: query
+      description: Decides sort order.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: Specifies the maximum number of resources that the search returns for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/instances/:id/assignments"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "id": "string",
+                "configId": "string",
+                "instanceId": "string",
+                "application": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                },
+                "additionalData": {
+                  "extId": "string",
+                  "name": "string",
+                  "type": "ENTITLEMENT",
+                  "subType": "string",
+                  "assigner": {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  },
+                  "creationDate": "2026-11-01T00:00:00Z",
+                  "extRef": "string",
+                  "rightsRef": "string",
+                  "accountName": "string",
+                  "accountOwnershipType": "string"
+                },
+                "rights": [
+                  "string"
+                ],
+                "assignmentId": "string",
+                "reviewer": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "assignee": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "delegators": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  }
+                ],
+                "discretionaryGroup": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "lastOperation": "all"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/instances/:id/assignments"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v2.0/instances/{id}/assignments`
+
+  The API is used to retrieve the list of all assignments associated with the specified campaign instance from the specific tenant. The owners of the application can retrieve the list of all assignments associated with the campaign that is created by them or includes at least one application owned by them. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/campaignassignmentfindbyinstanceid)

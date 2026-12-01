@@ -1,0 +1,106 @@
+info:
+  name: Deprecated - Modify specific campaign instance
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/admin/instances/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  body:
+    type: json
+    data: |-
+      {
+        "event": "delete",
+        "id": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "tenantId": "string",
+            "tenantUUID": "00000000-0000-0000-0000-000000000000",
+            "campaignConfigurationId": "string",
+            "priority": "string",
+            "name": "string",
+            "assignmentSources": [
+              "string"
+            ],
+            "timeLastStart": "2026-11-01T00:00:00Z",
+            "timeLastPause": "2026-11-01T00:00:00Z",
+            "timeClosed": "2026-11-01T00:00:00Z",
+            "timeRemaining": 0,
+            "state": "string",
+            "progress": 0
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PUT /v1.0/admin/instances/{id}`
+
+  The api to modify a specific campaign instance v1.0 (v1.0/admin/instances/{id}) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: PUT /v2.0/instances/{id} API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Modify a specific campaign instance. If called by application owner, the API can modify only instances that the owner created or that contain at least one application that the owner owns. Entitlements required: manageAccessWorkflow [Manage Access Request Work Flows].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `event` | string | yes | The action to be applied to the campaign. Allowed values: 'delete', 'pause', 'restart', 'runnow' 'end', 'harddelete'; sent in this request |
+  | `id` | string | no | Campaign instance Id; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/replacev1)

@@ -1,0 +1,18 @@
+info:
+  name: Users Management Version 2.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    SCIM 2.0 User management. `user_id` is automatically set when you create a user or list users.
+
+    **Filter syntax examples:**
+    - `userName eq "jsmith"`
+    - `emails.value co "@example.com"`
+    - `active eq true`
+
+    📖 [SCIM 2.0 Users documentation](https://docs.verify.ibm.com/verify/reference/getusers_20)
+  type: text/markdown

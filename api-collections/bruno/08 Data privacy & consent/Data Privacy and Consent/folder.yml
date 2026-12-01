@@ -1,0 +1,6 @@
+info:
+  name: Data Privacy and Consent
+  type: folder
+
+request:
+  auth: inherit

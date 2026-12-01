@@ -1,0 +1,96 @@
+info:
+  name: Grant or revoke one or more entitlements to a group
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/entitlements/group/:group"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: group
+      value: "{{group_id}}"
+      type: path
+      description: The code or unique identifier of the group.
+  body:
+    type: json
+    data: |-
+      {
+        "grant": [
+          {
+            "brt": false,
+            "entitlement": "d866d244-43dc-4a54-bb6d-fe31ed81d822",
+            "rightValues": [
+              "string"
+            ],
+            "entitlementRights": {}
+          }
+        ],
+        "revoke": [
+          {
+            "entitlement": "d866d244-43dc-4a54-bb6d-fe31ed81d822",
+            "delete_visibility_violation": false
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 207]", () => expect([200, 207]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/entitlements/group/:group"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "success": false,
+              "code": "<unique_identifier>",
+              "operation": "grant",
+              "messageId": "<message_error_id>",
+              "messageDescription": "<message_text>"
+            }
+          ]
+
+docs: |-
+  `POST /v1.0/entitlements/group/{group}`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements]. Note: The API is used to grant or revoke application entitlements to a certain CD group. The list of entitlements can be obtained via `POST /authz/v1.0/entitlements/search` . The group id is needed to be entered in the textbox provided under Path Params. The id (s) of the entitlement (s), to be grated or revoked, is required to be entered in the textbox provided under Body Params. The {tenant_url} can be replaced in the Base URL with the actual value. The entered values get reflected in the Request code. The preferred language can be...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `grant` | array of object | no | List of entitlements to grant; fields: `entitlement`, `brt`, `rightValues`, `entitlementRights`; sent in this request |
+  | `revoke` | array of object | no | List of entitlements to revoke; fields: `entitlement`, `delete_visibility_violation`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/grantrevokeentitlementtogroup)

@@ -1,0 +1,121 @@
+info:
+  name: Get Agent
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/Agents/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: attributes
+      value: string
+      type: query
+      description: "Comma-separated list of attribute names to include in the response. When specified, only these attributes are included. By default, `id` and `schemas` are always returned. Supported values: status,..."
+      disabled: true
+    - name: excludedAttributes
+      value: string
+      type: query
+      description: "Comma-separated list of attribute names to exclude from the response. Cannot be used together with `attributes`. Supported values: status, externalIds, displayName, description, owners, oauthClients,..."
+      disabled: true
+    - name: id
+      value: "{{agent_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/Agents/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "agent-001",
+            "name": "Corp LDAP Agent",
+            "state": "CONNECTED",
+            "version": "2.0.1",
+            "lastHeartbeat": "2026-11-01T00:00:00.000Z",
+            "platform": "linux",
+            "ipAddress": "192.168.1.100"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/Agents/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/Agents/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/Agents/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Retrieve a single agent with `GET /v1.0/Agents/{id}`.
+
+  **API reference:** Retrieves a specific agent by its unique identifier.
+
+  **Required Entitlements** (at least one): tenantAdmin, readAgents, writeAgents, manageAgentStatus, agentOwner
+
+  Display names for createdBy and owners are fetched and returned if exist in the tenant.
+
+  OAuth clients are fetched dynamically once Agent Id gets associated with OIDC Applications.
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-agents-id)

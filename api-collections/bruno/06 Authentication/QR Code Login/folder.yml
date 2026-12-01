@@ -1,0 +1,19 @@
+info:
+  name: QR Code Login
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    QR code login factor. Users scan a QR code displayed on the login page with the IBM Verify app to authenticate without typing a username/password.
+
+    **OAS-confirmed paths:**
+    - `GET /v2.0/factors/qr/authenticate` — initiate
+    - `GET /v2.0/factors/qr/authenticate/{id}` — poll status
+    - `POST /v2.0/factors/qr/{id}` — mobile app attempt
+    - `DELETE /v2.0/factors/qr/{id}` — cancel
+
+    📖 [QR Login documentation](https://docs.verify.ibm.com/verify/reference/createqrverification_20)
+  type: text/markdown

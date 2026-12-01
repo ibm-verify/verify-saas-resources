@@ -1,0 +1,73 @@
+info:
+  name: Get the provider's signer certificates JSON Web Key Set (JWKS)
+  type: http
+  seq: 14
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/oauth2/public-jwks"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["keys"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/public-jwks"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "keys": [
+              {
+                "kid": "string",
+                "kty": "string",
+                "use": "string",
+                "x5c": [
+                  "string"
+                ],
+                "x5t": "string",
+                "n": "string",
+                "e": "string",
+                "x": "string",
+                "y": "string",
+                "crv": "string"
+              }
+            ]
+          }
+
+docs: |-
+  `GET /oauth2/public-jwks`
+
+  Use this API to get the JSON Web Key Set of the certificates that have been uploaded to the tenant's signer certificate truststore.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_oauth2-public-jwks)

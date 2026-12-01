@@ -1,0 +1,147 @@
+info:
+  name: Update the editable attributes of a specific signature enrollment
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/authnmethods/signatures/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{signature_id}}"
+      type: path
+      description: The signature enrollment identifier.
+  body:
+    type: json
+    data: |-
+      {
+        "attributes": {
+          "additionalData": [
+            {
+              "name": "foo",
+              "value": "bar"
+            }
+          ],
+          "algorithm": "RSASHA256",
+          "authenticatorId": "7b676daa-8725-472d-a7f2-88f05c0b798b",
+          "authenticatorUri": "https://tenant.ice.ibmcloud.com/v1.0/authenticators/{id}",
+          "deviceSecurity": true
+        },
+        "creationTime": "2018-04-19T09:21:38.414Z",
+        "enabled": false,
+        "enrollmentUri": "https://tenant.ice.ibmcloud.com/v1.0/authnmethods/signature/{id}",
+        "id": "f867dceb-a360-44f4-883f-70723272d27f",
+        "methodType": "signature",
+        "owner": "50TPV1B8Q9",
+        "subType": "fingerprint",
+        "validated": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signatures/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signatures/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signatures/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signatures/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `PUT /v1.0/authnmethods/signatures/{id}`
+
+  Update a specific enrollment of a signature authentication method. Edit its attributes. Entitlements: - manageEnrollMFAMethodAnyUser (Manage second-factor authentication enrollment for all users) - manageEnrollMFAMethod (Manage own second-factor authentication enrollment)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | The unique identifier for the enrollment; set by the server; sent in this request |
+  | `owner` | string | yes | The unique identifier of the owner of the enrollment; set by the server; sent in this request |
+  | `creationTime` | string | yes | The time at which this enrollment was created; set by the server; sent in this request |
+  | `enabled` | boolean | yes | The enabled state of the enrollment to be used for runtime flows; sent in this request |
+  | `enrollmentUri` | string | yes | The location of the enrollment; set by the server; sent in this request |
+  | `methodType` | string | yes | The type of authentication method; set by the server; sent in this request |
+  | `subType` | string | yes | The specific sub-type of the enrollment. Support values; one of `userPresence`, `fingerprint`, `face`; set by the server; sent in this request |
+  | `attributes` | object | yes | Attributes to be associated with an enrollment; fields: `algorithm`, `authenticatorId`, `authenticatorUri`, `additionalData`, `deviceSecurity`; sent in this request |
+  | `validated` | boolean | yes | The validated attribute of the signature factor enromment; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatesignaturemethod)

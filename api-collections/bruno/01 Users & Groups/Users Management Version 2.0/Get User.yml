@@ -1,0 +1,107 @@
+info:
+  name: Get User
+  type: http
+  seq: 21
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/Users/:id"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: attributes
+      value: string
+      type: query
+      description: The list of attributes that are passed in as comma-separated values that are used when passing the result back to the caller. To improve performance, specify in the list only the attributes that you...
+      disabled: true
+    - name: memberAttributes
+      value: string
+      type: query
+      description: The list of group attributes that are passed in as comma separated values that are used when passing the result back to the caller. For example, the ID and displayName attributes.
+      disabled: true
+    - name: memberCount
+      value: string
+      type: query
+      description: Specifies the maximum number of query results per page. A negative value is interpreted as 0. A value of 0 indicates that no member resource results are to be returned, except for totalResults.
+      disabled: true
+    - name: memberStartIndex
+      value: string
+      type: query
+      description: The starting index of the search.
+      disabled: true
+    - name: id
+      value: "{{user_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Success
+    request:
+      url: "{{baseUrl}}/v2.0/Users/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "userName": "jsmith@example.com",
+            "name": {
+              "givenName": "John",
+              "familyName": "Smith"
+            },
+            "active": true,
+            "emails": [
+              {
+                "value": "jsmith@example.com",
+                "type": "work"
+              }
+            ],
+            "schemas": [
+              "urn:ietf:params:scim:schemas:core:2.0:User"
+            ],
+            "addresses": [
+              {
+                "locality": "string",
+                "country": "string",
+                "type": "work",
+                "streetAddress": "string",
+                "postalCode": "string",
+                "formatted": "string",
+                "primary": false,
+                "region": "string"
+              }
+            ]
+          }
+
+docs: |-
+  Retrieve a single user by ID. Use `{{user_id}}` as the path parameter.
+
+  **Entitlements:** `readUserGroups`, `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `readUsers`, `readUsersGroupMembership`, `readUsersStandardGroupMembership`, `manageUsers`, `manageUsersInStandardGroups`, `memberCount`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getuser_0)

@@ -1,0 +1,76 @@
+info:
+  name: Revoke Token
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/endpoint/default/revoke"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: "{{client_id}}"
+      - name: client_secret
+        value: "{{client_secret}}"
+      - name: token
+        value: "{{access_token}}"
+      - name: token_type_hint
+        value: access_token
+  auth: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() === 200) {
+          bru.setVar("access_token", "");
+        }
+        if (res.getStatus() === 200) {
+          bru.resetOauth2Credential('verify');
+        }
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/default/revoke"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Revoke an active access or refresh token. After revocation the token will fail introspection.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `token` | string | yes | The token that is being revoked.; sent in this request |
+  | `client_id` | string | no | The API client's or OIDC application's client ID that is required when the basic authorization header is not set.; sent in this request |
+  | `client_secret` | string | no | The API client's or OIDC application's client secret that is required when the basic authorization header is not set and the client is not...; sent in this request |
+  | `client_assertion` | string | no | The JWT assertion being used to authenticate the client. |
+  | `client_assertion_type` | string | no | The format of client assertion. When using client_secret_jwt or private_key_jwt client assertion, the value here must be... |
+  | `token_type_hint` | string | no | The token type. This attribute is an optional hint about the token that is being revoked.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec (`{opName}` set to `default`)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handlerevoke)

@@ -1,0 +1,143 @@
+info:
+  name: Initiate Voice OTP Enrollment Verification
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{voice_enrollment_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: "{}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body && body.id) {
+          bru.setVar("verification_id", body.id);
+          console.log("Set verification_id =", body.id);
+        }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "txn-a1b2c3d4-0000-0000-0000-000000000001",
+            "userId": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "type": "voiceotp",
+            "state": "PENDING",
+            "attempts": 0,
+            "correlation": "4567",
+            "created": "2018-07-16T02:13:47.719Z",
+            "expiry": "2018-07-16T02:13:47.719Z",
+            "phoneNumber": "+15345678911",
+            "retries": 4,
+            "updated": "2018-07-16T02:13:47.719Z"
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/voiceotp/:id/verifications"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Trigger a verification challenge against an existing Voice OTP enrollment.
+
+  **API reference:** Create a voice one-time password verification.
+
+  A new verification is created in the PENDING state. A one-time password is sent to the phone number associated with the enrollment.
+
+  **NB**: Once a verification's state has changed from PENDING, it will cease to exist after a given time.
+
+  **Entitlements:** `authnAnyUser`, `authn`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `correlation` | string | no | A value to be associated with the verification. It will be prefixed to the one-time password in the phone call to be sent. |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createvoiceotpverification_20)

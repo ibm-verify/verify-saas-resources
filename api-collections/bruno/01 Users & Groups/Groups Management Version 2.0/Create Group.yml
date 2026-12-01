@@ -1,0 +1,116 @@
+info:
+  name: Create Group
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/Groups"
+  headers:
+    - name: Content-Type
+      value: application/scim+json
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:2.0:Group"
+        ],
+        "displayName": "Engineering",
+        "members": []
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body && body.id) {
+          bru.setVar("group_id", body.id);
+          console.log("Set group_id =", body.id);
+        }
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Response has id", () => expect(res.getBody().id).to.be.a("string").and.not.be.empty);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v2.0/Groups"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "a1b2c3d4-0000-0000-0000-000000000001",
+            "displayName": "Engineering",
+            "members": [],
+            "schemas": [
+              "urn:ietf:params:scim:schemas:core:2.0:Group"
+            ]
+          }
+  - name: 409 Conflict
+    request:
+      url: "{{baseUrl}}/v2.0/Groups"
+      method: POST
+    response:
+      status: 409
+      statusText: Conflict
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  Create a new group. The `schemas` array and `displayName` are required. The new group ID is captured in `group_id`.
+
+  **Entitlements:** `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `manageGroups`, `manageStandardGroups`, `manageGroupMembers`, `manageStandardGroupMembers`
+
+  **Body fields** (`application/scim+json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `schemas` | array of string | yes | An array of strings that contain the URIs that indicate the namespaces of the SCIM schemas that define the attributes in the current JSON...; sent in this request |
+  | `displayName` | string | yes | The display name of the group. Maximum length is 255 characters.; sent in this request |
+  | `members` | array of object | no | A list of members that are being added. When creating a group, the number of elements must be less than or equal to 10,000.; fields: `type`, `value`; sent in this request |
+  | `urn:ietf:params:scim:schemas:extension:ibm:2.0:Group` | object | no | fields: `description`, `owners`, `attachedPasswordPolicy`, `organizations` |
+  | `urn:ietf:params:scim:schemas:extension:ibm:2.0:Notification` | object | no | fields: `notifyType`, `notifyPassword`, `notifyManager` |
+  | `externalId` | string | no | Identifier of the Group resource as defined by the provisioning client. Maximum length is 240 characters. |
+  | `visible` | boolean | no |  |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/creategroup)

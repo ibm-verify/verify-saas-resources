@@ -1,0 +1,245 @@
+info:
+  name: Preflight a webhook configuration
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/webhooks/pretest/:resource"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: resource
+      value: "{{resource}}"
+      type: path
+      description: Name of the resource of this configuration to use for pretest
+  body:
+    type: json
+    data: |-
+      {
+        "name": "string",
+        "purpose": [
+          "string"
+        ],
+        "type": "realtime",
+        "urls": [
+          "https://example.com/resource"
+        ],
+        "authentication": {
+          "type": "header",
+          "basic": {
+            "password": "string",
+            "username": "string"
+          },
+          "header": {
+            "values": [
+              {
+                "key": "string",
+                "sensitive": false,
+                "value": "string"
+              }
+            ]
+          },
+          "jwt": {
+            "alg": "HS256",
+            "httpHeaderName": "string",
+            "lifetime": 61,
+            "sub": "string",
+            "additionalClaims": {},
+            "header": {},
+            "httpHeaderPrefix": "string",
+            "personalCertificateLabel": "string",
+            "secretKey": "string"
+          },
+          "mtls": {
+            "personalCertificateLabel": "string"
+          },
+          "oauth": {
+            "client_id": "string",
+            "client_secret": "string",
+            "token_endpoint": "https://example.com/resource",
+            "token_endpoint_auth_method": "client_secret_post",
+            "expires_in": 0,
+            "personalCertificateLabel": "string",
+            "scope": "string",
+            "window": 0
+          }
+        },
+        "expectedStatus": [
+          0
+        ],
+        "headers": [
+          {
+            "key": "string",
+            "value": "string"
+          }
+        ],
+        "metadata": {
+          "connector": "string",
+          "contactEmail": "user@example.com",
+          "contactName": "string",
+          "createdBy": "string",
+          "createdByType": "string",
+          "dateCreated": "2026-11-01T00:00:00Z",
+          "dateModified": "2026-11-01T00:00:00Z",
+          "modifiedBy": "string",
+          "modifiedByType": "string",
+          "properties": {}
+        },
+        "notification": {
+          "enabled": false,
+          "interests": [
+            {
+              "clauses": [
+                {}
+              ],
+              "name": "string",
+              "description": "string"
+            }
+          ],
+          "deadletters": {
+            "autoFlushEnabled": false,
+            "flushIntervalMins": 0
+          },
+          "recordDeadletters": false
+        },
+        "references": [
+          {
+            "created": "2026-11-01T00:00:00Z",
+            "location": "string",
+            "metadata": {},
+            "name": "string"
+          }
+        ],
+        "resources": {},
+        "transform": {
+          "incoming": "string",
+          "outgoing": "string"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/pretest/:resource"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "callDurationMs": 0,
+            "error": {
+              "messageDescription": "string",
+              "messageId": "string"
+            },
+            "requestID": "string",
+            "responseBody": {},
+            "responseHeaders": {
+              "key": "string",
+              "value": "string"
+            },
+            "statusCode": 0
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/pretest/:resource"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/pretest/:resource"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/pretest/:resource"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  `POST /config/v1.0/webhooks/pretest/{resource}`
+
+  Test a webhook configuration before creation using a specific resource.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the webhook; sent in this request |
+  | `purpose` | array of string | yes | Purpose of this webhook. What extensions or integrations is it achieving. Valid purposes can be found using the purposes API.; sent in this request |
+  | `type` | string | yes | Type of webhook. Options are 'realtime' and 'notification'; sent in this request |
+  | `urls` | array of string | yes | URLs this webhook should use when invoked. Accessed in round-robin manner. Often failing URLs will be dropped from rotation for 5 minutes...; sent in this request |
+  | `authentication` | object | no | WebhookAuthentication composes all of the different supported authentication types for webhook requests; fields: `basic`, `header`, `jwt`, `mtls`, `oauth`, `type`; sent in this request |
+  | `expectedStatus` | array of integer | no | ExpectedStatus is the HTTP status expected from the API invoked by this webhook. If not present a status code between 200 and 299 is...; sent in this request |
+  | `headers` | array of object | no | Headers with static values to include in the requests made by this webhook when invoked. Can be overridden using a transform.; fields: `key`, `value`; sent in this request |
+  | `metadata` | object | no | fields: `connector`, `contactEmail`, `contactName`, `createdBy`, `createdByType`, `dateCreated`, `dateModified`, `modifiedBy`, ...; sent in this request |
+  | `notification` | object | no | NotificationWebhookConfig is the criteria used to select notifications for sending; fields: `deadletters`, `enabled`, `interests`, `recordDeadletters`; sent in this request |
+  | `references` | array of object | no | References to this webhook by extensions or integrations. Readonly. A Webhook cannot be deleted while it has any references.; fields: `created`, `location`, `metadata`, `name`; sent in this request |
+  | `resources` | object | no | Resources defined by this webhook.; sent in this request |
+  | `transform` | object | no | fields: `incoming`, `outgoing`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhookpretestresource)

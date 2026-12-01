@@ -1,0 +1,151 @@
+info:
+  name: Update External MFA Provider
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/mfaproviders/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{mfa_provider_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Duo Security",
+        "enabled": true,
+        "capabilities": [
+          "string"
+        ],
+        "capabilityCacheTtl": 0,
+        "description": "Our external MFA integration",
+        "uniqueNameAttribute": "email"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders/:id"
+      method: PUT
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Replace the configuration of an external MFA provider.
+
+  **Entitlements:** `manageMFAMethods`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `capabilities` | array of string | yes | The factor capabilities permitted with this provider instance; sent in this request |
+  | `capabilityCacheTtl` | integer | yes | The number of seconds cached capability enrollments will be stored; sent in this request |
+  | `credentialPrefix` | string | yes | The credential identifier prefix; set by the server |
+  | `description` | string | yes | A friendly description; sent in this request |
+  | `enabled` | boolean | yes | The enabled state of external MFA provider to be used in runtime flows; sent in this request |
+  | `id` | string | yes | The external MFA provider configuration identifier; set by the server |
+  | `name` | string | yes | The name of the external MFA provider; sent in this request |
+  | `type` | string | yes | The type of external MFA integration; one of `generic`, `duo`; set by the server |
+  | `uniqueNameAttribute` | string | yes | The account attribute that identifies the user in the external provider system; sent in this request |
+  | `webhookId` | string | yes | The webhook configuration identifier; set by the server |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatemfaproviderconfiguration)

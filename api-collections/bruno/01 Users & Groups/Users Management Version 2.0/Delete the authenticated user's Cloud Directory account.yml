@@ -1,0 +1,83 @@
+info:
+  name: Delete the authenticated user's Cloud Directory account
+  type: http
+  seq: 11
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v2.0/Me"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: notifyType
+      value: EMAIL
+      type: query
+      description: An optional query parameter that denotes the notification type. If not present, the EMAIL notification is used. Specify NONE if no notification to the user that their account has been deleted is...
+      disabled: true
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/Me"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Me"
+      method: DELETE
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  `DELETE /v2.0/Me`
+
+  Entitlement required: manageSelfProfile (Manage your user profile). By default, an email is sent to the user that the account was deleted. The email template for branding is at "notifications/user_management/profile/{locale}/account_deleted_email.xml". Pass in the themeId query parameter to brand the email template for notifications. To turn off email notifications, send notifyType=NONE as a query parameter. This API requires an authenticated user's access token that is generated from an application client during sign-on. This API does not support the use of an API client-generated access token. Send a valid user access token in the authorization header, by using the bearer authentication...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deleteuser)

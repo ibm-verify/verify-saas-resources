@@ -1,0 +1,120 @@
+info:
+  name: Add Application Entitlement
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{application_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "additions": [
+          {
+            "assignee": {
+              "subjectId": "{{user_id}}",
+              "subjectType": "user"
+            },
+            "grantType": "DISC"
+          }
+        ],
+        "deletions": []
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Update the entitlements of an application. `additions` grants access to users, groups or dynamic roles (`subjectType`); `deletions` is a list of entitlement IDs to remove. Optional `birthRightAccess` and `requestAccess` flags can also be set. Returns 200 with no body.
+
+  **Entitlements:** `manageAppAccessAdmin`, `manageAppAccessOwner`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `birthRightAccess` | boolean | no | A boolean flag indicating whether all users in the organization are entitled by default or not |
+  | `requestAccess` | boolean | no | A boolean flag indicating whether a user needs to raise a request to get the entitlement |
+  | `additions` | array of object | no | List containing information about user/group who will be granted entitlements; fields: `assignee`, `grantType`; sent in this request |
+  | `deletions` | array of string | no | List of identifier associated with an entitlement which needs to be deleted; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateentitlements)

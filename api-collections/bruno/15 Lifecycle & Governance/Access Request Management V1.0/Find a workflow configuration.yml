@@ -1,0 +1,81 @@
+info:
+  name: Find a workflow configuration
+  type: http
+  seq: 25
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/workflows?applicationId=string"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: applicationId
+      value: string
+      type: query
+      description: The ID of the application
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of elements to be returned
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: The page number to be returned
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/workflows?applicationId=string"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "applicationId": "string",
+                "isAMrequired": false,
+                "isUMrequired": false
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/workflows`
+
+  Entitlements required: manageAccessWorkflow [Manage Access Request Work Flows]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findbyapplication_0)

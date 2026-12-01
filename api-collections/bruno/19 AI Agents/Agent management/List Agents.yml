@@ -1,0 +1,128 @@
+info:
+  name: List Agents
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/Agents"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filter
+      value: string
+      type: query
+      description: 'The filter expression used to search agents. Supported attributes: displayName, id, externalId, status. Supported operator: eq. For example, `displayName eq "MyAgent"` or `status eq "ACTIVE"`.'
+      disabled: true
+    - name: sortBy
+      value: displayName
+      type: query
+      description: "The attribute used to sort the results. Supported values: displayName, id, meta.lastModified."
+      disabled: true
+    - name: sortOrder
+      value: ascending
+      type: query
+      description: The sort order when agents are returned. Use with sortBy.
+      disabled: true
+    - name: attributes
+      value: string
+      type: query
+      description: "Comma-separated list of attribute names to include in the response. When specified, only these attributes are included. By default, `id` and `schemas` are always returned. Supported values: status,..."
+      disabled: true
+    - name: excludedAttributes
+      value: string
+      type: query
+      description: "Comma-separated list of attribute names to exclude from the response. Cannot be used together with `attributes`. Supported values: status, externalIds, displayName, description, owners, tags, meta...."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/Agents"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "agents": [
+              {
+                "id": "agent-001",
+                "name": "Corp LDAP Agent",
+                "state": "CONNECTED",
+                "version": "2.0.1",
+                "lastHeartbeat": "2026-11-01T00:00:00.000Z",
+                "platform": "linux",
+                "ipAddress": "192.168.1.100"
+              }
+            ],
+            "total": 1
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/Agents"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/Agents"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  List agents with `GET /v1.0/Agents` (capital A). This is separate from the IVC on-prem agent API above.
+
+  **API reference:** Retrieves a list of agents that belong to a specified tenant and match the filter criteria. Filtering and sorting are supported. Returns up to 50 agents per response.
+
+  **Required Entitlements** (at least one): tenantAdmin, readAgents, writeAgents, manageAgentStatus, agentOwner
+
+  **Examples**
+  - List all agents: `GET /Agents`
+  - Filter by name: `GET /Agents?filter=displayName eq "MyAgent"`
+  - Filter by ID: `GET /Agents?filter=id eq "550e8400-e29b-41d4-a716-446655440000"`
+  - Filter by external ID: `GET /Agents?filter=externalId eq "ext-123"`
+  - Sort by name: `GET /Agents?sortBy=displayName&sortOrder=ascending`
+  - Combined: `GET /Agents?filter=displayName eq "MyAgent"&sortBy=displayName&sortOrder=ascending`
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-agents)

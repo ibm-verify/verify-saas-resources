@@ -1,0 +1,125 @@
+info:
+  name: Cancels a CSV import request for the specified tenant
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v3.0/PasswordDictionary/CSV/jobs/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{job_id}}"
+      type: path
+      description: The identifier of the import request to cancel
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["state", "tenant", "tenantUUID"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v3.0/PasswordDictionary/CSV/jobs/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "state": "CANCELLED",
+            "tenant": "string",
+            "tenantUUID": "00000000-0000-0000-0000-000000000000",
+            "_id": "string",
+            "description": "string",
+            "stats": {
+              "errorsCount": 0,
+              "processedCount": 0,
+              "startTime": "string",
+              "totalCount": 0,
+              "unprocessedCount": 0,
+              "endTime": "string",
+              "errors": [
+                {
+                  "failureReason": "string",
+                  "id": "string",
+                  "statusCode": "string"
+                }
+              ],
+              "unprocessed": [
+                "string"
+              ],
+              "lastUpdateTime": 0,
+              "minutesToWait": 0
+            }
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v3.0/PasswordDictionary/CSV/jobs/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v3.0/PasswordDictionary/CSV/jobs/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  `PUT /v3.0/PasswordDictionary/CSV/jobs/{id}`
+
+  Entitlement required: managePwdPolicy (Manage password policy).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/canceljob)

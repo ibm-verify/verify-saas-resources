@@ -1,0 +1,111 @@
+info:
+  name: The bulk request that clients use to send a potentially large collection of resource
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/Bulk"
+  headers:
+    - name: Accept
+      value: application/scim+json
+    - name: Content-Type
+      value: application/scim+json
+  params:
+    - name: notifyType
+      value: EMAIL
+      type: query
+      description: An optional query parameter that denotes the notification type. If not present, the EMAIL notification is used. Specify NONE if no notification to the user is required.
+      disabled: true
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "Operations": [
+          {
+            "method": "POST",
+            "path": "string",
+            "bulkId": "string",
+            "data": {}
+          }
+        ],
+        "schemas": [
+          "urn:ietf:params:scim:api:messages:2.0:BulkRequest"
+        ],
+        "failOnErrors": 0
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["Operations", "schemas"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/Bulk"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "Operations": [
+              {
+                "location": "https://example.com/resource",
+                "method": "string",
+                "status": "string",
+                "response": {
+                  "schemas": [
+                    "urn:ietf:params:scim:api:messages:2.0:Error"
+                  ],
+                  "status": "string",
+                  "detail": "string"
+                },
+                "bulkId": "string"
+              }
+            ],
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:BulkResponse"
+            ]
+          }
+
+docs: |-
+  `POST /v2.0/Bulk`
+
+  Entitlement required: manageUserGroups (Manage users and groups) or manageAllUserGroups (Synchronize users and groups) or manageUserStandardGroups (Manage users and standard groups), or manageUsers (Manage all users), or manageUsersInStandardGroups (Manage users in standard groups), or manageGroups (Manage all groups but not their members), or manageStandardGroups (Manage standard groups but not their members), or manageGroupMembers (Manage all group and their members), or manageStandardGroupMembers (Manage standard groups and their members). Note: You only need one entitlement, but you can have more than one. The maximum number of operations is 1000 and the maximum payload size is 1048576....
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/scim+json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `schemas` | array of string | yes | An array of strings that contain the URIs that indicate the namespaces of the SCIM schemas that define the attributes in the current JSON...; sent in this request |
+  | `Operations` | array of object | yes | Defines the operations within a bulk job. Each operation corresponds to a single HTTP request against a resource endpoint.; fields: `method`, `path`, `bulkId`, `data`; sent in this request |
+  | `failOnErrors` | integer | no | An integer that specifies the number of errors that the service provider accepts before the operation is terminated and an error response...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/bulkrequest)

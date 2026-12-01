@@ -1,0 +1,6 @@
+info:
+  name: 13 IBM Verify API
+  type: folder
+
+request:
+  auth: inherit

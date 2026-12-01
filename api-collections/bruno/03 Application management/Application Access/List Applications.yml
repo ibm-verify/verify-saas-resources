@@ -1,0 +1,147 @@
+info:
+  name: List Applications
+  type: http
+  seq: 1
+  tags:
+    - read-only
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/applications"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: page
+      value: string
+      type: query
+      description: Ordinality of the page to fetch. Required for paginated queries.
+      disabled: true
+    - name: limit
+      value: "20"
+      type: query
+      description: Total number of applications to return in each page. Cannot be greater than count. Required for paginated queries.
+      disabled: true
+    - name: search
+      value: ""
+      type: query
+      description: 'Search query to return matching applications e.g search="q={searchString}". The query returns list of application which has {searchString} as a sub-string in application name. Examples: 1. If a...'
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: Attributes to sort results on, supported values are 'name' and 'entityid'. Prepend the attribute with '+' or '-' sign for ascending and descending sorted order respectively. If not specified, sorted...
+      disabled: true
+    - name: agenticApp
+      value: "False"
+      type: query
+      description: Filters OIDC applications if they have an agent associated. When set to true, only OIDC applications that have an agent associated are returned. When set to false, only OIDC applications that do not...
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const items = body.applications || body.items || body.apiClients || body.applications || body.policies || body.webhooks || [];
+        if (Array.isArray(items) && items.length > 0 && items[0].id) {
+          bru.setVar("application_id", items[0].id);
+          console.log("Set application_id from list =", items[0].id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Success
+    request:
+      url: "{{baseUrl}}/v1.0/applications"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "_embedded": {
+              "totalCount": 0,
+              "applications": [
+                {
+                  "applicationState": "string",
+                  "approvalRequired": "string",
+                  "customIcon": "https://example.com/resource",
+                  "defaultIcon": "https://example.com/resource",
+                  "description": "string",
+                  "icon": "https://example.com/resource",
+                  "name": "string",
+                  "providers": {},
+                  "provisioning": {
+                    "authentication": {},
+                    "attributeMappings": [],
+                    "reverseAttributeMappings": [],
+                    "policies": {
+                      "provPolicy": "string",
+                      "deProvPolicy": "string",
+                      "deProvAction": "string",
+                      "passwordSync": "string",
+                      "adoptionPolicy": {
+                        "matchingAttributes": [
+                          {}
+                        ],
+                        "remediationPolicy": {}
+                      },
+                      "gracePeriod": 0
+                    },
+                    "extension": {},
+                    "provisioningState": "string"
+                  },
+                  "provisioningMode": "string",
+                  "templateId": "string",
+                  "type": "string",
+                  "visibleOnLaunchpad": "string"
+                }
+              ]
+            },
+            "_links": {
+              "self": {
+                "href": "https://example.com/resource"
+              }
+            },
+            "totalCount": 0
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  List all applications configured in the tenant. The first application ID is stored in `application_id`.
+
+  **Entitlements:** `reverseAttributeMappings`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/searchapplications)

@@ -1,0 +1,69 @@
+info:
+  name: Get the list of supported header names
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/CSV/headerNames"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filter
+      value: user
+      type: query
+      description: Filter the header names.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/CSV/headerNames"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "headerNames": [
+              {
+                "dataType": "string",
+                "name": "string",
+                "required": false
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v2.0/CSV/headerNames`
+
+  The names that are returned can be used as the headers for the CSV file. The filter query parameter supports the options: "user" - the filter shows the user header names. "group" - the filter shows the group header names. No filter shows the user header names. Entitlement required: manageUserGroups (Manage users and groups) or manageAllUserGroups (Synchronize users and groups) or manageUserStandardGroups (Manage users and standard groups), or manageUsers (Manage all users), or manageUsersInStandardGroups (Manage users in standard groups).or manageGroups (Manage all groups but not their members), or manageStandardGroups (Manage standard groups but not their members), or manageGroupMembers...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getheadernames1)

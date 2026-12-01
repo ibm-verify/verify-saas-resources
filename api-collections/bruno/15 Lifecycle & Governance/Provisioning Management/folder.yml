@@ -1,0 +1,6 @@
+info:
+  name: Provisioning Management
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,79 @@
+info:
+  name: Authorize device to use OIDC
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/oauth2/device_authorization"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: string
+      - name: scope
+        value: string
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["device_code", "expires_in", "user_code", "verification_uri"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/device_authorization"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "device_code": "string",
+            "expires_in": 0,
+            "user_code": "string",
+            "verification_uri": "https://example.com/resource",
+            "verification_uri_complete": "https://example.com/resource",
+            "verification_uri_complete_qrcode": "https://example.com/resource",
+            "interval": 0
+          }
+
+docs: |-
+  `POST /oauth2/device_authorization`
+
+  Use this API to authorize a device to use OIDC.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `client_id` | string | no | The OIDC application's client ID.; sent in this request |
+  | `scope` | string | no | A space-delimited list of scopes that are associated with generated access token.; sent in this request |
+  | `authorization_details` | array of object | no | The JSON array of JSON objects that represent fine-grained permissions. |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_oauth2-device-authorization)

@@ -1,0 +1,6 @@
+info:
+  name: Password Vault
+  type: folder
+
+request:
+  auth: inherit

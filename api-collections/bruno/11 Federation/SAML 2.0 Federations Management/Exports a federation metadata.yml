@@ -1,0 +1,91 @@
+info:
+  name: Exports a federation metadata
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/saml/federations/:federationName/metadata"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: virtualId
+      value: string
+      type: query
+      description: The application's unique ID if Use unique ID is checked
+      disabled: true
+    - name: keyLabel
+      value: string
+      type: query
+      description: The personal certificate name used to sign the SAML assertion
+      disabled: true
+    - name: federationName
+      value: "{{federation_name}}"
+      type: path
+      description: Federation name
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/saml/federations/:federationName/metadata"
+      method: GET
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/saml/federations/:federationName/metadata"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/saml/federations/:federationName/metadata"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/saml/federations/{federationName}/metadata`
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/exportfederation_0)

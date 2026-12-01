@@ -1,0 +1,155 @@
+info:
+  name: Fetch the access assignments of specific user
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/access/users/:user"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: details
+      value: "False"
+      type: query
+      description: If true the object details information of the other microservices will be resolved.
+      disabled: true
+    - name: limit
+      value: "50"
+      type: query
+      description: The maximum number of elements for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: user
+      value: "{{user}}"
+      type: path
+      description: The code of the user whose accesses needs to be fetched.
+  body:
+    type: json
+    data: |-
+      {
+        "accessInfo": {
+          "name": "Basic access",
+          "description": "Provides access to the application with basic authorization"
+        },
+        "accessType": [
+          "string"
+        ],
+        "sort": {
+          "attribute": "name",
+          "asc": false
+        },
+        "status": [
+          "string"
+        ],
+        "assignmentSource": [
+          "string"
+        ],
+        "applications": [
+          "string"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/access/users/:user"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "f165f244-43dc-4a54-bb6d-fe3dyd81d8233",
+                "type": "USER",
+                "group": "50CFD1VTR1",
+                "entitlement": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "entitlementName": "read",
+                "entitlementDesc": "string",
+                "accessType": "role",
+                "application": "5519128428712589829",
+                "status": "active",
+                "assignmentSource": "assigned",
+                "applicationDetails": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string"
+                },
+                "groupDetails": {
+                  "id": "string",
+                  "name": "string"
+                }
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/access/users/:user"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<message_error_id>",
+            "messageDescription": "<message_text>"
+          }
+
+docs: |-
+  `POST /v1.0/access/users/{user}`
+
+  Get the access assignments of specified user. Entitlements required: readAccessAsManager [View accesses of the reportees], manageAccessRequestActivities [Manage my activities].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `accessInfo` | object | no | Rest representation for AccessInfo.; fields: `name`, `description`; sent in this request |
+  | `accessType` | array of string | no | Type of the access; sent in this request |
+  | `sort` | object | no | Rest representation for sort.; fields: `attribute`, `asc`; sent in this request |
+  | `status` | array of string | no | Status of the access assignment; sent in this request |
+  | `assignmentSource` | array of string | no | Type of the access assignment; sent in this request |
+  | `applications` | array of string | no | Unique identifier of the application; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getaccessassignmentsforothers)

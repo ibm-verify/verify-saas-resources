@@ -1,0 +1,116 @@
+info:
+  name: Gets the list of all the operations that are performed on accounts of this tenant
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/accounts/operations"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: search
+      value: string
+      type: query
+      description: 'Search query to filter the operation records. It can be based on `type` and `status` fields. Free text search is also supported. Examples: 1. "type=AP" - Get all operations of type account...'
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Attribute to sort the results. Supported attributes are: 1. lastUpdatedTime: Timestamp when operation record was last updated 2. account userName: account username (Default). Specify `-` before the..."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["operations", "totalCount"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/accounts/operations"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "operations": [
+              {
+                "accountName": "string",
+                "accountOwner": {
+                  "id": "string",
+                  "name": "string"
+                },
+                "applicationName": "string",
+                "gracePeriod": 0,
+                "icon": "https://example.com/resource",
+                "id": "string",
+                "lastUpdatedTime": 0,
+                "message": {
+                  "description": "string",
+                  "status": 0,
+                  "details": {
+                    "statusCode": 0,
+                    "error": "string",
+                    "message": "string"
+                  }
+                },
+                "origin": "AM (Automatic)",
+                "requestor": {
+                  "id": "string",
+                  "name": "string"
+                },
+                "status": "string",
+                "submissionTime": 0,
+                "type": "AP (Account Provisioning)"
+              }
+            ],
+            "totalCount": 0,
+            "supportedOpTypesForRetry": [
+              "string"
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/accounts/operations"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/accounts/operations`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle), manageAppAccessOwner (Manage application entitlements), readAppConfig (Read Application Configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/searchoperations)

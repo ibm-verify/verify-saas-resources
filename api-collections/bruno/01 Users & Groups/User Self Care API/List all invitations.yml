@@ -1,0 +1,107 @@
+info:
+  name: List all invitations
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/usc/user/invitation"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: search
+      value: string
+      type: query
+      description: "Returns results based on the search criteria. The format to use the search query parameter is 'search={parameter}{operator}{value} The following search parameters are allowed: email and..."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Returns sorted results. The following sort parameters are allowed: email. Each sort parameter must be prefixed with either + or -. Example: Sort attributes by ascending 'email': sort=+email"
+      disabled: true
+    - name: pagination
+      value: string
+      type: query
+      description: "Returns results based on the requested limit and page. The following pagination parameters are allowed: limit, page The limit is 1000 and page starts at 1. Example: pagination=limit=1000&page=1"
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["limit", "page", "total"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/usc/user/invitation"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "limit": 0,
+            "page": 0,
+            "total": 0,
+            "invitations": [
+              {
+                "email": "user@example.com",
+                "expiration": "string",
+                "trxId": "string",
+                "realm": "cloudIdentityRealm",
+                "adopterId": "string",
+                "stateId": "string",
+                "groups": [
+                  "string"
+                ]
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/usc/user/invitation"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "string",
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v1.0/usc/user/invitation`
+
+  Entitlements required: inviteUser (Invite user). This API is a public preview and is enabled for a tenant that includes invite user beta support. Searching, sorting, and paging are supported. A maximum of 1000 records are returned for a search query. By default up to 200 records are returned, unless you specify the pagination limit to return. Example search query: search=email="bob@example.com"&sort=+email&pagination=limit=1000&page=1 The search query URL encoded: search=email%3D%22bob%40example.com%22&sort=%2Bemail&pagination=limit%3D1000%26page%3D1 Always URL encode query parameter values to ensure that they do not become malformed during transmission.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getinvitations)

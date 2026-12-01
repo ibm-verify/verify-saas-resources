@@ -1,0 +1,86 @@
+info:
+  name: Update a specific access type
+  type: http
+  seq: 23
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/privacy/access-types/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{access_type_id}}"
+      type: path
+      description: Access Type ID
+  body:
+    type: json
+    data: |-
+      {
+        "name": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/access-types/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/access-types/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `PUT /config/v1.0/privacy/access-types/{id}`
+
+  Use this API to update an existing access type. Entitlements required: managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Access Type Name,allowed special characters, (!@#$-_+.); sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateaccesstype)

@@ -1,0 +1,88 @@
+info:
+  name: Find all requestable applications in the catalog
+  type: http
+  seq: 24
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/users/applications/catalog"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: sortDesc
+      value: "True"
+      type: query
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/users/applications/catalog"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "id": "string",
+                "pendingRequest": false,
+                "details": {
+                  "name": "string",
+                  "icon": "string",
+                  "linkName": "string",
+                  "url": "string",
+                  "applicationState": "string"
+                },
+                "groups": [
+                  "string"
+                ]
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/users/applications/catalog`
+
+  Entitlements required: manageAccessRequest [Manage Access Request]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findusercatalog_0)

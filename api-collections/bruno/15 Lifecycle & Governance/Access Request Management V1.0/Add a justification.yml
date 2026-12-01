@@ -1,0 +1,123 @@
+info:
+  name: Add a justification
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/request/:id/justification"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{request_id}}"
+      type: path
+      description: Request ID
+  body:
+    type: json
+    data: |-
+      {
+        "justification": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/request/:id/justification"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "name": "string",
+            "reference": "string",
+            "rev": "string",
+            "tenantId": "string",
+            "requestType": "APPLICATION",
+            "status": "NEW",
+            "requestor": {
+              "id": "string",
+              "userName": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "formatted": "string",
+              "email": "string",
+              "userType": "string",
+              "realm": "string"
+            },
+            "requestee": {
+              "id": "string",
+              "userName": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "formatted": "string",
+              "email": "string",
+              "userType": "string",
+              "realm": "string"
+            },
+            "beneficiary": {
+              "id": "string",
+              "userName": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "formatted": "string",
+              "email": "string",
+              "userType": "string",
+              "realm": "string"
+            },
+            "nextApproverPersona": "UM",
+            "nextApprovers": [
+              {
+                "id": "string",
+                "userName": "string",
+                "givenName": "string",
+                "familyName": "string",
+                "formatted": "string",
+                "email": "string",
+                "userType": "string",
+                "realm": "string"
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v1.0/request/{id}/justification`
+
+  Entitlements required: manageAccessRequest [Manage Access Request]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `justification` | string | yes | Text of the justification; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/addjustification_0)

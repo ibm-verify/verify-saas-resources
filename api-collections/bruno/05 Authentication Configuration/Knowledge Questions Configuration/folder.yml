@@ -1,0 +1,6 @@
+info:
+  name: Knowledge Questions Configuration
+  type: folder
+
+request:
+  auth: inherit

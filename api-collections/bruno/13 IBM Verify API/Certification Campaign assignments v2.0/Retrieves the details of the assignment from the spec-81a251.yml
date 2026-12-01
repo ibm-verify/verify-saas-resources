@@ -1,0 +1,173 @@
+info:
+  name: Retrieves the details of the assignment from the specific tenant
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/assignments/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+  params:
+    - name: asSupervisor
+      value: "False"
+      type: query
+      description: Consider the calling user as a supervisor of the campaign when set to true.
+      disabled: true
+    - name: assignmentSource
+      value: assigned
+      type: query
+      description: "Filter campaign assignments based on the source: 'all', 'assigned', 'delegated'."
+      disabled: true
+    - name: id
+      value: "{{assignment_id}}"
+      type: path
+      description: Campaign Assignment ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/assignments/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "configId": "string",
+            "instanceId": "string",
+            "application": {
+              "id": "string",
+              "name": "string",
+              "icon": "string",
+              "url": "string",
+              "description": "string"
+            },
+            "additionalData": {
+              "extId": "string",
+              "name": "string",
+              "type": "ENTITLEMENT",
+              "subType": "string",
+              "assigner": {
+                "id": "string",
+                "name": "string",
+                "email": "string",
+                "formatted": "string",
+                "givenName": "string",
+                "familyName": "string",
+                "realm": "string",
+                "userType": "string",
+                "description": "string"
+              },
+              "creationDate": "2026-11-01T00:00:00Z",
+              "extRef": "string",
+              "rightsRef": "string",
+              "accountName": "string",
+              "accountOwnershipType": "string"
+            },
+            "rights": [
+              "string"
+            ],
+            "assignmentId": "string",
+            "reviewer": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "assignee": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "delegators": [
+              {
+                "id": "string",
+                "name": "string",
+                "email": "string",
+                "formatted": "string",
+                "givenName": "string",
+                "familyName": "string",
+                "realm": "string",
+                "userType": "string",
+                "description": "string"
+              }
+            ],
+            "discretionaryGroup": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "lastOperation": "all"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/assignments/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v2.0/assignments/{id}`
+
+  The API is used to retrieve the assignment details from the specific tenant. The owners of the application can retrieve the details of the assignment of the campaign that is created by them or includes at least one application owned by them. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getassignmentbyid)

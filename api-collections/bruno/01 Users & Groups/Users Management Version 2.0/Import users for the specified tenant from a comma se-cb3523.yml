@@ -1,0 +1,101 @@
+info:
+  name: Import users for the specified tenant from a comma separated value (CSV) file
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/CSV/importUsers"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+    - name: notifyType
+      value: EMAIL
+      type: query
+      description: An optional query parameter that denotes the notification type. If not present, the EMAIL notification is used. Specify NONE if no notification to the user is required. If no default password is...
+      disabled: true
+    - name: failOnError
+      value: string
+      type: query
+      description: An optional query parameter that specifies the maximum number of errors allowed before stopping the import request. A negative value is interpreted as 0. A value of 0 indicates that the import...
+      disabled: true
+    - name: ignoreOnError
+      value: "false"
+      type: query
+      description: An optional query parameter that specifies to ignore errors if the user already exists.
+      disabled: true
+    - name: multiValueDelimiter
+      value: string
+      type: query
+      description: An optional query parameter that overrides the multiple-value attribute values delimiter.
+      disabled: true
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+      - name: defaultPassword
+        type: text
+        value: string
+      - name: description
+        type: text
+        value: string
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("202 Accepted", () => expect(res.getStatus()).to.equal(202));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 202 Accepted
+    request:
+      url: "{{baseUrl}}/v2.0/CSV/importUsers"
+      method: POST
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "_id": "string"
+          }
+
+docs: |-
+  `POST /v2.0/CSV/importUsers`
+
+  See https://tools.ietf.org/html/rfc4180, Common Format and MIME Type for Comma-Separated Values (CSV) Files. The first line in the CSV file must contain the names as the column headers. Use the /CSV/headerNames API to get the list of header names. Only one CSV import request can be running for the specified tenant. If the default password is not specified, a random password will be generated and an email is sent with their password. The maximum file size is 10MB. When setting a value for the urn:ietf:params:scim:schemas:extension:ibm:2.0:User:linkedAccounts column, the value should be as follows: &lt;externalId&gt; @ &lt;realm&gt; When setting a value for the...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`multipart/form-data`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `file` | string (binary) | yes | The CSV file to upload; sent in this request |
+  | `defaultPassword` | string | no | The default password that is set for the users that are being imported.; sent in this request |
+  | `description` | string | no | A description for this import request.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/importusers)

@@ -1,0 +1,13 @@
+info:
+  name: Authenticators
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    IBM Verify mobile app registration and verification management. Devices register via QR code scan, then receive push notifications for step-up authentication.
+
+    📖 [Authenticator Registrations documentation](https://docs.verify.ibm.com/verify/reference/getauthenticators)
+  type: text/markdown

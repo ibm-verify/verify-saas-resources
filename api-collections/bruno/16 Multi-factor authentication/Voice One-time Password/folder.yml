@@ -1,0 +1,13 @@
+info:
+  name: Voice One-time Password
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Voice OTP factor. Users receive an automated voice call with a spoken OTP code.
+
+    📖 [Voice OTP documentation](https://docs.verify.ibm.com/verify/reference/createvoiceotpenrollment_20)
+  type: text/markdown

@@ -1,0 +1,64 @@
+info:
+  name: Get SMS and Voice suppression list configuration for a tenant
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/suppression/phone/tenant"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/suppression/phone/tenant"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "tenantId": "string",
+            "patterns": [
+              "string"
+            ],
+            "countryFilterType": "BLOCK",
+            "countries": [
+              "US"
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/suppression/phone/tenant`
+
+  Returns the SMS and Voice suppression list configuration for the tenant, including regex phone number patterns and country filtering settings. For country-based filtering, a tenant can have either an allow list or a block list, but not both. Entitlements required: readSmsVoiceOtpSuppressionList (Read SMS and voice OTP suppression list) or manageSmsVoiceOtpSuppressionList (Manage SMS and voice OTP suppression list).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getblockedphonenumbers)

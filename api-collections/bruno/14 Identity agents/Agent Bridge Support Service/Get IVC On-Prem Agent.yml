@@ -1,0 +1,137 @@
+info:
+  name: Get IVC On-Prem Agent
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/onpremagents/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filter
+      value: string
+      type: query
+      description: "Displays results based on the filter criteria. Filter values to be inclusive or exclusive only. It cannot be combined. Use a comma (,) to separate multiple filter parameters. Note : The filter..."
+      disabled: true
+    - name: id
+      value: "{{agent_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "apiClients": [
+              "string"
+            ],
+            "description": "For authenticating against the on premise LDAP server",
+            "heartbeat": 120,
+            "modules": [
+              {}
+            ],
+            "name": "Authentication Agent",
+            "id": "bd45bba8-a1d4-4de2-bc80-be2855589363",
+            "authnCacheTimeout": 0,
+            "certLabel": "personalcert",
+            "references": [
+              {
+                "id": "bd45bba8-a1d4-4de2-bc80-be2855589363",
+                "ref": "identitysources",
+                "type": "/v1.0/identitySources/bd45bba8-a1d4-4de2-bc80-be2855589363"
+              }
+            ],
+            "purpose": "LDAPAUTH"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Retrieve the status and configuration of a single IVC on-premises agent.
+
+  **API reference:** Retrieves a specific agent configuration.
+
+  **Entitlements:** `manageExternalAgents`, `readExternalAgents`, `runExternalAgent`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getonpremagent)

@@ -1,0 +1,104 @@
+info:
+  name: List Attributes
+  type: http
+  seq: 2
+  tags:
+    - read-only
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/attributes"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: search
+      value: ""
+      type: query
+      description: "Returns results based on the search criteria. The format to use the search query parameter is 'search={parameter}{operator}{value} The following search parameters are allowed: name, credname, tags,..."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Returns sorted results. The following sort parameters are allowed: name, credname, tags, sourcetype, scope. Each sort parameter must be prefixed with either + or -. Example : Sort attributes by..."
+      disabled: true
+    - name: pagination
+      value: string
+      type: query
+      description: "Returns results based on the requested limit and page. The following pagination parameters are allowed: limit, page. Example : Get only 5 results at the second page: pagination=limit=5%26page=2"
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const items = body.Resources || body.items || body.apiClients || body.applications || body.policies || body.webhooks || [];
+        if (Array.isArray(items) && items.length > 0 && items[0].id) {
+          bru.setVar("attribute_id", items[0].id);
+          console.log("Set attribute_id from list =", items[0].id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/attributes"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "datatype": "string",
+              "name": "externalId",
+              "sourceType": "schema",
+              "id": "string",
+              "description": "The user's id.",
+              "scope": "tenant",
+              "tags": [
+                "string"
+              ],
+              "value": "string",
+              "credName": "ibmid.uid",
+              "credNameOverrides": "{ \"auth0\": \"uid\" }",
+              "schemaAttribute": {
+                "attributeName": "car",
+                "customAttribute": true,
+                "name": "customAttribute5",
+                "scimName": "car"
+              },
+              "profileAttribute": {
+                "name": "username"
+              }
+            }
+          ]
+
+docs: |-
+  List all custom attributes defined for the tenant. The first attribute ID is stored in `attribute_id`.
+
+  **API reference:** Retrieves the list of attributes for this tenant.
+
+  **Entitlements:** `readAttributes`, `manageAttributes`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getallattributes)

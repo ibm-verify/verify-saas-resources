@@ -1,0 +1,138 @@
+info:
+  name: Update API Client
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/apiclients/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{api_client_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "clientName": "Sample API Client",
+        "enabled": true,
+        "entitlements": [
+          "manageUsers",
+          "readUsers",
+          "manageGroups"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients/:id"
+      method: PUT
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "CSIAB3702E",
+            "messageDescription": "The retrieval of the resource failed."
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Replace an API client's configuration.
+
+  **API reference:** Updates the specified API client properties except for the ID and the client ID which cannot be modified. If the client secret is not specified, then a new client secret will be generated.
+
+  The entitlements array can contain any combination of entitlements.
+
+  List of API Client entitlements:
+
+  (Table omitted here: see the documentation page.)
+
+  **Entitlements:** `manageAPIClients`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `clientName` | string | yes | the friendly name of the client; sent in this request |
+  | `entitlements` | array of string | yes | the list of entitlements assigned to the client; sent in this request |
+  | `id` | string | no | the unique id for the client; set by the server |
+  | `clientId` | string | no | the generated client id for authorization |
+  | `clientSecret` | string | no | the generated client secret for authorization |
+  | `enabled` | boolean | no | whether or not the client can be used to generate tokens; sent in this request |
+  | `overrideSettings` | object | no | fields: `restrictScopes`, `scopes`, `signKeyLabel`, `accessTokenLifetime` |
+  | `description` | string | no | a description of the client |
+  | `additionalProperties` | object | no | additional properties for the client |
+  | `ipFilterOp` | string | no | the operation of the ip filter. The default setting is null, which means that the ip filter is disabled; one of `allow`, `deny` |
+  | `ipFilters` | array of string | no | the list of ips |
+  | `jwkUri` | string | no | the JSON web key URI endpoint |
+  | `additionalConfig` | object | no | fields: `clientAuthMethod`, `validateClientAssertionJti`, `allowedClientAssertionVerificationKeys` |
+  | `idTokenSigningAlg` | string | no | ID token signing algorithm. List of algorithms (id_token_signing_alg_values_supported) available at... |
+  | `accessTokenType` | string | no | Type of access token to be generated. Default is 'default'; one of `default`, `jwt` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateapiclient)

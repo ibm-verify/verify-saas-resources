@@ -1,0 +1,81 @@
+info:
+  name: Lists device information
+  type: http
+  seq: 10
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/mdm/devices?userId=string"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: userId
+      value: string
+      type: query
+    - name: deviceManagerId
+      value: string
+      type: query
+      disabled: true
+    - name: deviceId
+      value: string
+      type: query
+      disabled: true
+    - name: refresh
+      value: string
+      type: query
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/devices?userId=string"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/devices?userId=string"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /config/v1.0/mdm/devices`
+
+  List device information Entitlements required: tenantAdmin, readDevicesAnyUser or manageDevicesAnyUser. Note: You only need one entitlement, but you can have more than one.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getdeviceinfo)

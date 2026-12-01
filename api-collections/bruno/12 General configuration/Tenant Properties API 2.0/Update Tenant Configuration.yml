@@ -1,0 +1,116 @@
+info:
+  name: Update Tenant Configuration
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v2.0/tenant/properties"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "accessControlAllowOrigin": [
+          {
+            "origin": "https://www.ibm.com",
+            "regex": false
+          }
+        ],
+        "targetUrlAllowedHostV2": [
+          {
+            "targetUrl": "https://www.ibm.com",
+            "regex": false
+          }
+        ],
+        "securityHeaderContentSecurityPolicy": "default-src 'self' example.com *.example.com"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/tenant/properties"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "accessControlAllowOrigin": [
+              {
+                "origin": "https://www.ibm.com",
+                "regex": false
+              }
+            ],
+            "targetUrlAllowedHostV2": [
+              {
+                "targetUrl": "https://www.ibm.com",
+                "regex": false
+              }
+            ],
+            "securityHeaderContentSecurityPolicy": "default-src 'self' example.com *.example.com"
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v2.0/tenant/properties"
+      method: PUT
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "string",
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  Update the tenant properties. This is a PUT, so send the complete object returned by Get Tenant Configuration with your changes. The sample values replace the tenant's CORS origins, allowed target hosts and CSP header, so do not run it unchanged against a tenant you care about.
+
+  **API reference:** The HTTP PUT is used to replace the tenant properties.  For example, clients that have previously retrieved the entire list of properties and revised it, can replace the properties by using an HTTP PUT.
+
+  **Entitlements:** `manageTenantProperties`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `accessControlAllowOrigin` | array of object | no | A list of allowed domains or regular expressions for allowed domains.; fields: `origin`, `regex`; sent in this request |
+  | `targetUrlAllowedHostV2` | array of object | no | A list of target URLs or regular expressions for allowed hosts.; fields: `targetUrl`, `regex`; sent in this request |
+  | `securityHeaderContentSecurityPolicy` | string | no | A string for the Content Security Policy (CSP) header.; sent in this request |
+  | `notificationThreshold` | object | no | Notification threshold configuration.; fields: `sms`, `email`, `voice` |
+  | `notificationEmail` | object | no | fields: `senderName`, `senderAddress`, `provider`, `smtp` |
+  | `notificationSMS` | object | no | fields: `alphaSenderId` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/puttenantproperties_0)

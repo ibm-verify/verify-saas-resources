@@ -1,0 +1,6 @@
+info:
+  name: Certification Campaign assignments v2.0
+  type: folder
+
+request:
+  auth: inherit

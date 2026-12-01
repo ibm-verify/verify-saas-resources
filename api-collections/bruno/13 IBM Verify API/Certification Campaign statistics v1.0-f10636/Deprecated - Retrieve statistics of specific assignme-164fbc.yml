@@ -1,0 +1,169 @@
+info:
+  name: Deprecated - Retrieve statistics of specific assignments within a given instance
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/self/instances/:instanceId/assignments/resources"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: resourceType
+      value: assignee
+      type: query
+      description: "The filter for the resource type to query statistics: 'accountName', 'accountOwnershipType', 'accountStatus', 'application', 'assignee', 'assignmentName', 'assignmentSource', 'assignmentType',..."
+      disabled: true
+    - name: reviewerId
+      value: string
+      type: query
+      description: The filter for the campaign reviewer. For example,607000JX53
+      disabled: true
+    - name: actions
+      value: ""
+      type: query
+      description: "The filter for the reviewer action. Possible values for reviewer actions are: none, approved, rejected, redirected, escalated, noMoreOnTarget. Provide multiple values in new lines or separated by..."
+      disabled: true
+    - name: asSupervisor
+      value: "False"
+      type: query
+      description: Consider the calling user as a supervisor of the campaign when set to true.
+      disabled: true
+    - name: assignmentSource
+      value: assigned
+      type: query
+      description: "Filter campaign assignments based on the source: 'all', 'assigned', 'delegated'."
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "The generic filter for returning campaign assignment resources statistics: Following is the list of resourceType and it's corresponding filter attribute that contains the passed string in one of the..."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "The attribute of the campaign assignment that is used to sort results. Following is the list of resourceType and it's corresponding attribute respectively that is used to sort results: assignee :..."
+      disabled: true
+    - name: sortDesc
+      value: "true"
+      type: query
+      description: Decides sort order.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: Specifies the maximum number of resources that the search returns for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: instanceId
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/self/instances/:instanceId/assignments/resources"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "filterType": "string",
+                "count": 0,
+                "entity": "string",
+                "user": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "group": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "application": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                },
+                "numApprovedItems": 0,
+                "numRejectedItems": 0,
+                "numUnprocesedItems": 0,
+                "numNoMoreOnTargetItems": 0,
+                "completion": 0,
+                "delegators": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  }
+                ]
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/self/instances/{instanceId}/assignments/resources`
+
+  The api to get statistics of specific assignments within a given instance v1.0 (v1.0/self/instances/{instanceId}/assignments/resources) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/instances/{instanceId}/assignments/resources API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get aggregated statistics about assignments in a specific campaign instance for a reviewer OR supervisor. Filters could be applied against the assignments. Entitlements required:...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/selfassignmentsresourcestats)

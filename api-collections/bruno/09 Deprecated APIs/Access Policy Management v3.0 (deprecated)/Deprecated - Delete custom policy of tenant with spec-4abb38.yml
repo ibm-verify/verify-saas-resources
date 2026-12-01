@@ -1,0 +1,93 @@
+info:
+  name: Deprecated - Delete custom policy of tenant with specified id
+  type: http
+  seq: 5
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v3.0/policyvault/accesspolicy/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{accesspolicy_id}}"
+      type: path
+      description: The policy identifier.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v3.0/policyvault/accesspolicy/:id"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v3.0/policyvault/accesspolicy/:id"
+      method: DELETE
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v3.0/policyvault/accesspolicy/:id"
+      method: DELETE
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The action: [DELETE] failed because the resource [1234] was not found.",
+            "messageId": "CSIAH5397E"
+          }
+
+docs: |-
+  **Deprecated** in the IBM Verify API reference.
+
+  `DELETE /v3.0/policyvault/accesspolicy/{id}`
+
+  Deprecated: This API is deprecated and will be removed after 23 December 2023. Use the Version 5.0 REST interface that deletes a policy of specified id. Entitlements required: manageAccessPolicies (Manage Access Policies)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deletev3policybyid)

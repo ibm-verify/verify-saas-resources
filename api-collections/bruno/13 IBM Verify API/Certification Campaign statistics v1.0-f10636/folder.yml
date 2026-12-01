@@ -1,0 +1,6 @@
+info:
+  name: Certification Campaign statistics v1.0 - Deprecated
+  type: folder
+
+request:
+  auth: inherit

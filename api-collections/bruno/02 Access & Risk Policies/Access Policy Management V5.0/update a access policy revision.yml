@@ -1,0 +1,200 @@
+info:
+  name: update a access policy revision
+  type: http
+  seq: 9
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:policyId/revision/:revisionId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: policyId
+      value: "{{policy_id}}"
+      type: path
+      description: policyId path parameter.
+    - name: revisionId
+      value: "{{policy_revision_id}}"
+      type: path
+      description: revisionId path parameter.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "my custom access policy",
+        "description": "custom access policy",
+        "containsFirstFactor": true,
+        "rules": [
+          {
+            "alwaysRun": true,
+            "firstFactor": true,
+            "name": "My rule",
+            "id": "123456",
+            "description": "My rule",
+            "conditions": [
+              {
+                "type": "string"
+              }
+            ],
+            "result": {
+              "authnMethods": "[\"anyfactor\"]",
+              "action": "ACTION_DENY",
+              "serverSideActions": [
+                {}
+              ]
+            }
+          }
+        ],
+        "meta": {
+          "state": "ACTIVE",
+          "schema": "urn:access:policy:5.0:schema",
+          "label": "Initial revision",
+          "scope": "[\"administrators\"]",
+          "enforcementType": "fedSSO",
+          "evaluationContext": "{\"landing\":\"12345665\"}",
+          "tenantDefaultPolicy": false
+        },
+        "validations": {
+          "subscriptionsNeeded": [
+            "string"
+          ]
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 201]", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["name"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:policyId/revision/:revisionId"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "my custom access policy",
+            "id": 123456,
+            "description": "custom access policy",
+            "rules": [
+              {
+                "alwaysRun": true,
+                "firstFactor": true,
+                "name": "My rule",
+                "id": "123456",
+                "description": "My rule",
+                "conditions": [
+                  {
+                    "type": "string"
+                  }
+                ],
+                "result": {
+                  "authnMethods": "[\"anyfactor\"]",
+                  "action": "ACTION_DENY",
+                  "serverSideActions": [
+                    {}
+                  ]
+                }
+              }
+            ],
+            "meta": {
+              "state": "ACTIVE",
+              "schema": "urn:access:policy:5.0:schema",
+              "revision": 0,
+              "label": "Initial revision",
+              "predefined": false,
+              "created": 1603939885,
+              "createdBy": "6000000ABC",
+              "lastActive": 1603939885,
+              "modified": 1603939885,
+              "modifiedBy": "6000000ABC",
+              "scope": "[\"administrators\"]",
+              "enforcementType": "fedSSO"
+            },
+            "validations": {
+              "subscriptionsNeeded": [
+                "string"
+              ]
+            },
+            "requiredSubscriptions": [
+              "string"
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:policyId/revision/:revisionId"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIBI1234X The access token in the request is not valid.",
+            "messageId": "CSIBI1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:policyId/revision/:revisionId"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIBI1234X The authenticated user does not have permissions to perform the requested operation.",
+            "messageId": "CSIBI1234X"
+          }
+
+docs: |-
+  `PUT /v5.0/policyvault/accesspolicy/{policyId}/revision/{revisionId}`
+
+  Update the access policy revision. NB: if the change is significant a new revision will be created.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The name of the policy; sent in this request |
+  | `description` | string | no | The description of the policy; sent in this request |
+  | `containsFirstFactor` | boolean | no | Policy contains firstFactor rules or not.; sent in this request |
+  | `rules` | array of object | no | fields: `id`, `name`, `description`, `alwaysRun`, `firstFactor`, `conditions`, `result`; sent in this request |
+  | `meta` | object | no | Metadata for a access policy; fields: `state`, `schema`, `label`, `scope`, `enforcementType`, `evaluationContext`, `tenantDefaultPolicy`; sent in this request |
+  | `validations` | object | no | fields: `subscriptionsNeeded`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateaccesspolicyrevision)

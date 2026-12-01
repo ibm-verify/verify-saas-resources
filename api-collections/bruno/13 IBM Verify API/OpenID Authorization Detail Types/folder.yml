@@ -1,0 +1,6 @@
+info:
+  name: OpenID Authorization Detail Types
+  type: folder
+
+request:
+  auth: inherit

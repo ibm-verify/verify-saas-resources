@@ -1,0 +1,142 @@
+info:
+  name: Get consent presentation metadata
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/privacy/providers/:id/data-subject-presentation"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{provider_id}}"
+      type: path
+      description: External consent provider identifier registered on Verify.
+  body:
+    type: json
+    data: |-
+      {
+        "subjectId": "string",
+        "isExternalSubject": false,
+        "geoIP": "192.0.2.1",
+        "items": [
+          {
+            "profileId": "string",
+            "purposeId": "string",
+            "accessTypeId": "string",
+            "attributeId": "string",
+            "attributeValue": "string"
+          }
+        ],
+        "sys": {
+          "sources": {},
+          "trace": false,
+          "traceVars": {}
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/privacy/providers/:id/data-subject-presentation"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "metadata": {
+              "document": [
+                {
+                  "purposeId": "string",
+                  "purposeName": "string",
+                  "purposeDescription": "string",
+                  "defaultConsentDuration": 0,
+                  "assentUIDefault": false,
+                  "consentType": "allow_or_deny",
+                  "documentURL": "string",
+                  "status": "active",
+                  "consent": {
+                    "startTime": 0,
+                    "endTime": 0,
+                    "isGlobal": false,
+                    "state": {},
+                    "geoIP": "192.0.2.1",
+                    "customAttributes": {},
+                    "subjectId": "string",
+                    "isExternalSubject": false
+                  }
+                }
+              ],
+              "default": [
+                {
+                  "purposeId": "string",
+                  "purposeName": "string",
+                  "purposeDescription": "string",
+                  "accessTypeId": "string",
+                  "accessType": "string",
+                  "attributeId": "string",
+                  "attributeName": "string",
+                  "attributeValue": "string",
+                  "defaultConsentDuration": 0,
+                  "assentUIDefault": false,
+                  "consentType": "allow_or_deny",
+                  "status": "active"
+                }
+              ]
+            },
+            "unhandled": [
+              {
+                "profileId": "string",
+                "purposeId": "string",
+                "accessTypeId": "string",
+                "attributeId": "string",
+                "attributeValue": "string"
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v2.0/privacy/providers/{id}/data-subject-presentation`
+
+  Obtain consent presentation details from an external provider to build the appropriate user experience. Entitlements required: performDSP (Retrieve consent metadata and any previously consented records)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `subjectId` | string | no | Identifies the subject that the consent is associated with.; sent in this request |
+  | `isExternalSubject` | boolean | no | Identifies if the subject is a Verify user. This is not checked for external consent provider integrations.; sent in this request |
+  | `geoIP` | string | no | Client IP address making this request. If this is not provided, the client IP address is computed using the corresponding header(s) used by...; sent in this request |
+  | `items` | array of object | no | fields: `profileId`, `purposeId`, `accessTypeId`, `attributeId`, `attributeValue`; sent in this request |
+  | `sys` | object | no | fields: `sources`, `trace`, `traceVars`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getconsentpresentationmetadata)

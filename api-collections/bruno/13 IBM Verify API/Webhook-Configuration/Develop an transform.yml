@@ -1,0 +1,141 @@
+info:
+  name: Develop an transform
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/webhooks/transform"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "input": {
+          "authentication_header": {},
+          "body": {
+            "JSON": {},
+            "Raw": [
+              0
+            ]
+          },
+          "header": {
+            "key": "string",
+            "value": "string"
+          },
+          "host": "string",
+          "method": "string",
+          "path": "string",
+          "request": {},
+          "statusCode": 0
+        },
+        "mode": "string",
+        "transform": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/transform"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "result": {
+              "authentication_header": {},
+              "body": {
+                "JSON": {},
+                "Raw": [
+                  0
+                ]
+              },
+              "header": {
+                "key": "string",
+                "value": "string"
+              },
+              "host": "string",
+              "method": "string",
+              "path": "string",
+              "request": {},
+              "statusCode": 0
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/transform"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/transform"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  `POST /config/v1.0/webhooks/transform`
+
+  Run a transform against a provided payload.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `input` | object | no | fields: `authentication_header`, `body`, `header`, `host`, `method`, `path`, `request`, `statusCode`; sent in this request |
+  | `mode` | string | no | sent in this request |
+  | `transform` | string | no | sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhooktransformtest)

@@ -1,0 +1,6 @@
+info:
+  name: Authentication Token Exchange
+  type: folder
+
+request:
+  auth: inherit

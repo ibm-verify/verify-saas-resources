@@ -1,0 +1,15 @@
+info:
+  name: FIDO
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    FIDO2 / WebAuthn passwordless authentication. The registration and authentication flows use a two-step initiate/complete pattern matching the WebAuthn browser API.
+
+    ⚠️ **Browser requirement:** The **Initiate** and **Complete** FIDO2 registration/authentication requests require a browser-side WebAuthn ceremony (`navigator.credentials.create()` / `.get()`). These API calls return the `publicKey` challenge options — you must pass them to the WebAuthn browser API, then submit the resulting `clientDataJSON` / `attestationObject` (registration) or `authenticatorData` / `signature` (authentication) back to the **Complete** endpoint. They cannot be completed end-to-end from Postman alone.
+
+    📖 [FIDO2 documentation](https://docs.verify.ibm.com/verify/reference/getfido2registrations_20)
+  type: text/markdown

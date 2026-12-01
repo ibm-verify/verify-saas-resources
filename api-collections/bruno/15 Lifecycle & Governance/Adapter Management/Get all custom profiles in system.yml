@@ -1,0 +1,118 @@
+info:
+  name: Get all custom profiles in system
+  type: http
+  seq: 12
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/profiles"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: state
+      value: string
+      type: query
+      description: State filter.For multiple state search,comma separated profile states are allowed like Draft,Published
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: A string that is searched for in the profile records.
+      disabled: true
+    - name: sortBy
+      value: string
+      type: query
+      description: Sort the results by the specified criteria when the profiles are returned.
+      disabled: true
+    - name: sortOrder
+      value: Desc
+      type: query
+      description: The sorting order when the number of profiles are returned.
+      disabled: true
+    - name: page
+      value: "0"
+      type: query
+      description: Number of pages to fetch.
+      disabled: true
+    - name: limit
+      value: "0"
+      type: query
+      description: Total number of profiles to return in each page.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["totalCount"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/profiles"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "page": 0,
+            "limit": 0,
+            "profiles": [
+              {
+                "id": "string",
+                "name": "string",
+                "description": "string",
+                "draftExists": false,
+                "templateId": "string",
+                "createdOn": "string",
+                "lastModified": "string",
+                "targetEndpoint": "string",
+                "source": "string",
+                "state": "string"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/profiles"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /config/v1.0/profiles`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getprofiles_0)

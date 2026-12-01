@@ -1,0 +1,178 @@
+info:
+  name: Deprecated - Retrieve all assignments in a given campaign instance (POST /v1.0/admin/instances/{id}/assignments)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/instances/:id/assignments"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: sort
+      value: string
+      type: query
+      description: "The attribute of the campaign assignment that is used to sort results. The possible values are: application, assignee, accountname, accountstatus, reviewer, lastaction, type, creationdate, groupsid...."
+      disabled: true
+    - name: sortDesc
+      value: "true"
+      type: query
+      description: Decides sort order.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: Specifies the maximum number of resources that the search returns for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  body:
+    type: json
+    data: |-
+      {
+        "lastActions": [
+          "all"
+        ],
+        "assigneesId": [
+          "string"
+        ],
+        "reviewersId": [
+          "string"
+        ],
+        "appsId": [
+          "string"
+        ],
+        "assignmentTypes": [
+          "all"
+        ],
+        "assignmentNames": [
+          "string"
+        ],
+        "assignmentStatus": [
+          "compliant"
+        ],
+        "groupsId": [
+          "string"
+        ],
+        "filter": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances/:id/assignments"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "id": "string",
+              "configId": "string",
+              "instanceId": "string",
+              "tenantId": "string",
+              "tenantUUID": "00000000-0000-0000-0000-000000000000",
+              "reminderCount": 0,
+              "lastReminderDate": "2026-11-01T00:00:00Z",
+              "application": {
+                "id": "string",
+                "name": "string",
+                "icon": "string",
+                "url": "string",
+                "description": "string"
+              },
+              "additionalData": {
+                "extId": "string",
+                "name": "string",
+                "type": "ENTITLEMENT",
+                "subType": "string",
+                "assigner": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "creationDate": "2026-11-01T00:00:00Z",
+                "extRef": "string",
+                "rightsRef": "string",
+                "accountName": "string",
+                "accountOwnershipType": "string"
+              },
+              "rights": [
+                "string"
+              ],
+              "assignmentId": "string",
+              "reviewer": {
+                "id": "string",
+                "name": "string",
+                "email": "string",
+                "formatted": "string",
+                "givenName": "string",
+                "familyName": "string",
+                "realm": "string",
+                "userType": "string",
+                "description": "string"
+              }
+            }
+          ]
+
+docs: |-
+  `POST /v1.0/admin/instances/{id}/assignments`
+
+  The api to get all assignments for a campaign instance v1.0 (v1.0/admin/instances/{id}/assignments) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: POST /v2.0/instances/{id}/assignments API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Get all the assignments for a specific campaign instance. If called by an application owner, the API can get assignments only for campaigns that the owner created or that contain at least one application that the owner owns....
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `lastActions` | array of string | no | Last actions executed by each reviewer. Allowed values: 'all', 'none', 'approved', 'rejected', 'redirected', 'escalated', 'noMoreOnTarget'.; sent in this request |
+  | `assigneesId` | array of string | no | IDs of the users; sent in this request |
+  | `reviewersId` | array of string | no | IDs of the users having the assignments; sent in this request |
+  | `appsId` | array of string | no | IDs of the applications to which the assignments are related.; sent in this request |
+  | `assignmentTypes` | array of string | no | Assignment types. Allowed values: 'all', 'permission', 'role', 'account'.; sent in this request |
+  | `assignmentNames` | array of string | no | Assignment names; sent in this request |
+  | `assignmentStatus` | array of string | no | Assignment compliance status (Account campaign case). Allowed values: 'compliant', 'non_compliant', 'unmanaged', 'unmatched'.; sent in this request |
+  | `groupsId` | array of string | no | IDs of the groups having the assignments.; sent in this request |
+  | `filter` | string | no | Smart filter matched to assignee and application properties of each assignment.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/admincampaignassignmentfindbyinstanceidv1)

@@ -1,0 +1,6 @@
+info:
+  name: 10 Event analytics & reports
+  type: folder
+
+request:
+  auth: inherit

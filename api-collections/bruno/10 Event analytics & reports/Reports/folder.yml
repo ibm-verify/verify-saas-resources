@@ -1,0 +1,13 @@
+info:
+  name: Reports
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Security event logs and pre-built usage reports. Events include authentication successes/failures, MFA usage, admin actions, and risk signals.
+
+    📖 [Events documentation](https://docs.verify.ibm.com/verify/reference/getevents)
+  type: text/markdown

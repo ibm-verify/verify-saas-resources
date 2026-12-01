@@ -1,0 +1,6 @@
+info:
+  name: OpenID Connect Client Secret Rotation
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,13 @@
+info:
+  name: SMS One-time Password 2.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    SMS one-time password (OTP) factor. Users receive a 6-digit code via SMS. Requires a configured SMS gateway in tenant settings.
+
+    📖 [SMS OTP documentation](https://docs.verify.ibm.com/verify/reference/createsmsotpenrollment_20)
+  type: text/markdown

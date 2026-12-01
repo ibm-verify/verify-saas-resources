@@ -1,0 +1,122 @@
+info:
+  name: Update a theme registration
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: themeId
+      value: "{{theme_id}}"
+      type: path
+      description: Generated themeId for the requested theme. The themeID can be obtained from the GET call. See the "List all the themes" API.
+  body:
+    type: multipart-form
+    data:
+      - name: configuration
+        type: text
+        value: string
+      - name: files
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Status is one of [204, 207]", () => expect([204, 207]).to.include(res.getStatus()));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PUT /v1.0/branding/themes/{themeId}`
+
+  Used to update the theme name, the theme description, and the template files for a theme registered. Entitlements required: manageTemplates (Manage templates and themes)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`multipart/form-data`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `configuration` | string | yes | Theme Registration configuration payload. String-encoded JSON Object. Example: { "name": "string", "description": "string (optional)" }; sent in this request |
+  | `files` | string (binary) | no | Customized Theme .zip File; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatethemetemplates)

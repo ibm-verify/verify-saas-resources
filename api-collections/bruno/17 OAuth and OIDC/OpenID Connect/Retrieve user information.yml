@@ -1,0 +1,86 @@
+info:
+  name: Retrieve user information
+  type: http
+  seq: 9
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/endpoint/:opName/userinfo"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: opName
+      value: "{{op_name}}"
+      type: path
+      description: The OpenID Connect provider ID. The default provider ID is "default".
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/userinfo"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "displayName": "string",
+            "sub": "string",
+            "userType": "string",
+            "uniqueSecurityName": "string",
+            "preferred_username": "string",
+            "realmName": "string",
+            "ext": {},
+            "name": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/userinfo"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  `GET /v1.0/endpoint/{opName}/userinfo`
+
+  Use this API to get the user information that is associated with the token.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handleuserinfoget)

@@ -1,0 +1,101 @@
+info:
+  name: List Authentication Detail Types
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/auth-detail-types"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. Use the following query parameters: count - Defines the total number of results that are returned from the data store. The maximum value is 1000...."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Sorts the returned results. Each attribute must be prefixed with either + for ascending or - for descending. Use a comma (,) to separate multiple attributes. Note : If you are not using the Swagger..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Returns results based on the search criteria. Valid operators for strings are = , != and contains. Use double quotation marks for the search values. Valid operators for booleans are = and ! Valid...
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "Displays results based on the filter criteria. Filter values are inclusive or exclusive only. They cannot be combined. Use a comma (,) to separate multiple filter parameters. Note : If you are not..."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has authDetailTypes array", () => expect(res.getBody().authDetailTypes).to.be.an("array"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/auth-detail-types"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 1,
+            "limit": 20,
+            "page": 1,
+            "total": 1,
+            "authDetailTypes": [
+              {
+                "id": "adt-001",
+                "type": "payment_initiation",
+                "description": "Payment initiation",
+                "useCustomMapping": false
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/auth-detail-types"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Retrieve the list of authorization detail types (OAuth 2.0 Rich Authorization Requests). Supports `pagination`, `sort`, `search` and `filter` query parameters.
+
+  **Entitlements:** `readAuthDetailTypes`, `manageAuthDetailTypes`
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/readauthdetailtypes)

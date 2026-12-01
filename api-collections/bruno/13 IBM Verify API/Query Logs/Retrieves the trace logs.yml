@@ -1,0 +1,101 @@
+info:
+  name: Retrieves the trace logs
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/logs/query"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "filter": {
+          "op": "AND",
+          "match": [
+            {
+              "key": "traceID",
+              "value": "CORR_ID-AKd80cdb52-b1d3-457f-8184-db1d13d1454f",
+              "values": [
+                "CORR_ID-AKd80cdb52-b1d3-457f-8184-db1d13d1454f",
+                "CORR_ID-AKd80cdb52-gdsr-1234-abcd-db1d133erfs4"
+              ],
+              "op": "eq",
+              "filter": {}
+            }
+          ]
+        },
+        "start": 1726632968584,
+        "end": 1726633868584,
+        "limit": 200,
+        "sort": "asc"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/logs/query"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 200,
+            "start": 1726632968584,
+            "end": 1726633868584,
+            "logs": [
+              {
+                "timestamp": 1726633868174,
+                "traceID": "CORR_ID-AKd80cdb52-b1d3-457f-8184-db1d13d1454f",
+                "spanID": "testWorkflow",
+                "message": "This is a test trace log",
+                "severity": "debug",
+                "attributes": {}
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v1.0/logs/query`
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `filter` | object | no | The filter for trace logs; fields: `op`, `match`; sent in this request |
+  | `start` | integer (int64) | no | Epoch time (in ms) after when the trace logs should be retrieved. Default is 15 minutes back from current time. This timestamp cannot be...; sent in this request |
+  | `end` | integer (int64) | no | Epoch time (in ms) before when the trace logs should be retrieved. Default is now.; sent in this request |
+  | `limit` | integer | no | The maximum number of log entries that the response should return. Default is 100. The maximum allowed limit is 500.; sent in this request |
+  | `sort` | string | no | The sorting order of the logs, based on timestamp. Default is 'desc'; one of `desc`, `asc`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/query)

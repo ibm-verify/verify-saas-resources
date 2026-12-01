@@ -1,0 +1,15 @@
+info:
+  name: API Clients
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    API client (service account) management. API clients are used for machine-to-machine API access using the `client_credentials` OAuth 2.0 grant.
+
+    ⚠️ The `clientSecret` is only returned at creation time — save it immediately, it cannot be retrieved again.
+
+    📖 [API Clients documentation](https://docs.verify.ibm.com/verify/reference/getapiclients)
+  type: text/markdown

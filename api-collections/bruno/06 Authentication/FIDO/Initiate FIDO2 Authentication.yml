@@ -1,0 +1,120 @@
+info:
+  name: Initiate FIDO2 Authentication
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/assertion/options"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: rpId
+      value: "{{fido_rp_id}}"
+      type: path
+      description: rpId path parameter.
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{user_id}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/assertion/options"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "challenge": "Q29uZ3JhdHVsYXRpb25zIFlvdSBmb3VuZCBpdAo",
+            "rpId": "fido.verify.ibm.com",
+            "timeout": 30000,
+            "allowCredentials": [
+              {
+                "id": "SSBhbSBhIGNyZWRlbnRpYWwK",
+                "type": "public-key"
+              }
+            ],
+            "userVerification": "preferred",
+            "extensions": {}
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/assertion/options"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/assertion/options"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Start the WebAuthn authentication ceremony. Returns `publicKey` options for `navigator.credentials.get()`.
+
+  **API reference:** Initiate a FIDO verification. Provide some authentication preferences for the challenge.
+
+  **Entitlements:** `authn`, `authnAnyUser`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `userId` | string | no | The identifier of the end user that is performing this verification. If it is not provided, the context that was used for authorization is...; sent in this request |
+  | `userVerification` | string | no | The extent to which the user must verify |
+  | `extensions` | object | no | Additional parameters requesting additional processing by the client and authenticator |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/assertionoptions)

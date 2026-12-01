@@ -1,0 +1,6 @@
+info:
+  name: 11 Federation
+  type: folder
+
+request:
+  auth: inherit

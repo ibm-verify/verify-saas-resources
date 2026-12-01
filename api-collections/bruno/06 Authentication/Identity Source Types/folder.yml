@@ -1,0 +1,6 @@
+info:
+  name: Identity Source Types
+  type: folder
+
+request:
+  auth: inherit

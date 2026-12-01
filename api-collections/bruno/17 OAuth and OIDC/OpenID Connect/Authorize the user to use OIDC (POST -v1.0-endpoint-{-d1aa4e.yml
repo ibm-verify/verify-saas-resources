@@ -1,0 +1,102 @@
+info:
+  name: Authorize the user to use OIDC (POST /v1.0/endpoint/{opName}/authorize)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/endpoint/:opName/authorize"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  params:
+    - name: opName
+      value: "{{op_name}}"
+      type: path
+      description: The OpenID Connect provider ID. The default provider ID is "default".
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: string
+      - name: redirect_uri
+        value: https://example.com/resource
+      - name: response_type
+        value: code
+      - name: scope
+        value: openid
+      - name: response_mode
+        value: query
+      - name: state
+        value: string
+      - name: nonce
+        value: string
+      - name: prompt
+        value: none
+      - name: max_age
+        value: string
+      - name: code_challenge
+        value: string
+      - name: code_challenge_method
+        value: plain
+      - name: claims
+        value: string
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/authorize"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /v1.0/endpoint/{opName}/authorize`
+
+  Use this API to authorize a user to use OIDC. This endpoint requires valid login session cookies for the tenant.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `client_id` | string | yes | The OIDC application's client ID.; sent in this request |
+  | `response_type` | string | yes | A space-delimited list of response types. Valid response types are: code, token, id_token.; default `code`; sent in this request |
+  | `redirect_uri` | string | yes | The redirect URI.; sent in this request |
+  | `scope` | string | yes | A space-delimited list of scopes that are associated with this authorization request.; default `openid`; sent in this request |
+  | `response_mode` | string | no | The response mode. It defaults to query for the authorization_code grant type flow, and to fragment for the implicit grant type flow.; one of `query`, `fragment`, `form_post`; sent in this request |
+  | `state` | string | no | The state. An opaque value that is used to maintain the state between the request and the callback.; sent in this request |
+  | `nonce` | string | no | Nonce. The string value that is used to associate a client session with an ID Token to mitigate replay attacks. This attribute is required...; sent in this request |
+  | `prompt` | string | no | Whether the user is prompted for reauthentication. When the value is "login", the user is reauthenticated. The reauthentication applies to...; one of `none`, `login`; sent in this request |
+  | `max_age` | string | no | Maximum authentication age. Specifies the allowable elapsed time, in seconds, since the last time the user was authenticated. This...; sent in this request |
+  | `code_challenge` | string | no | Code challenge. Required if the OIDC application is configured to require proof key for code exchange (PKCE).; sent in this request |
+  | `code_challenge_method` | string | no | Code challenge method for PKCE. Defaults to plain if not specified.; one of `plain`, `S256`; sent in this request |
+  | `claims` | string | no | The JSON that contains the claims for id_token or userinfo endpoint.; sent in this request |
+  | `login_hint` | string | no | Login hint. Value to use when prompting the user for login. Optional for OIDC request. This value could be the username as a string (e.g... |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handleauthorizepost)

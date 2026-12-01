@@ -1,0 +1,121 @@
+info:
+  name: Update Attribute
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/attributes/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{attribute_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "department",
+        "description": "Updated description",
+        "datatype": "string",
+        "sourceType": "static",
+        "value": "engineering"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/attributes/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/attributes/:id"
+      method: PUT
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/attributes/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Replace an attribute's configuration.
+
+  **API reference:** Modifies the attribute with the specified ID for this tenant.
+
+  **Entitlements:** `manageAttributes`
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The human-readable name of the attribute. Maximum length is 2048 characters; sent in this request |
+  | `sourceType` | string | yes | The type of the attribute source from which the attribute value is derived; one of `static`, `credential`, `schema`, `profile`; sent in this request |
+  | `datatype` | string | yes | The type of derived data that is expected for the attribute. Defaults to string. The integer datatype is used for any numerical value.; one of `string`, `boolean`, `integer`, `string[]`, `integer[]`; sent in this request |
+  | `id` | string | no | The unique identifier for the attribute |
+  | `description` | string | no | The description of the attribute. Maximum length is 2048 characters; sent in this request |
+  | `scope` | string | no | Identifies whether the attribute is defined globally by the system or specific to the tenant |
+  | `tags` | array of string | no | The tags used to categorize attributes. Maximum number of tags is 25 |
+  | `value` | string | no | The default value of the attribute. This value also refers to the fixed value for sourceType="static". Maximum length is 2048 characters; sent in this request |
+  | `credName` | string | no | The name of the attribute in the login session credentials. Maximum length is 2048 characters |
+  | `credNameOverrides` | object | no | Realm specific name of the attribute in the login session credentials. This property is specified in the form of key-value pairs where the... |
+  | `schemaAttribute` | object | no | fields: `name`, `attributeName`, `scimName`, `customAttribute` |
+  | `profileAttribute` | object | no | fields: `name` |
+  | `constraints` | object | no | fields: `readAccessForEndUser`, `writeAccessForEndUser`, `mandatory`, `unique`, `valueConstraint`, `valueConstraintFormat`, `valueConstraintType` |
+  | `function` | object | no | fields: `name`, `custom` |
+  | `customProperties` | object | no | Identifies the attribute custom properties that are attached to this attribute |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateattribute)

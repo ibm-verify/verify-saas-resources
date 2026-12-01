@@ -1,0 +1,100 @@
+info:
+  name: Find the admin entitlements that are granted to a dynamic group
+  type: http
+  seq: 13
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/dynamicgroups/:dynamicgroup/admin/entitlements"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: sublevels
+      value: "False"
+      type: query
+      description: If true for each, entitlements are returned at the sublevels.
+      disabled: true
+    - name: type
+      value: role
+      type: query
+      description: The entitlement type filter.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of elements for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: dynamicgroup
+      value: "{{dynamic_group_id}}"
+      type: path
+      description: The code of the dynamic group.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:dynamicgroup/admin/entitlements"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "d866d244-43dc-4a54-bb6d-fe31ed81d822",
+                "name": "adminEntitlement",
+                "label": "Admin Entitlement",
+                "description": "Admin Entitlement",
+                "type": "role",
+                "ootb": false,
+                "assignPolicy": 0,
+                "subscription": "cig",
+                "countChildren": 0,
+                "lvl": 0,
+                "path": "/<parent_code>/<child_code>/",
+                "groupType": "regular"
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/dynamicgroups/{dynamicgroup}/admin/entitlements`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/finddynamicgroupadminentitlements)

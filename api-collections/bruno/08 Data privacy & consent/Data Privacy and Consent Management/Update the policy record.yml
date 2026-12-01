@@ -1,0 +1,88 @@
+info:
+  name: Update the policy record
+  type: http
+  seq: 17
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/privacy/policies/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{policy_id}}"
+      type: path
+      description: Policy identifier.
+  body:
+    type: json
+    data: |-
+      {
+        "ruleList": [
+          "string"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/policies/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/policies/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `PUT /config/v1.0/privacy/policies/{id}`
+
+  Use this API to update the policy record. Entitlements required: managePrivacyPolicy (Manage privacy rules and policy)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `ruleList` | array of string | yes | Array of privacy rules that make a privacy policy.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatepolicy)

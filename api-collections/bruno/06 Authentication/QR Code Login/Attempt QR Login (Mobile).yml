@@ -1,0 +1,117 @@
+info:
+  name: Attempt QR Login (Mobile)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/qr/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: returnJwt
+      value: "False"
+      type: query
+      description: If included and set to 'true', a JWT will be included in the verification response.
+      disabled: true
+    - name: id
+      value: "{{qr_verification_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "lsi": "vu6Jak84Uhv1MkFFjglRB00rm"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/:id"
+      method: POST
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/:id"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/:id"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Called by the IBM Verify mobile app to approve or deny a QR login verification. The mobile app sends `action: APPROVE` or `action: DENY`.
+
+  **API reference:** Attempt a QR code login verification.
+
+  A verification may only be attempted if the state is PENDING and by an IBM Verify authenticator.
+
+  **NB**: Once a verification's state has changed from PENDING, it will cease to exist after a given time.
+
+  **NB**: When the query parameter 'returnJwt' is included and set to 'true', the response will change from a **204** with no content to a **200** with a JSON body. This body will contain an assertion in the form of a JWT, which serves as cryptographic proof of the factor performed. The format of the response body is:
+  {
+      "assertion": "ey..."
+  }
+
+  **Entitlements:** `verifyAuthenticator`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `lsi` | string | yes | The login service index; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/attemptqrverification_20)

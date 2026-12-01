@@ -1,0 +1,123 @@
+info:
+  name: Create Attribute
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/attributes"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "department",
+        "description": "User's department",
+        "sourceType": "static",
+        "value": "engineering",
+        "tags": [
+          "identity"
+        ],
+        "datatype": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body && body.id) {
+          bru.setVar("attribute_id", body.id);
+          console.log("Set attribute_id =", body.id);
+        }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/attributes"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "attr-001",
+            "name": "department",
+            "displayName": "Department",
+            "description": "User's department",
+            "sourceType": "ldap",
+            "sourceName": "department",
+            "tags": [
+              "identity"
+            ],
+            "createdTime": "2026-11-01T00:00:00.000Z"
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/attributes"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Create a custom attribute. Attributes can be sourced from LDAP, SAML assertions, or entered manually. The new attribute ID is stored in `attribute_id`.
+
+  **API reference:** Creates a custom attribute for this tenant.
+
+  **Entitlements:** `manageAttributes`
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The human-readable name of the attribute. Maximum length is 2048 characters; sent in this request |
+  | `sourceType` | string | yes | The type of the attribute source from which the attribute value is derived; one of `static`, `credential`, `schema`, `profile`; sent in this request |
+  | `datatype` | string | yes | The type of derived data that is expected for the attribute. Defaults to string. The integer datatype is used for any numerical value.; one of `string`, `boolean`, `integer`, `string[]`, `integer[]`; sent in this request |
+  | `id` | string | no | The unique identifier for the attribute |
+  | `description` | string | no | The description of the attribute. Maximum length is 2048 characters; sent in this request |
+  | `scope` | string | no | Identifies whether the attribute is defined globally by the system or specific to the tenant |
+  | `tags` | array of string | no | The tags used to categorize attributes. Maximum number of tags is 25; sent in this request |
+  | `value` | string | no | The default value of the attribute. This value also refers to the fixed value for sourceType="static". Maximum length is 2048 characters; sent in this request |
+  | `credName` | string | no | The name of the attribute in the login session credentials. Maximum length is 2048 characters |
+  | `credNameOverrides` | object | no | Realm specific name of the attribute in the login session credentials. This property is specified in the form of key-value pairs where the... |
+  | `schemaAttribute` | object | no | fields: `name`, `attributeName`, `scimName`, `customAttribute` |
+  | `profileAttribute` | object | no | fields: `name` |
+  | `constraints` | object | no | fields: `readAccessForEndUser`, `writeAccessForEndUser`, `mandatory`, `unique`, `valueConstraint`, `valueConstraintFormat`, `valueConstraintType` |
+  | `function` | object | no | fields: `name`, `custom` |
+  | `customProperties` | object | no | Identifies the attribute custom properties that are attached to this attribute |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createattribute)

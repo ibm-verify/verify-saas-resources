@@ -1,0 +1,143 @@
+info:
+  name: Initiate FIDO2 Registration
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/options"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: rpId
+      value: "{{fido_rp_id}}"
+      type: path
+      description: rpId path parameter.
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{user_id}}",
+        "displayName": "John Smith"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/options"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "challenge": "Q29uZ3JhdHVsYXRpb25zIFlvdSBmb3VuZCBpdAo",
+            "excludeCredentials": [
+              {
+                "id": "SSBhbSBhIGNyZWRlbnRpYWwK",
+                "type": "public-key"
+              }
+            ],
+            "pubKeyCredParams": [
+              {
+                "alg": 0,
+                "type": "string"
+              }
+            ],
+            "rp": {
+              "id": "fido.example.com",
+              "name": "FIDO Relying Party"
+            },
+            "timeout": 30000,
+            "user": {
+              "displayName": "Jessica User",
+              "id": "string",
+              "name": "jessica"
+            },
+            "attestation": "none",
+            "authenticatorSelection": {
+              "authenticatorAttachment": "cross-platform",
+              "residentKey": "preferred",
+              "requireResidentKey": false,
+              "userVerification": "preferred"
+            },
+            "extensions": {}
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/options"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/attestation/options"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Start the WebAuthn registration ceremony. Returns `publicKey` options for the browser's `navigator.credentials.create()` call.
+
+  **API reference:** Initiate a FIDO registration. Provide some registration preferences in return for a challenge.
+
+  **Entitlements:** `manageEnrollMFAMethodAnyUser`, `manageEnrollMFAMethod`, `verifyAuthenticator`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `userId` | string | no | The identifier of the end user that is performing the attestation ceremony. If it is not provided, the context that was used for...; sent in this request |
+  | `displayName` | string | no | The display name of the end user. If it is not provided, the value is retrieved from the user's profile; sent in this request |
+  | `authenticatorSelection` | object | no | fields: `authenticatorAttachment`, `residentKey`, `requireResidentKey`, `userVerification` |
+  | `attestation` | string | no | The level of attestation that the authenticatior is expected to perform |
+  | `extensions` | object | no | Additional parameters requesting additional processing by the client and authenticator |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/attestationoptions)

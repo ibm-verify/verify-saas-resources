@@ -1,0 +1,106 @@
+info:
+  name: Fetch the service's history of the apple-app-site-association file for iOS
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/verify/.well-known/history/apple-app-site-association?count=5&order=asc"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: count
+      value: "5"
+      type: query
+      description: The number of items to retrieve from history
+    - name: order
+      value: asc
+      type: query
+      description: The sorting method to use for the results. 'asc' or 'desc'
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/verify/.well-known/history/apple-app-site-association?count=5&order=asc"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "datafile": {},
+              "filetype": "string",
+              "created": "2026-11-01T00:00:00Z",
+              "hostname": "string",
+              "tenantUuid": "00000000-0000-0000-0000-000000000000"
+            }
+          ]
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/verify/.well-known/history/apple-app-site-association?count=5&order=asc"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/verify/.well-known/history/apple-app-site-association?count=5&order=asc"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `GET /v1.0/verify/.well-known/history/apple-app-site-association`
+
+  Get the apple app site association file history for iOS for the service.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getappsiteassociationfilehistory)

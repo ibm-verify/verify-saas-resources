@@ -1,0 +1,99 @@
+info:
+  name: Search the entitlements
+  type: http
+  seq: 23
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/entitlements/search"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: search
+      value: string
+      type: query
+      description: "Search filter. Supported attributes: code, name, description, type, subtype, application, category, extRef, status Allowable values for type attribute: role, permission Allowable values for subtype..."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Sort the result by attribute values. Supported attributes: name, description, type, subtype, application, category, extRef. (**+** ascending, **-** descending) Default is ascending. For example:..."
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of resources for a page. By default, a maximum of 500 resources are returned, if no limit query parameter is passed.. For example, if the limit parameter is set to 25, then, 25...
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number used to get resources for specific page. Resources are returned for first page if no page query parameter is passed or less than 1 is passed. For example, if the page parameter is set to...
+      disabled: true
+  body:
+    type: json
+    data: "{}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/entitlements/search"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "application": "<unique identifier>",
+                "name": "Test entitlement unique name",
+                "type": "role",
+                "code": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "description": "Test entitlement description",
+                "subType": "regular",
+                "disabled": false,
+                "status": "active",
+                "category": "Test category",
+                "rights": false,
+                "extRef": "<unique_identifier>",
+                "assignPolicy": 0
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v1.0/entitlements/search`
+
+  Entitlements required: tenantAdmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements]. The API is used to filter and search the entitlements based on its attributes.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findentitlements)

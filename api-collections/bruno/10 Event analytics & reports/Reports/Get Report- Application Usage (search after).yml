@@ -1,0 +1,117 @@
+info:
+  name: "Get Report: Application Usage (search after)"
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/reports/app_audit_trail_search_after"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "FROM": "now-24h",
+        "TO": "now",
+        "SIZE": "10",
+        "SORT_BY": "time",
+        "SORT_ORDER": "asc",
+        "SEARCH_AFTER": "1554479231870, \\\"30f5a726-0e11-4066-a49f-e1e1d03a62b4\\\""
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        const b = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        test("success is true", () => expect(b.success).to.equal(true));
+        const rep = b.reportResponse || (b.response && b.response.report) || {};
+        test("report has hits and total", () => {
+          expect(rep.hits).to.be.an("array");
+          expect(rep.total).to.be.a("number");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/reports/app_audit_trail_search_after"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "success": true,
+            "reportResponse": {
+              "hits": [
+                {
+                  "_index": "event-authentication-2026.11-000001",
+                  "_id": "30f5a726-0e11-4066-a49f-e1e1d03a62b4",
+                  "_source": {
+                    "result": "failure",
+                    "username": "jsmith@example.com",
+                    "time": 1554479231870
+                  },
+                  "sort": [
+                    "string"
+                  ],
+                  "_type": "string"
+                }
+              ],
+              "total": 1
+            }
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/reports/app_audit_trail_search_after"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Next batch of the `app_audit_trail` report. Runs the documented `app_audit_trail_search_after` report with `POST /v1.0/reports/{name}`, where `name` is `app_audit_trail_search_after`. The body is a flat map of string parameters (`FROM`, `TO`, `SIZE`, `SORT_BY`, `SORT_ORDER` and report-specific filters). Filter values that are quoted lists must carry escaped quotes inside the JSON string (see the Failed Logins request). The docs render the escape depth inconsistently, so the exact form is uncommon. Requires the readReports or manageReports entitlement. `SEARCH_AFTER` is the `sort` value of the last hit from **Get Report: Application Usage**, as a timestamp, a comma and the escaped-quoted ID. The value here is the documented example; replace it.
+
+  **Body fields** (`application/json`, an object)
+
+  The body is a flat map of string values. Report parameters: **The default value of the optional filters is a wildcard "\\\"*\\\"".** For example, to apply a SUBTYPE filter with a single value or a RESULT filter with multiple values, quotes must be escaped. "SUBTYPE":"\\\"mfa\\\"" or "RESULT":"\\\"failure\\\",\\\"success\\\"" **NOTE:** The default values for the following filters is: SORT_ORDER - desc, SORT_BY- time, FROM - now-24h, TO - now, and SIZE - 10. The range for size is 1 to 10000.
+
+  Optional filters and extra parameters for each report. Common parameters for every report: `FROM`, `TO`, `SIZE`, `SORT_BY`, `SORT_ORDER`.
+
+  | Report | Optional filters | Extra parameters |
+  |---|---|---|
+  | auth_audit_trail, auth_audit_trail_search_after | RESULT, USERNAME, REALM, CLIENT_IP, COUNTRY_NAME, COUNTRY_CODE, SOURCE_TYPE, DEVICE_ID, MDM_COMPLIANT, MDM_MANAGED, PROVIDER_ID, SUBTYPE | - |
+  | app_audit_trail, app_audit_trail_search_after | RESULT, USERNAME, REALM, CLIENT_IP, APP_NAME, COUNTRY_NAME, COUNTRY_CODE, SOURCE_TYPE, DEVICE_ID, MDM_COMPLIANT, MDM_MANAGED, APP_TYPE, PROVIDER_ID, CLIENT_ID, REDIRECT_URL, CAUSE | APPID |
+  | admin_activity, admin_activity_search_after | PERFORMED_BY_USERNAME, PERFORMED_BY_REALM, PERFORMED_BY_CLIENTNAME, PERFORMED_BY_TYPE, CLIENT_IP, COUNTRY_NAME, COUNTRY_CODE, TARGET_ID, ACTION, RESOURCE | - |
+  | user_activity, user_activity_search_after | RESULT, PERFORMED_BY_USERNAME, CLIENT_IP, EVENT_TYPE, COUNTRY_NAME, COUNTRY_CODE | USERID |
+  | mfa_activity, mfa_activity_search_after | REALM, RESULT, USERNAME, CLIENT_IP, COUNTRY_NAME, COUNTRY_CODE, MFA_METHOD, MFA_DEVICE | - |
+  | risk_adaptive_access, risk_adaptive_access_search_after | REALM, USERNAME, CLIENT_IP, COUNTRY_NAME, COUNTRY_CODE, RISK_LEVEL | - |
+
+  **Source:** IBM Verify OpenAPI spec (`{name}` set to `app_audit_trail_search_after`)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/runreport)

@@ -1,0 +1,82 @@
+info:
+  name: Delete the EULA document for the specified locale
+  type: http
+  seq: 14
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version/termsOfUse/documents/:locale"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{purpose_id}}"
+      type: path
+      description: Purpose id
+    - name: version
+      value: "{{version}}"
+      type: path
+      description: Purpose version
+    - name: locale
+      value: "{{locale}}"
+      type: path
+      description: Document locale
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version/termsOfUse/documents/:locale"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version/termsOfUse/documents/:locale"
+      method: DELETE
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `DELETE /config/v1.0/privacy/purposes/{id}/{version}/termsOfUse/documents/{locale}`
+
+  Use this API to delete the EULA document for the specified locale. Entitlements required: managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deleteeuladocumentlocale)

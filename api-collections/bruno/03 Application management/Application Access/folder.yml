@@ -1,0 +1,13 @@
+info:
+  name: Application Access
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Application lifecycle management. Applications represent service providers (SAML, OIDC, generic) that use IBM Verify for authentication.
+
+    📖 [Applications documentation](https://docs.verify.ibm.com/verify/reference/getapplications)
+  type: text/markdown

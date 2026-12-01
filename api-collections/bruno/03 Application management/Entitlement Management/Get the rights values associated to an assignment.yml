@@ -1,0 +1,87 @@
+info:
+  name: Get the rights values associated to an assignment
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/assignments/:assignment/rights"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: limit
+      value: "500"
+      type: query
+      description: "The maximum number of resources for a page. By default, a maximum of 500 resources are returned, if no limit query parameter is passed. For example: limit=25 (the limit parameter is set to 25, then,..."
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: "Page number used to get resources for specific page. Resources are returned for first page if no page query parameter is passed or less than 1 is passed. For example: page=2 (the page parameter is..."
+      disabled: true
+    - name: assignment
+      value: "{{assignment_id}}"
+      type: path
+      description: The unique code of an assignment.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/assignments/:assignment/rights"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "f165f244-43dc-4a54-bb6d-fe3dyd81d8233",
+                "type": "USER",
+                "entitlement": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "path": "/<parent_code>/<child_code>/",
+                "value": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "creationUser": "6000005EKH",
+                "creationDate": "2026-11-01T00:00:00Z",
+                "lastModUser": "6000005EKH",
+                "lastModTime": "2026-11-01T00:00:00Z"
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/assignments/{assignment}/rights`
+
+  Entitlements required: tenantAdmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements]. Get the rights value associated with an assignment based on its unique code. The assignment code for an entitlement can be retrieved using POST /v1.0/entitlements/assignments/search API.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getassignmentrightvalues)

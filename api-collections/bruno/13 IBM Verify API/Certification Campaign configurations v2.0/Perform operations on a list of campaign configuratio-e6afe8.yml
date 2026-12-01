@@ -1,0 +1,147 @@
+info:
+  name: Perform operations on a list of campaign configurations that belong to a specified tenant
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v2.0/campaigns"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "op": "string",
+          "path": "string",
+          "value": {
+            "applications": [
+              {
+                "id": "string",
+                "name": "string",
+                "icon": "string",
+                "url": "string",
+                "description": "string"
+              }
+            ],
+            "name": "string",
+            "priority": "high",
+            "type": "userassignment",
+            "owner": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "description": "string",
+            "reviewer": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "userFilter": {
+              "userInclusionList": [
+                {}
+              ],
+              "userExclusionList": [
+                {}
+              ],
+              "userConditionSet": [
+                {}
+              ]
+            },
+            "entitlementFilter": {
+              "entitlementInclusionList": [
+                {}
+              ],
+              "entitlementExclusionList": [
+                {}
+              ]
+            },
+            "launchDate": "2026-11-01T00:00:00Z",
+            "creationDate": "2026-11-01T00:00:00Z",
+            "duration": 0
+          }
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Status is one of [204, 207]", () => expect([204, 207]).to.include(res.getStatus()));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns"
+      method: PATCH
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PATCH /v2.0/campaigns`
+
+  The API is used to perform operations on a list of campaign configurations that belong to a specific tenant. The administrator managing a specified tenant can perform operations on a list of all campaign configurations created for that tenant. The owners of the application can update a list of campaign configurations that are created by them or includes at least one application owned by them. Entitlements required: tenantadmin [Tenant Administrator].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | yes | sent in this request |
+  | `path` | string | yes | sent in this request |
+  | `value` | object | no | Object to represent a Campaign Configuration.; fields: `owner`, `type`, `priority`, `name`, `description`, `reviewer`, `applications`, `userFilter`, ...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/bulkreplacev2_1)

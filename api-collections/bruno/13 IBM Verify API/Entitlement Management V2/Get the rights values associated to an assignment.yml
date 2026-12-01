@@ -1,0 +1,87 @@
+info:
+  name: Get the rights values associated to an assignment
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/assignments/:assignment/rights"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of elements for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: assignment
+      value: "{{assignment_id}}"
+      type: path
+      description: The code of the assignment.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/assignments/:assignment/rights"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "f165f244-43dc-4a54-bb6d-fe3dyd81d8233",
+                "type": "USER",
+                "entitlement": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "path": "/<parent_code>/<child_code>/",
+                "value": {},
+                "creationUser": "6000005EKH",
+                "creationDate": "2026-11-01T00:00:00Z",
+                "lastModUser": "6000005EKH",
+                "lastModTime": "2026-11-01T00:00:00Z"
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v2.0/assignments/{assignment}/rights`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getassignmentrightvalues_0)

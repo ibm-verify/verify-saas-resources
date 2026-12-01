@@ -1,0 +1,125 @@
+info:
+  name: "Update Factor Configuration: TOTP"
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v2.0/factors/totp"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": true,
+        "algorithm": "SHA1",
+        "digits": 6,
+        "period": 30,
+        "periodSkew": 1,
+        "oneTimeUse": true,
+        "enrollments": 1,
+        "keyUri": "otpauth://totp/IBM%20Security%20Verify:@USER_NAME@?secret=@SECRET_KEY@&issuer=IBM%20Security%20Verify&algorithm=@ALGORITHM@"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/totp"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/totp"
+      method: PUT
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/totp"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/totp"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Update the global TOTP configuration. This is a PUT, so send every required field; read the current values with the matching Get request first. Returns 204.
+
+  **Entitlements:** `manageMFAMethods`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `algorithm` | string | yes | The algorithm that is used to generate the one-time password; one of `SHA1`, `SHA256`, `SHA512`; sent in this request |
+  | `digits` | integer | yes | The number of digits of the one-time password; sent in this request |
+  | `enabled` | boolean | yes | The enabled state of time-based one-time password to be used in runtime flows; sent in this request |
+  | `keyUri` | string | yes | The URI format to use when providing secret keys; sent in this request |
+  | `oneTimeUse` | boolean | yes | Whether one-time password values can only be used once within the given period; sent in this request |
+  | `period` | integer | yes | The number of seconds until the one-time password expires; sent in this request |
+  | `periodSkew` | integer | yes | The period skew intervals to consider for synchronization delay between the server and client generating the one-time password. For...; sent in this request |
+  | `enrollments` | integer | no | The maximum number of enrollments a specific user may enroll; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatetotpconfiguration_20)

@@ -1,0 +1,130 @@
+info:
+  name: Retrieve the status of an authentication attempt
+  type: http
+  seq: 10
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/mfaproviders/:id/:userId/:trxnId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{mfa_provider_id}}"
+      type: path
+      description: The specific MFA provider identifier.
+    - name: userId
+      value: "{{user_id}}"
+      type: path
+      description: The specific user identifier.
+    - name: trxnId
+      value: "{{trxn_id}}"
+      type: path
+      description: The specific transaction identifier.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["capability", "created", "id", "status"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/mfaproviders/:id/:userId/:trxnId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "capability": "duo:push",
+            "created": "2018-07-16T02:13:47.719Z",
+            "id": "59ccdb55-0103-4498-8dc6-3fda9deebe25",
+            "status": "PENDING",
+            "attributes": {},
+            "transactionId": "d24e3904-02aa-430b-b4fb-92cec8c643fd",
+            "updated": "2018-07-16T02:13:47.719Z",
+            "message": "",
+            "assertion": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/mfaproviders/:id/:userId/:trxnId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/mfaproviders/:id/:userId/:trxnId"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/mfaproviders/:id/:userId/:trxnId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `GET /v1.0/mfaproviders/{id}/{userId}/{trxnId}`
+
+  Retrieve the status of an authentication attempt. Entitlements: - authnAnyUser (Authenticate any user)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/resultmfaprovider)

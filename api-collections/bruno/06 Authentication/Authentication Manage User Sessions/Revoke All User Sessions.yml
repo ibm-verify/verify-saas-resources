@@ -1,0 +1,52 @@
+info:
+  name: Revoke All User Sessions
+  type: http
+  seq: 3
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1.0/auth/sessions/:userId"
+  params:
+    - name: userId
+      value: "{{user_id}}"
+      type: path
+      description: userId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/auth/sessions/:userId"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Terminate ALL active sessions for a user (global logout / force re-authentication on all devices). Returns 204 No Content on success.
+
+  **API reference:** This endpoint takes a userId in the path of the user to have all their sessions revoked. Entitlements required: **manageLoginSessions OR revokeAllSessions**
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deleteallsessions)

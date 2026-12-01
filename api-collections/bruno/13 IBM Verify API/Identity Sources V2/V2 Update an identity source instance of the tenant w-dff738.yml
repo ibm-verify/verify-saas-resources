@@ -1,0 +1,131 @@
+info:
+  name: V2 Update an identity source instance of the tenant with the specified instance ID
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v2.0/identitysources/:instanceId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: instanceId
+      value: "{{instance_id}}"
+      type: path
+      description: The unique ID of identity source instance.
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": true,
+        "instanceName": "Cloud Directory",
+        "properties": [
+          {
+            "key": "realm",
+            "sensitive": false,
+            "value": "cloudIdentityRealm"
+          }
+        ],
+        "sourceTypeId": 5,
+        "status": "configured",
+        "predefined": false,
+        "attributeMappings": [
+          {
+            "attrId": "12",
+            "idsAttrName": "dept",
+            "jitpOption": "ALWAYS",
+            "postEval": {
+              "custom": "string",
+              "id": "uppercase"
+            }
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/identitysources/:instanceId"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/identitysources/:instanceId"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/identitysources/:instanceId"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The retrieval failed because the resource wasn't found",
+            "messageId": "CSIAG0605E"
+          }
+
+docs: |-
+  `PUT /v2.0/identitysources/{instanceId}`
+
+  The REST interface that updates a particular instance of identity source. Entitlements required: manageIdentitySources Note: The properties and the number of properties differ with the identity source type. More information about the properties associated with various identity source types can be found in the knowledge center here . Note: V1 to V2 property changes. For identity sources types that support identity linking: V1 Property V2 Migrated Property Notes identityLinkingEnabled identityLinkingEnabled No change. Enable/disable identity linking externalId (SAML only) external_id_attribute (EnterpriseOIDC only) identityLinkingExternalId (WeChat only) identityLinkingExternalId Requires...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `sourceTypeId` | integer | yes | The numeric identifier of identity provider type.; sent in this request |
+  | `instanceName` | string | yes | The instance name to be displayed on login selection page.; sent in this request |
+  | `enabled` | boolean | yes | A Boolean flag that indicates whether this instance is enabled or disabled. Only enabled identity source instances are displayed on the...; sent in this request |
+  | `properties` | array of object | yes | A set of properties that are associated with the identity source instance. It is an array of properties of identity source instance that...; fields: `sensitive`, `key`, `value`; sent in this request |
+  | `status` | string | no | A string label that indicates whether this instance is configured. If specified, this property is ignored during creation.; one of `configured`, `unconfigured`; sent in this request |
+  | `predefined` | boolean | no | This property is currently not in use. We do not support plugging-in any other custom types of identity providers. However, the purpose was...; sent in this request |
+  | `attributeMappings` | array of object | no | A set of attribute mappings that are associated with the identity source instance. It is an array of attribute mappings that are not...; fields: `attrId`, `jitpOption`, `idsAttrName`, `postEval`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateidentitysourcev2)

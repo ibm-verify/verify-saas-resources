@@ -1,0 +1,105 @@
+info:
+  name: Deprecated - Retrieves a specific OIDC consent
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/appconsents/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{appconsent_id}}"
+      type: path
+      description: Consent identifier
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/appconsents/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "52a3374e-604b-4d8a-bedb-a51ceb96389b",
+            "appId": "2919856898870752436",
+            "category": "application",
+            "clientId": "6f1bdd22-eb94-456d-b2c3-ae97181053a3",
+            "clientName": "string",
+            "name": "string",
+            "preferred_username": "string",
+            "realmName": "cloudIdentityRealm",
+            "username": "string",
+            "entitlements": [
+              "string"
+            ],
+            "entitlementLabels": [
+              "string"
+            ],
+            "scopes": [
+              "string"
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/appconsents/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/appconsents/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/appconsents/{id}`
+
+  Deprecated: This API is deprecated and will be removed after June 2022. Migrate OIDC applications to Advanced consent type and start using the Data Privacy and Consent Management APIs. Retrieves a specific OIDC or OAuth consent from an OIDC application that the user owns.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/readconsent)

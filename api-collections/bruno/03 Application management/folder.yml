@@ -1,0 +1,6 @@
+info:
+  name: 03 Application management
+  type: folder
+
+request:
+  auth: inherit

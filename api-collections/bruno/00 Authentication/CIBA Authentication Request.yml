@@ -1,0 +1,116 @@
+info:
+  name: CIBA Authentication Request
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/oauth2/ciba"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: "{{client_id}}"
+      - name: client_secret
+        value: "{{client_secret}}"
+      - name: scope
+        value: openid
+      - name: login_hint
+        value: "{{username}}"
+      - name: binding_message
+        value: Login confirmation
+  auth: none
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body.auth_req_id) {
+          bru.setVar("ciba_auth_req_id", body.auth_req_id);
+          console.log("[IBM Verify] CIBA auth_req_id stored:", body.auth_req_id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/ciba"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "auth_req_id": "0c7839e8-054b-4878-bad0-e30b7e829a87",
+            "expires_in": 120,
+            "interval": 5
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/oauth2/ciba"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/oauth2/ciba"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Client-Initiated Backchannel Authentication (CIBA). Initiates a decoupled authentication flow via IBM Verify push notification. Returns an `auth_req_id` stored in `ciba_auth_req_id` — poll with **Poll CIBA Token** until the user approves (state transitions from `authorization_pending` to success).
+
+  **API reference:** Use this API to initiate a Client-Initiated Backchannel Authentication (CIBA) flow. The client submits a backchannel authentication request and obtains an auth_req_id, which can later be exchanged for an access token.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `client_id` | string | no | The OIDC client ID that is required when the basic authorization header is not set.; sent in this request |
+  | `client_secret` | string | no | The OIDC client secret that is required when the basic authorization header is not set and the client is not a public client.; sent in this request |
+  | `client_assertion` | string | no | The JWT assertion being used to authenticate the client. |
+  | `client_assertion_type` | string | no | The format of client assertion.; one of `urn:ietf:params:oauth:client-assertion-type:jwt-bearer` |
+  | `scope` | string | no | Space-separated list of requested OAuth 2.0 scopes.; sent in this request |
+  | `login_hint` | string | no | A hint to identify the end-user (e.g. email address or username).; sent in this request |
+  | `id_token_hint` | string | no | An ID token previously issued to the client, as a hint about the end-user. |
+  | `binding_message` | string | no | A human-readable message to be displayed on both the consumption and authentication devices to interlock them.; sent in this request |
+  | `requested_expiry` | integer | no | Requested expiry in seconds for the auth_req_id. |
+  | `authorization_details` | array of object | no | The JSON array of JSON objects representing fine-grained permission. |
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_oauth2-ciba)

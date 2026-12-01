@@ -1,0 +1,114 @@
+info:
+  name: Get Current Session
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/auth/session"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: scoped
+      value: "False"
+      type: query
+      description: If true, it creates a session for app scoped application login. If false, it creates a session for non app scoped application login
+      disabled: true
+    - name: access_token
+      value: string
+      type: query
+      description: The access token used to create the authenticated browser session. Useful for testing, but it is recommended that the token be passed in the Authorization header, as URL parameters can be intercepted.
+      disabled: true
+    - name: redirect_url
+      value: string
+      type: query
+      description: The URL where the request will be redirected after the session is created. The URL should be URL encoded or the authenticated redirect may fail. An error is returned if the URL is not allowed. A...
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/auth/session"
+      method: GET
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sessionId": "sess-self-001",
+            "userId": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "createdTime": "2026-11-01T00:00:00.000Z",
+            "expiryTime": "2026-11-01T08:00:00.000Z",
+            "ipAddress": "203.0.113.1",
+            "userAgent": "Mozilla/5.0"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/auth/session"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid.",
+            "messageId": "CSIAH0611E"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/auth/session"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The authenticated user is not permitted to perform the requested operation.",
+            "messageId": "CSIAK4300E"
+          }
+
+docs: |-
+  Retrieve the current authenticated session for the caller.
+
+  **API reference:** This endpoint takes an authentication bearer token in the header, or as the query parameter “access_token”. However, for security purposes, it is recommended that the token is passed in by using the POST API call.
+
+  It uses “scoped=true” as a query parameter optionally. When “scoped=true” is given, the cookie created is be used to login to app scoped application. If “scoped=true” is not given, the cookie created is used to login to non-app scoped application.
+
+  It uses “redirect_url” as a query parameter as optionally. When “redirect_url” is given, the call will redirect to the redirect URL with the authenticated session.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/exchangetoken1)

@@ -1,0 +1,6 @@
+info:
+  name: User management
+  type: folder
+
+request:
+  auth: inherit

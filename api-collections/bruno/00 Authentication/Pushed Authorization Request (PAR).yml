@@ -1,0 +1,127 @@
+info:
+  name: Pushed Authorization Request (PAR)
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/oauth2/par"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: "{{client_id}}"
+      - name: client_secret
+        value: "{{client_secret}}"
+      - name: response_type
+        value: code
+      - name: redirect_uri
+        value: "{{redirect_uri}}"
+      - name: scope
+        value: openid
+  auth: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has request_uri", () => expect(res.getBody().request_uri).to.be.a("string"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/oauth2/par"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "request_uri": "urn:ietf:params:oauth:request_uri:bwc4JK-ESC0w8acc191e-Y1LTC2",
+            "expires_in": 90
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/oauth2/par"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/oauth2/par"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  RFC 9126 Pushed Authorization Request. Pre-registers the authorization parameters server-side and returns a `request_uri` for use in the subsequent authorize redirect.
+
+  **API reference:** Use this API to initiate the authorization flow using the OAuth 2.0 Pushed Authorization Requests specification.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `response_type` | string | no | A space-delimited list of response types. Valid response types are: code, token, id_token.; sent in this request |
+  | `response_mode` | string | no | The response mode. It defaults to query for the authorization_code flow, and to fragment for the implicit or hybrid flow.; one of `query`, `fragment`, `form_post`, `query.jwt`, `fragment.jwt`, `form_post.jwt` |
+  | `redirect_uri` | string | no | The redirect URI.; sent in this request |
+  | `state` | string | no | The state. An opaque value that is used to maintain the state between the request and the callback. Minimum length is 8 characters. |
+  | `nonce` | string | no | Nonce. The string value that is used to associate a client session with an ID Token to mitigate replay attacks. This attribute is required... |
+  | `prompt` | string | no | Whether the user is prompted for reauthentication. When the value is "login", the user is reauthenticated. When the value is "none", the...; one of `none`, `login` |
+  | `max_age` | string | no | Maximum authentication age. Specifies the allowable elapsed time, in seconds, since the last time the user was authenticated. |
+  | `code_challenge` | string | no | Code challenge. Required if the OIDC client is configured to require proof key for code exchange (PKCE). |
+  | `code_challenge_method` | string | no | Code challenge method for PKCE. Defaults to plain if not specified.; one of `plain`, `S256` |
+  | `scope` | string | no | A space-delimited list of scopes that are associated with this authorization request.; sent in this request |
+  | `claims` | string | no | The JSON that contains the claims for id_token or userinfo endpoint. |
+  | `login_hint` | string | no | Login hint. Value to use when prompting the user for login. Optional for OIDC request. This value is the username as a string (e.g... |
+  | `request` | string | no | The request object in the form of a signed JWT. This can be used as an alternative to sending the individual properties in the form. |
+  | `request_uri` | string | no | The URI referencing the request object. |
+  | `client_id` | string | no | The OIDC client ID that is required when the basic authorization header is not set.; sent in this request |
+  | `client_secret` | string | no | The OIDC client secret that is required when the basic authorization header is not set and the client is not a public client.; sent in this request |
+  | `client_assertion` | string | no | The JWT assertion being used to authenticate the client. |
+  | `client_assertion_type` | string | no | The format of client assertion.; one of `urn:ietf:params:oauth:client-assertion-type:jwt-bearer` |
+  | `ui_locales` | string | no | A space-delimited list of preferred languages for the user interface, ordered by preference. This parameter takes precedence over the lang... |
+  | `authorization_details` | array of object | no | The JSON array of JSON objects that represent fine-grained permissions. |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_oauth2-par)

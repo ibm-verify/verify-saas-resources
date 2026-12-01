@@ -1,0 +1,153 @@
+info:
+  name: Deprecated - Retrieve the campaign configurations
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/admin/campaigns"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: type
+      value: all
+      type: query
+      description: "The filter for the campaign configuration type: 'all', 'userassignment', 'groupassignment', or 'account'."
+      disabled: true
+    - name: priority
+      value: all
+      type: query
+      description: "The filter for the campaign configuration priority: 'all', 'high', 'medium', or 'low'."
+      disabled: true
+    - name: preview
+      value: all
+      type: query
+      description: "The filter for getting preview campaign configurations: 'all', 'yes', 'no'."
+      disabled: true
+    - name: continuous
+      value: all
+      type: query
+      description: "The filter for getting continuous campaign configurations: 'all', 'yes', 'no'."
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "The generic filter for returning campaign configurations that contain the passed string in one of the following attributes: name (Campaign configuration name)."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "The attribute of the campaign configuration that is used to sort results. The possible values are: owner, launchdate, name, type, priority. When you provide, owner :The owner's fullName is used for..."
+      disabled: true
+    - name: sortDesc
+      value: "true"
+      type: query
+      description: Decides sort order.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: Specifies the maximum number of resources that the search returns for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/campaigns"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "totalCount": 0,
+              "count": 0,
+              "page": 0,
+              "limit": 0,
+              "resources": [
+                {
+                  "applications": [
+                    {}
+                  ],
+                  "name": "string",
+                  "priority": "high",
+                  "type": "userassignment",
+                  "owner": {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  },
+                  "description": "string",
+                  "reviewer": {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  },
+                  "userFilter": {
+                    "userInclusionList": [],
+                    "userExclusionList": [],
+                    "userConditionSet": []
+                  },
+                  "entitlementFilter": {
+                    "entitlementInclusionList": [],
+                    "entitlementExclusionList": []
+                  },
+                  "launchDate": "2026-11-01T00:00:00Z",
+                  "creationDate": "2026-11-01T00:00:00Z",
+                  "duration": 0
+                }
+              ]
+            }
+          ]
+
+docs: |-
+  `GET /v1.0/admin/campaigns`
+
+  The api to get a campaign configurations v1.0 (v1.0/admin/campaigns) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/campaigns API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get campaign configurations and manage them. The administrator can see all the campaign configurations for the specified tenant. Application owner can see only the campaigns he created OR those containing at least one Application he owns. Entitlements required: manageAccessCertification [Manage...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/admincampaignconfigurationfind)

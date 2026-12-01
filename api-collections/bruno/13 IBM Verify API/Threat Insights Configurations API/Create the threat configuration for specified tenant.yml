@@ -1,0 +1,132 @@
+info:
+  name: Create the threat configuration for specified tenant
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/itdr/configurations"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "created_by": "Admin - username who created this configuration",
+        "notification_list": [
+          "UID000001"
+        ],
+        "config_name": "Threat configuration",
+        "config_desc": "Threat Configuration description",
+        "ip_filter": {
+          "allow_ip_list": [
+            "1.1.1.1, 2.2.2.2"
+          ],
+          "deny_ip_list": [
+            "3.3.3.3"
+          ]
+        },
+        "rules": [
+          {
+            "id": "ibm:threat_multiple_failed_logins",
+            "name": "",
+            "description": "",
+            "config": {
+              "warning": {
+                "action": "ACTION_ALLOW",
+                "notification_alert": false,
+                "notification_type": "email"
+              },
+              "critical": {
+                "action": "ACTION_DENY",
+                "notification_alert": true,
+                "notification_type": "email"
+              }
+            }
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/itdr/configurations"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "tenant_id": "e54f5faa-d3f0-43cc-ab58-d6204d60fe3d",
+            "config_id": "c64f5fac-e3f1-53cd-cb58-f6204d60fe9a",
+            "policy_id": 1106607
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/itdr/configurations"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/itdr/configurations"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /v1.0/itdr/configurations`
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `created_by` | string | no | sent in this request |
+  | `notification_list` | array of string | no | sent in this request |
+  | `config_name` | string | no | sent in this request |
+  | `config_desc` | string | no | sent in this request |
+  | `ip_filter` | object | no | fields: `allow_ip_list`, `deny_ip_list`; sent in this request |
+  | `rules` | array of object | no | fields: `id`, `name`, `description`, `config`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_v1-0-itdr-configurations)

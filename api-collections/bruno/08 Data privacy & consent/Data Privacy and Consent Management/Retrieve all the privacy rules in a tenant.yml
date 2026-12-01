@@ -1,0 +1,117 @@
+info:
+  name: Retrieve all the privacy rules in a tenant
+  type: http
+  seq: 26
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/privacy/rules"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filter
+      value: string
+      type: query
+      description: Fields to be selected for display, comma separated.
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: Fields to be used for sorting, comma separated, with a +/- operator. If nothing specified, then + is default.
+      disabled: true
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. A maximum of 50 results are returned if no pagination query parameters are specified. Specify the following parameters: **count** - Defines the total..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: "Specify the search criteria for the results. Suppported values are: subjectId, purposeId, applicationId, attributeId, accessTypeId, geoIP and state. Supported operators are: =. Use double quotation..."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/rules"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "results": [
+              {
+                "id": "string",
+                "name": "string",
+                "description": "string",
+                "startTime": 1589178082,
+                "endTime": 1590178082,
+                "discloseable": true,
+                "assentUIDefault": false,
+                "legalCategory": 1,
+                "tags": [
+                  "string"
+                ],
+                "meta": {
+                  "createdTime": 1589178082,
+                  "lastModifiedTime": 0
+                },
+                "decision": {
+                  "result": "ALLOW",
+                  "reason": "string",
+                  "script": "string"
+                },
+                "conditions": [
+                  {
+                    "id": "string",
+                    "accessTypeId": "string",
+                    "purposeId": "string",
+                    "attributeId": "string",
+                    "geography": {},
+                    "purposeTag": "string",
+                    "isExternalSubject": false,
+                    "subjectGroup": "string"
+                  }
+                ]
+              }
+            ],
+            "page": 0,
+            "limit": 0,
+            "count": 0,
+            "total": 0
+          }
+
+docs: |-
+  `GET /config/v1.0/privacy/rules`
+
+  Use this API to retrieve all the privacy rules. Entitlements required: readPrivacyPolicy (Read privacy rules and policy) managePrivacyPolicy (Manage privacy rules and policy)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getprivacyrules)

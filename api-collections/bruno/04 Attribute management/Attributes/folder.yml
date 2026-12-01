@@ -1,0 +1,13 @@
+info:
+  name: Attributes
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Custom attribute management. Attributes extend the standard user schema and can be populated from LDAP, SAML assertions, or via the API. They can be used in access policies and included in OIDC tokens.
+
+    📖 [Attributes documentation](https://docs.verify.ibm.com/verify/reference/getattributes)
+  type: text/markdown

@@ -1,0 +1,136 @@
+info:
+  name: Update a metadata service entry
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{md_id}}"
+      type: path
+      description: The unique identifier of the metadata entry.
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": false,
+        "id": "2f6462e0-3544-4a45-a418-85edd59269a1",
+        "lastUpdate": 0,
+        "nextUpdate": 0,
+        "predefined": false,
+        "revision": 13,
+        "status": "SUCCESS",
+        "trustAnchorIds": "[\"FIDO MDS JWT cert\"]",
+        "url": "https://mds3.fidoalliance.org/"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `PUT /config/v2.0/factors/fido2/metadata/mds/{id}`
+
+  Update a metadata service entry. Entitlements: - manageMFAMethods (Manage second-factor authentication method configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | The unique identifier of the metadata service configuration entry; set by the server; sent in this request |
+  | `url` | string | yes | The URL of the Metadata Service referenced by this entry; set by the server; sent in this request |
+  | `predefined` | boolean | yes | Has this Metadata Service entry been predefined; set by the server; sent in this request |
+  | `enabled` | boolean | yes | Is this Metadata Service entry currently enabled for use with authentication devices; set by the server; sent in this request |
+  | `revision` | integer | yes | The current revision number of the data hosted on the Metadata Service; set by the server; sent in this request |
+  | `nextUpdate` | integer (int64) | yes | The timestamp representing the date at which the Metadata Service should next be probed for an update; set by the server; sent in this request |
+  | `lastUpdate` | integer (int64) | yes | The timestamp representing the date at which the Metadata Service was last probed for an update; set by the server; sent in this request |
+  | `status` | string | yes | The status of the last attempt to fetch the data hosted at this Metadata Service; one of `SUCCESS`, `FAILED`, `PENDING`; set by the server; sent in this request |
+  | `trustAnchorIds` | array of string | yes | The set of friendly names of configured signer certificates which will be used for validation of the Metadata Service. Currently this...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/update_2)

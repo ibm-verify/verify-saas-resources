@@ -1,0 +1,6 @@
+info:
+  name: 12 General configuration
+  type: folder
+
+request:
+  auth: inherit

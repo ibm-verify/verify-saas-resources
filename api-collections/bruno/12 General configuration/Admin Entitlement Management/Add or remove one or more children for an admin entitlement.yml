@@ -1,0 +1,94 @@
+info:
+  name: Add or remove one or more children for an admin entitlement
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/entitlements/:entitlement/children"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: The code of the admin entitlement.
+  body:
+    type: json
+    data: |-
+      {
+        "add": [
+          {
+            "name": "adminEntitlement",
+            "type": "role",
+            "description": "Admin Entitlement",
+            "subType": "regular",
+            "properties": {
+              "resourceType": "string"
+            }
+          }
+        ],
+        "remove": [
+          "string"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 207]", () => expect([200, 207]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/entitlements/:entitlement/children"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "success": false,
+              "operation": "add",
+              "entitlement": "48cb02e7-07a5-4cb0-a6ba-c5556e94c184",
+              "messageId": "<message_error_id>",
+              "messageDescription": "<message_text>"
+            }
+          ]
+
+docs: |-
+  `POST /v1.0/admin/entitlements/{entitlement}/children`
+
+  In the add operation you can use two kinds of payload. The first is to use only the code attribute to add an entitlement that already exists as child. The second is to use the name and type attributes. In this case if the child entitlement don't exist, it will be created and added as child. Entitlements required: tenantadmin [Tenant Administrator], manageEntitlements [Manage Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `add` | array of object | no | List of entitlements children to add; fields: `name`, `description`, `type`, `subType`, `properties`; sent in this request |
+  | `remove` | array of string | no | List of entitlements children to remove; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/addremoveadminentitlementschildren)

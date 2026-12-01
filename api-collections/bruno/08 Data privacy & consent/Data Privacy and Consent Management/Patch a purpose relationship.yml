@@ -1,0 +1,90 @@
+info:
+  name: Patch a purpose relationship
+  type: http
+  seq: 1
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/config/v1.0/privacy/purpose-relationships"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "op": "add",
+          "value": {
+            "extCategory": "app",
+            "extId": "string",
+            "purposeId": "string"
+          }
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("207 Multi-Status", () => expect(res.getStatus()).to.equal(207));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 207 Multi-Status
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purpose-relationships"
+      method: PATCH
+    response:
+      status: 207
+      statusText: Multi-Status
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string",
+            "results": [
+              {
+                "op": "add",
+                "value": {
+                  "extCategory": "app",
+                  "extId": "string",
+                  "purposeId": "string"
+                },
+                "result": "string",
+                "error": "string"
+              }
+            ]
+          }
+
+docs: |-
+  `PATCH /config/v1.0/privacy/purpose-relationships`
+
+  Use this API to patch a purpose relationship. Entitlements required: manageAppPurpose (Manage application privacy purposes)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | yes | Patch Operation, 'add' and 'remove' are the only allowed values; sent in this request |
+  | `value` | object | yes | fields: `extCategory`, `extId`, `purposeId`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchpurposerelation)

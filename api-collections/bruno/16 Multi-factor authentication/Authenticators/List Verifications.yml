@@ -1,0 +1,153 @@
+info:
+  name: List Verifications
+  type: http
+  seq: 9
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. You can use the following query parameters: page - Use to identify the requested page, or the offset. limit - Use to define the total number of..."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Sorts the returned results. Each attribute must be prefixed with either + for ascending or - for descending. Use a comma (,) to separate multiple attributes. Note : The sort parameter value must be..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Returns results based on the search criteria. Valid operators for Strings are = , != and contains. Use double quotation marks for the search values. Valid operators for Booleans are = and != Valid...
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "Displays results based on the filter criteria. Filter values to be inclusive or exclusive only. It cannot be combined. Use a comma (,) to separate multiple filter parameters. Note : The filter..."
+      disabled: true
+    - name: id
+      value: "{{authenticator_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "verifications": [
+              {
+                "authenticationMethods": [
+                  {
+                    "id": "f867dceb-a360-44f4-883f-70723272d27f",
+                    "methodType": "signature",
+                    "subType": "fingerprint",
+                    "additionalData": []
+                  }
+                ],
+                "authenticatorId": "7b676daa-8725-472d-a7f2-88f05c0b798b",
+                "completionTime": "2018-04-19T09:21:38.414Z",
+                "creationTime": "2018-04-19T09:21:38.414Z",
+                "expiryTime": "2018-04-19T09:21:38.414Z",
+                "id": "a5f562cb-684b-4918-bca6-def6f6c4a81b",
+                "logic": "OR",
+                "owner": "50TPV1B8Q9",
+                "pushNotification": {
+                  "completionTime": "2018-04-19T09:21:38.414Z",
+                  "message": "You have a pending authentication challenge",
+                  "pushToken": "5fw75HqyXnivkpmb%3AudWNSI7s",
+                  "send": true,
+                  "sendState": "SENDING",
+                  "startTime": "2018-04-19T09:21:38.414Z",
+                  "title": "IBM Verify"
+                },
+                "state": "PENDING",
+                "transactionData": "{\\\"originIpAddress\\\":\\\"192.168.222.222\\\",\\\"originUserAgent\\\":\\\"Mozilla Firefox 11\\\",\\\"additionalData\\\":[{\\\"name\\\":\\\"foo\\\",\\\"value\\\":\\\"bar\\\"}],\\\"message\\\":\\\"There is an action that needs your attention.\\\",\\\"timestamp\\\":\\\"2018-04-19T09:21:38.414Z\\\"}",
+                "transactionUri": "https://tenant.ice.ibmcloud.com/v1.0/authenticators/{id}/verification/{trxnId}",
+                "userActions": [
+                  {
+                    "id": "f867dceb-a360-44f4-883f-70723272d27f",
+                    "userAction": "VERIFY_ATTEMPT",
+                    "signedData": "563r324F3214=="
+                  }
+                ]
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  List all verifications for a registered authenticator.
+
+  **API reference:** Retrieve the list of verification transactions that are associated with an authenticator registration.
+
+  **Entitlements:** `manageAuthenticatorsAnyUser`, `readAuthenticatorsAnyUser`, `manageAuthenticators`, `readAuthenticators`, `authnAnyUser`, `authn`, `verifyAuthenticator`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getverifications)

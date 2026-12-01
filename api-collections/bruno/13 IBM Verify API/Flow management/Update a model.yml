@@ -1,0 +1,148 @@
+info:
+  name: Update a model
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/config/models/:reference"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: autoConnect
+      value: "False"
+      type: query
+      description: "If set to true, tasks are connected automatically using these rules: 1. If a task does not have a `next` property, it is automatically linked to the immediate next node's id. 2. If any task (except..."
+      disabled: true
+    - name: showErrors
+      value: "False"
+      type: query
+      description: If set to true, returns issues pertaining the model. The model can still be saved in draft mode. However, all issues need to be fixed before publishing the model.
+      disabled: true
+    - name: reference
+      value: "{{reference}}"
+      type: path
+      description: Unique reference of the model.
+  body:
+    type: multipart-form
+    data:
+      - name: name
+        type: text
+        value: string
+      - name: description
+        type: text
+        value: string
+      - name: model
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/:reference"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "errors": [
+              {
+                "messageDescription": "<validation_error_description>",
+                "messageId": "<error_message_id>",
+                "nodeId": "<invalid_node_id>",
+                "nodeName": "<invalid_node_name>"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/:reference"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/:reference"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/:reference"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+
+docs: |-
+  `PUT /v1.0/config/models/{reference}`
+
+  Updates an existing model by its reference, allowing updates to name, description, or model. **Entitlement required:** manageFlows.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`multipart/form-data`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | no | Updated name of the model.; sent in this request |
+  | `description` | string | no | Updated description of the model.; sent in this request |
+  | `model` | string (binary) | no | File containing the updated model. Only JSON format is supported.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/put_v1-0-config-models-reference)

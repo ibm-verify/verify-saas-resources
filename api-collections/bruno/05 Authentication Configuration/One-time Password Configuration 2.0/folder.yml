@@ -1,0 +1,17 @@
+info:
+  name: One-time Password Configuration 2.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Unified OTP configuration API (v2).
+
+    **Corrected paths:**
+    - Base config: `/config/v2.0/factors/otp` (not `/v2.0/otpconfig`)
+    The SMS and Email factor configurations are in the Authentication Configuration section (`/config/v2.0/factors/smsotp` and `/config/v2.0/factors/emailotp`).
+
+    📖 [OTP Configuration documentation](https://docs.verify.ibm.com/verify/reference/getotpconfig_20)
+  type: text/markdown

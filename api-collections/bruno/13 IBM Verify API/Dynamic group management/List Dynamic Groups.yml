@@ -1,0 +1,138 @@
+info:
+  name: List Dynamic Groups
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/dynamicgroups/"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: search
+      value: ""
+      type: query
+      description: "Search filter. Supported attributes: id, name, description, status. Maximum length can be 4096 characters. Allowable values for status attribute: waiting, inprogress, reviewpublish, failed, active,..."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Sort the result by attribute values. Supported attributes: name, description. (+ ascending, - descending) Default is ascending. For example: sort=-name (sort results in descending order of name)"
+      disabled: true
+    - name: details
+      value: "false"
+      type: query
+      description: If details is set to true, it provides additional information about the user who created or last modified the dynamic group.
+      disabled: true
+    - name: attributes
+      value: string
+      type: query
+      description: "Filter the result based on attributes. Supported attributes: id, name, description, status. For example: search=id,name,status (The response is filtered to include only id, name and status.)"
+      disabled: true
+    - name: countDynamicGroups
+      value: "true"
+      type: query
+      description: If countDynamicGroups is set to true, the total number of dynamic group for the given tenant is calculated.
+      disabled: true
+    - name: limit
+      value: "20"
+      type: query
+      description: The maximum number of resources for a page. By default, up to 25 resources are returned per page if the limit query parameter is not specified. The maximum allowable value for the limit parameter is...
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number used to get resources for specific page. Resources are returned for first page if no page query parameter is passed or less than 1 is passed. For example, if the page parameter is set to...
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const items = body.Resources || body.items || body.apiClients || body.applications || body.policies || body.webhooks || [];
+        if (Array.isArray(items) && items.length > 0 && items[0].id) {
+          bru.setVar("dynamic_group_id", items[0].id);
+          console.log("Set dynamic_group_id from list =", items[0].id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 10,
+            "page": 1,
+            "limit": 1,
+            "resources": [
+              {
+                "id": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "name": "Pune security department",
+                "description": "All users of Security department from Pune",
+                "status": "active",
+                "creationUser": "3260007ABC",
+                "creationDate": 1728898904061,
+                "lastModUser": "3260007ADC",
+                "lastModTime": 1728898904061,
+                "creationUserDetails": "{\"id\":\"3260007ABC\",\"userName\":\"user1\",\"email\":\"user1@example.com\"}",
+                "lastModUserDetails": "{\"id\":\"3260007ADC\",\"userName\":\"user2\",\"email\":\"user2@example.com\"}"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+
+docs: |-
+  List all dynamic groups. The first group ID is stored in `dynamic_group_id`.
+
+  **API reference:** The API retrieves all dynamic groups for a given tenant, allowing further filtering based on specified search criteria.
+  The list of dynamic groups can be sorted in ascending or descending order using the sort parameter, which supports sorting by group name or description.
+  If the details parameter is set to true, the API will fetch additional information, such as the creation user and last modified user details (including username and email).By default, this parameter is set to false.
+  The API also supports pagination, where the page parameter specifies the page number for retrieving dynamic groups, with the default being the first page.
+  The limit parameter determines the maximum number of dynamic groups listed per page, with a default value of 25 and maximum limit of 500.
+
+  **Entitlements:** `tenantAdmin`, `manageDynamicGroups`, `readDynamicGroups`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-dynamicgroups)

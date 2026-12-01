@@ -1,0 +1,113 @@
+info:
+  name: Download theme-based templates
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: customized_only
+      value: "False"
+      type: query
+      description: Includes templates that are customized only. Returns global templates if false
+      disabled: true
+    - name: themeId
+      value: "{{theme_id}}"
+      type: path
+      description: Generated themeId for the requested theme. The themeID can be obtained from the GET call. See the "List all the themes" API.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes/:themeId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v1.0/branding/themes/{themeId}`
+
+  Download all templates that are registered for the theme in a .zip file format. Typically used to later provide customizations to templates by using the PUT API. See the "Update a theme registration" API. Downloads the customizations in a .zip file. The entries in the .zip file are in the following format: /templates/&lt;template_path&gt;/&lt;locale&gt;/&lt;file_name&gt; Note : 1. Use 'master' to download the global theme for the Verify product. The master theme can be used as a template for a registering a new theme. 2. Use 'default' to download the current customizations for your Verify tenant. Entitlements required: manageTemplates (Manage templates and themes) or readTemplates (Read...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/downloadthemetemplates)

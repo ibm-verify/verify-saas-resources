@@ -1,0 +1,6 @@
+info:
+  name: OpenID Connect Federation
+  type: folder
+
+request:
+  auth: inherit

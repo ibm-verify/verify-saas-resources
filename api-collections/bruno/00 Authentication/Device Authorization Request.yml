@@ -1,0 +1,71 @@
+info:
+  name: Device Authorization Request
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/endpoint/default/device_authorization"
+  headers:
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: "{{client_id}}"
+      - name: scope
+        value: openid
+  auth: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has device_code", () => expect(res.getBody().device_code).to.be.a("string"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/default/device_authorization"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "device_code": "GmRhm...Zs",
+            "user_code": "WDJB-MJHT",
+            "verification_uri": "https://tenant.verify.ibm.com/device",
+            "verification_uri_complete": "https://tenant.verify.ibm.com/device?user_code=WDJB-MJHT",
+            "expires_in": 300,
+            "interval": 5
+          }
+
+docs: |-
+  Initiates the OAuth 2.0 Device Authorization Grant (RFC 8628). Returns a `device_code`, `user_code`, and `verification_uri` — display the user_code and URI to the end user.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `client_id` | string | yes | The OIDC application's client ID.; sent in this request |
+  | `scope` | string | yes | A space-delimited list of scopes that are associated with this device authorization request.; default `openid`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec (`{opName}` set to `default`)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handledeviceauthorize)

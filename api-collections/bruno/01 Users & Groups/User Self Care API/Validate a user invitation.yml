@@ -1,0 +1,89 @@
+info:
+  name: Validate a user invitation
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/usc/user/invitation/:trxId/validator"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: trxId
+      value: "{{trx_id}}"
+      type: path
+      description: The transaction identifier for the user invitation.
+  body:
+    type: json
+    data: |-
+      {
+        "otp": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["nextStep", "stepsRemaining", "trxId"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/usc/user/invitation/:trxId/validator"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "nextStep": {
+              "httpMethod": "PUT",
+              "uri": "/v1.0/usc/user/invitation/{trxId}"
+            },
+            "stepsRemaining": 1,
+            "trxId": "string",
+            "targetUrl": "https://example.com/resource",
+            "stateId": "default",
+            "realmName": "cloudIdentityRealm",
+            "groups": [
+              {
+                "displayName": "Test Group",
+                "id": "6X1000000M"
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v1.0/usc/user/invitation/{trxId}/validator`
+
+  Entitlements required: inviteUser (Invite user). This API is a public preview and is enabled for a tenant that includes invite user beta support. Validates the email link that is associated with the transaction in the invite user flow. The email link includes a factorTrnxId and a uscTrxId as query parameters. Pass the value of the factorTrnxId as the otp string in the payload. Pass the value of the uscTrxId as the transaction ID path parameter for the API URI.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `otp` | string | no | The OTP string that is used to verify the user's identify.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/inviteuservalidator)

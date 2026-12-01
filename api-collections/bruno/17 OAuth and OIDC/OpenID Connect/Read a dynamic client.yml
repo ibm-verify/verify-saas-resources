@@ -1,0 +1,116 @@
+info:
+  name: Read a dynamic client
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: opName
+      value: "{{op_name}}"
+      type: path
+      description: The OpenID Connect provider ID. The default provider ID is "default".
+    - name: id
+      value: "{{client_registration_id}}"
+      type: path
+      description: Dynamic client identifier
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["client_id", "client_name", "client_secret", "client_secret_expires_at", "redirect_uris"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "client_id": "string",
+            "client_name": "string",
+            "client_secret": "string",
+            "client_secret_expires_at": "string",
+            "redirect_uris": [
+              "string"
+            ],
+            "client_id_issued_at": "string",
+            "registration_client_uri": "https://example.com/resource",
+            "registration_access_token": "string",
+            "grant_types": [
+              "string"
+            ],
+            "id_token_signed_response_alg": "string",
+            "initiate_login_uri": "https://example.com/resource",
+            "all_users_entitled": false
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  `GET /v1.0/endpoint/{opName}/client_registration/{id}`
+
+  Use this API to read a dynamic client. Entitlements required: manageAppAccessAdmin (Manage application lifecycle).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handleclientregistrationget)

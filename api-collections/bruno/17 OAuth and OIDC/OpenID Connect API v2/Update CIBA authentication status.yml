@@ -1,0 +1,97 @@
+info:
+  name: Update CIBA authentication status
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{baseUrl}}/oauth2/ciba_status_update/:transactionID"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: transactionID
+      value: "{{transaction_id}}"
+      type: path
+      description: The CIBA transaction ID.
+  body:
+    type: json
+    data: |-
+      {
+        "Status": "success",
+        "Metadata": {}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/oauth2/ciba_status_update/:transactionID"
+      method: POST
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/oauth2/ciba_status_update/:transactionID"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/oauth2/ciba_status_update/:transactionID"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /oauth2/ciba_status_update/{transactionID}`
+
+  Called by an external authenticator to update the user authentication status of a specific CIBA transaction.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `Status` | string | yes | The outcome of the authentication. Use 'success' to approve the request; any other value is treated as a failure.; one of `success`, `failed`; sent in this request |
+  | `Metadata` | object | no | Additional information about the user authentication, such as the authenticator's IP address and the time the authentication occurred.; sent in this request |
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_oauth2-ciba-status-update-transactionid)

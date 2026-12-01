@@ -1,0 +1,6 @@
+info:
+  name: Push Credentials Management
+  type: folder
+
+request:
+  auth: inherit

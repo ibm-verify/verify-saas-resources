@@ -1,0 +1,92 @@
+info:
+  name: Retrieve user information (POST /oauth2/userinfo)
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/oauth2/userinfo"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: access_token
+        value: string
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/userinfo"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "displayName": "string",
+            "sub": "string",
+            "userType": "string",
+            "uniqueSecurityName": "string",
+            "preferred_username": "string",
+            "realmName": "string",
+            "ext": {},
+            "name": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/oauth2/userinfo"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  `POST /oauth2/userinfo`
+
+  Use this API to get the user information that is associated with the token.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `access_token` | string | yes | The access token.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_oauth2-userinfo)

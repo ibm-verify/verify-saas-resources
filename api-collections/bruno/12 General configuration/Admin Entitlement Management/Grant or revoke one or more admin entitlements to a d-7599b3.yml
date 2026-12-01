@@ -1,0 +1,90 @@
+info:
+  name: Grant or revoke one or more admin entitlements to a dynamic group
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/entitlements/dynamicgroup/:dynamicgroup"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: dynamicgroup
+      value: "{{dynamic_group_id}}"
+      type: path
+      description: The code of the dynamic group.
+  body:
+    type: json
+    data: |-
+      {
+        "grant": [
+          {
+            "entitlement": "d866d244-43dc-4a54-bb6d-fe31ed81d822"
+          }
+        ],
+        "revoke": [
+          {
+            "entitlement": "d866d244-43dc-4a54-bb6d-fe31ed81d822"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 207]", () => expect([200, 207]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/entitlements/dynamicgroup/:dynamicgroup"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "success": false,
+              "code": "<unique_identifier>",
+              "operation": "grant",
+              "messageId": "<message_error_id>",
+              "messageDescription": "<message_text>"
+            }
+          ]
+
+docs: |-
+  `POST /v1.0/admin/entitlements/dynamicgroup/{dynamicgroup}`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageEntitlements [Manage Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `grant` | array of object | no | List of entitlements to grant; fields: `entitlement`; sent in this request |
+  | `revoke` | array of object | no | List of entitlements to revoke; fields: `entitlement`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/grantrevokeadminentitlementtodynamicgroup)

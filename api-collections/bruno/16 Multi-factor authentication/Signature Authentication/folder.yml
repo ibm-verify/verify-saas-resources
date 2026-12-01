@@ -1,0 +1,6 @@
+info:
+  name: Signature Authentication
+  type: folder
+
+request:
+  auth: inherit

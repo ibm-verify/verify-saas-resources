@@ -1,0 +1,135 @@
+info:
+  name: Retrieve a knowledge questions configuration profile
+  type: http
+  seq: 2
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{question_id}}"
+      type: path
+      description: The unique identifier for the knowledge questions configuration profile
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["enabled", "enrollments", "id", "name", "questions", "verifications"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "enabled": true,
+            "enrollments": {
+              "maxAnswerLength": 128,
+              "minAnswerLength": 1,
+              "minRequiredAnswers": 3,
+              "regexMatch": "^[a-zA-Z0-9_ ]+$",
+              "requireUniqueAnswers": true
+            },
+            "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+            "name": "default",
+            "questions": [
+              {
+                "question": {
+                  "en": "What is your mother's maiden name?"
+                },
+                "questionKey": "mothersMaidenName"
+              }
+            ],
+            "verifications": {
+              "expiry": 120,
+              "requiredAnswers": 3
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `GET /config/v2.0/factors/questions/{id}`
+
+  Retrieve a knowledge questions configuration profile. The configuration profile includes the lists of questions with locale-specific translations. There is no limit to the number of questions that can be supplied. NB: Ensure that the required attributes are installed on the tenant to enable this feature at the endpoint. Entitlements: - manageMFAMethods (Manage second-factor authentication method configuration) - readMFAMethods (Read second-factor authentication method configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getkqconfiguration_20)

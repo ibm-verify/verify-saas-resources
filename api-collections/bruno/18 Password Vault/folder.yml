@@ -1,0 +1,6 @@
+info:
+  name: 18 Password Vault
+  type: folder
+
+request:
+  auth: inherit

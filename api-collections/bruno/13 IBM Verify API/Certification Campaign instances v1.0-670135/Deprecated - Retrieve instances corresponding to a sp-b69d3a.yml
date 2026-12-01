@@ -1,0 +1,140 @@
+info:
+  name: Deprecated - Retrieve instances corresponding to a specific campaign configuration (GET /v1.0/self/campaigns/{id}/instances)
+  type: http
+  seq: 9
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/self/campaigns/:id/instances"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: state
+      value: all
+      type: query
+      description: "The filter for the campaign instance state: 'all', 'noinstance', 'aborted', 'closed', 'completed', 'created', 'deleted', 'failed', 'paused', 'running', 'starting', 'success', 'cancelled'"
+      disabled: true
+    - name: asSupervisor
+      value: "False"
+      type: query
+      description: Consider the calling user as a supervisor of the campaign when set to true.
+      disabled: true
+    - name: assignmentSource
+      value: assigned
+      type: query
+      description: "Filter campaign instances based on the source: 'all', 'assigned', 'delegated'."
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "The generic filter for returning campaign instances that contain the passed string in one of the following attributes: name (Campaign instance name)."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "The attribute of the campaign instance that is used to sort results. The possible values are: name, type, priority, status, timelaststart, timeclosed, progress, lastpausedate, timeremaining. When you..."
+      disabled: true
+    - name: sortDesc
+      value: "true"
+      type: query
+      description: Decides sort order.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: Specifies the maximum number of resources that the search returns for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: id
+      value: "{{campaign_id}}"
+      type: path
+      description: Campaign Configuration ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/self/campaigns/:id/instances"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "tenantId": "string",
+                "tenantUUID": "00000000-0000-0000-0000-000000000000",
+                "campaignConfigurationId": "string",
+                "priority": "string",
+                "name": "string",
+                "assignmentSources": [
+                  "string"
+                ],
+                "timeLastStart": "2026-11-01T00:00:00Z",
+                "timeLastPause": "2026-11-01T00:00:00Z",
+                "timeClosed": "2026-11-01T00:00:00Z",
+                "timeRemaining": 0,
+                "state": "string",
+                "progress": 0
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/self/campaigns/:id/instances"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v1.0/self/campaigns/{id}/instances`
+
+  The api to get instances of a specific campaign v1.0 (v1.0/self/campaigns/{id}/instances) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/campaigns/{id}/instances API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get campaign instances corresponding to a given campaign configuration for a reviewer or supervisor. At least one record must be associated with the reviewer or supervisor. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/selfcampaigninstancefindbycampaignid)

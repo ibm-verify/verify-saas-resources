@@ -1,0 +1,124 @@
+info:
+  name: Bulk Delete API Clients
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/apiclients"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "op": "remove",
+          "path": "/{{api_client_id}}"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("204 or 207", () => expect([204, 207]).to.include(res.getStatus()));
+        if (res.getStatus() === 207) {
+          test("207 body has results", () => expect(res.getBody().results).to.be.an("array"));
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 207 Multi-Status
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients"
+      method: PATCH
+    response:
+      status: 207
+      statusText: Multi-Status
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "CSIAB3702E",
+            "messageDescription": "One or more operations failed.",
+            "results": [
+              {
+                "op": "remove",
+                "path": "/00000000-1111-2222-3333-44444444",
+                "result": "success"
+              }
+            ]
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients"
+      method: PATCH
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "CSIAB3702E",
+            "messageDescription": "The retrieval of the resource failed."
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients"
+      method: PATCH
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Delete several API clients in one request. The body is an array of `{op, path}` objects with `op` set to `remove` and `path` set to `/` plus the client ID. Returns 204 when every operation succeeds, or 207 with a `results` array (`result` is `success` or `failure`). This permanently deletes the listed clients.
+
+  **API reference:** Deletes all of the specified API clients. A successful response is returned even if the object does not exist.
+
+  **Entitlements:** `manageAPIClients`
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | no | sent in this request |
+  | `path` | string | no | sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/bulkdeleteapiclient)

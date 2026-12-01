@@ -1,0 +1,297 @@
+info:
+  name: Get Application
+  type: http
+  seq: 8
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/applications/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{application_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "string",
+            "providers": {
+              "sso": {
+                "domainName": "string",
+                "spssoUrl": "https://example.com/resource",
+                "targetUrl": "https://example.com/resource",
+                "idpInitiatedSSOSupport": "string",
+                "userOptions": "string"
+              },
+              "saml": {
+                "assertionConsumerService": [
+                  {
+                    "index": 0,
+                    "url": "https://example.com/resource",
+                    "default": false
+                  }
+                ],
+                "properties": {
+                  "assertionConsumerServiceUrl": "string",
+                  "providerId": "string",
+                  "generateUniqueID": "string",
+                  "signAuthnResponse": "string",
+                  "signatureAlgorithm": "RSA-SHA1",
+                  "validateAuthnRequest": "string",
+                  "encryptAssertion": "string",
+                  "ici_reserved_subjectNameID": "string",
+                  "includeAllAttributes": "string",
+                  "defaultNameIdFormat": "string",
+                  "companyName": "string",
+                  "signatureValidationKeyIdentifier": "string"
+                },
+                "justInTimeProvisioning": "string",
+                "manageNameIDService": {
+                  "url": "https://example.com/resource"
+                },
+                "singleLogoutService": [
+                  {
+                    "binding": "string",
+                    "url": "string"
+                  }
+                ],
+                "additionalProperties": [
+                  {
+                    "name": "string",
+                    "value": "https://example.com/resource"
+                  }
+                ]
+              },
+              "bookmark": {
+                "bookmarkUrl": "https://example.com/resource"
+              },
+              "oidc": {
+                "applicationUrl": "https://example.com/resource",
+                "properties": {
+                  "grantTypes": {
+                    "authorizationCode": "true",
+                    "implicit": "true",
+                    "deviceFlow": "true",
+                    "ropc": "true",
+                    "jwtBearer": "true",
+                    "policyAuth": "true",
+                    "clientCredentials": "true",
+                    "tokenExchange": "true"
+                  },
+                  "redirectUris": [
+                    "string"
+                  ],
+                  "idTokenSigningAlg": "string",
+                  "accessTokenExpiry": 0,
+                  "refreshTokenExpiry": 0,
+                  "doNotGenerateClientSecret": "string",
+                  "generateRefreshToken": "string",
+                  "renewRefreshTokenExpiry": 0,
+                  "signIdToken": "string",
+                  "signingCertificate": "string",
+                  "clientId": "string",
+                  "clientSecret": "string"
+                },
+                "restrictScopes": "string",
+                "scopes": [
+                  {
+                    "name": "string",
+                    "description": "string"
+                  }
+                ],
+                "entitlements": [
+                  "string"
+                ],
+                "restrictEntitlements": false,
+                "grantProperties": {
+                  "generateDeviceFlowQRCode": "string"
+                },
+                "token": {
+                  "accessTokenType": "default",
+                  "audiences": [
+                    "string"
+                  ],
+                  "attributeMappings": [
+                    {
+                      "sourceId": "string",
+                      "targetName": "string"
+                    }
+                  ]
+                },
+                "consentAction": "never_prompt",
+                "requirePkceVerification": "false",
+                "jwtBearerProperties": {
+                  "userIdentifier": "string",
+                  "identitySource": "string"
+                }
+              },
+              "wsfed": {
+                "properties": {
+                  "additionalProperties": [
+                    {
+                      "name": "string",
+                      "value": {}
+                    }
+                  ],
+                  "callbackURL": "string",
+                  "providerId": "string",
+                  "multipleDomainsEnabled": "string",
+                  "activeProfile": {
+                    "defaultRealm": "string"
+                  },
+                  "signingSettings": {
+                    "signSamlAssertion": "string",
+                    "keyLabel": "string",
+                    "signatureAlgorithm": "string"
+                  },
+                  "ici_reserved_subjectNameID": "string"
+                }
+              }
+            },
+            "provisioning": {
+              "authentication": {
+                "properties": {}
+              },
+              "attributeMappings": [
+                {
+                  "targetName": "string",
+                  "sourceId": "string",
+                  "outboundTracking": false,
+                  "inboundTracking": false,
+                  "applyTransformation": "string",
+                  "ruleType": "string"
+                }
+              ],
+              "reverseAttributeMappings": [
+                {
+                  "targetName": "string",
+                  "sourceId": "string",
+                  "outboundTracking": false,
+                  "inboundTracking": false,
+                  "applyTransformation": "string",
+                  "ruleType": "string"
+                }
+              ],
+              "policies": {
+                "provPolicy": "string",
+                "deProvPolicy": "string",
+                "deProvAction": "string",
+                "passwordSync": "string",
+                "adoptionPolicy": {
+                  "matchingAttributes": [
+                    {
+                      "targetName": "string",
+                      "sourceId": "string"
+                    }
+                  ],
+                  "remediationPolicy": {
+                    "policy": "string",
+                    "autoRemediateOnUpdate": false
+                  }
+                },
+                "gracePeriod": 0
+              },
+              "extension": {
+                "properties": {}
+              },
+              "provisioningState": "string"
+            },
+            "templateId": "string",
+            "_links": {
+              "self": {
+                "href": "https://example.com/resource"
+              }
+            },
+            "owners": [
+              {
+                "id": "string",
+                "name": "string",
+                "email": "user@example.com",
+                "userName": "string",
+                "realm": "string",
+                "userType": "string",
+                "familyName": "string",
+                "givenName": "string"
+              }
+            ],
+            "target": [
+              {}
+            ],
+            "icon": "string",
+            "defaultIcon": "string",
+            "customIcon": "string",
+            "xforce": {},
+            "type": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Retrieve the full configuration of a single application.
+
+  **Entitlements:** `manageAppAccessAdmin`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getapplication)

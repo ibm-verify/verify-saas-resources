@@ -1,0 +1,133 @@
+info:
+  name: Create a new version of an existing purpose
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: restoreFromVersion
+      value: "0"
+      type: query
+      disabled: true
+    - name: id
+      value: "{{purpose_id}}"
+      type: path
+      description: Purpose id
+  body:
+    type: json
+    data: |-
+      {
+        "accessTypes": [
+          {
+            "id": "string"
+          }
+        ],
+        "name": "string",
+        "tags": [
+          "string"
+        ],
+        "defaultConsentDuration": 1,
+        "description": "string",
+        "previousConsentApply": true,
+        "category": "default",
+        "customAttributes": [
+          {
+            "name": "string",
+            "value": "string"
+          }
+        ],
+        "termsOfUse": {
+          "ref": "https://example.com/resource",
+          "external": false
+        },
+        "attributes": [
+          {
+            "id": "string",
+            "accessTypes": [
+              {
+                "id": "string"
+              }
+            ],
+            "mandatory": true,
+            "retentionPeriod": 1
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `PUT /config/v1.0/privacy/purposes/{id}`
+
+  Use this API to create a new version of an existing purpose, in draft state. Note: This API cannot be invoked if there is already a draft version of the purpose. Entitlements required: managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the purpose.; sent in this request |
+  | `accessTypes` | array of object | yes | Access types associated with this purpose.; fields: `id`; sent in this request |
+  | `tags` | array of string | no | Tags to indicate what the purpose is going to be collected; sent in this request |
+  | `defaultConsentDuration` | integer | no | The default validity (in days) of user consents created for this purpose.; sent in this request |
+  | `description` | string | no | Description of the purpose.; sent in this request |
+  | `previousConsentApply` | boolean | no | A boolean flag that indicates whether attributes can continue to be accessed under consent to previous version.; default `True`; sent in this request |
+  | `category` | string | no | The purpose category: "eula" or "default".; default `default`; sent in this request |
+  | `customAttributes` | array of object | no | A list of custom attributes for this purpose.; fields: `name`, `value`; sent in this request |
+  | `termsOfUse` | object | no | The terms of use documentation associated with this purpose.; fields: `ref`, `external`; sent in this request |
+  | `attributes` | array of object | no | fields: `id`, `accessTypes`, `mandatory`, `retentionPeriod`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/putpurposeid)

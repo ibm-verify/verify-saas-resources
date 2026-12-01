@@ -1,0 +1,125 @@
+info:
+  name: Create Application
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/applications"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "My App",
+        "description": "Test application",
+        "templateId": "9999",
+        "providers": {
+          "sso": {
+            "domainName": "myapp.example.com",
+            "spssoUrl": "https://myapp.example.com/sso",
+            "targetUrl": "https://myapp.example.com",
+            "idpInitiatedSSOSupport": "true"
+          }
+        },
+        "provisioning": {
+          "policies": {}
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body && body.id) {
+          bru.setVar("application_id", body.id);
+          console.log("Set application_id =", body.id);
+        }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/applications"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "_links": {
+              "self": {
+                "href": "https://example.com/resource",
+                "reconciliationId": "string",
+                "title": "string"
+              }
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Create a new application. The created application ID is stored in `application_id`.
+
+  **API reference:** Entitlements required:  manageAppAccessAdmin  (Manage application lifecycle). If Application is enabled for Account Lifecycle or Account Sync, ensure the credentials specified for target endpoint are correct. This can be verified by performing Test Connection in Account Lifecycle section of Application settings.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the Entity.; sent in this request |
+  | `templateId` | string | yes | ID of the template for this application; sent in this request |
+  | `providers` | object | yes | fields: `saml`, `sso`, `bookmark`, `oidc`, `wsfed`; sent in this request |
+  | `provisioning` | object | yes | fields: `authentication`, `attributeMappings`, `reverseAttributeMappings`, `policies`, `extension`, `provisioningState`; sent in this request |
+  | `properties` | object | no | List[String], a list of application properties. |
+  | `attributeMappings` | array of object | no | List[AttributeMapBean], collection of attributeMapping.; fields: `name`, `targetName`, `targetAttrFormat`, `sourceId` |
+  | `applicationState` | boolean | no | True if application is saved and False if it is in Draft State. |
+  | `description` | string | no | description about application; sent in this request |
+  | `authPolicy` | object | no | fields: `id`, `name`, `grantTypes`, `errorCode`, `errorDescription` |
+  | `provisioningMode` | string | no | Mode of provisioning for example SAMLJIT etc |
+  | `identitySources` | array of string | no | List[String], a collection of application IdentitySources. |
+  | `visibleOnLaunchpad` | boolean | no | Visibility flag for the application on launchpad. |
+  | `customization` | object | no | fields: `themeId` |
+  | `devportalSettings` | object | no | fields: `grantTypes`, `identitySources`, `authPolicy`, `sendAllKnownUserAttributes`, `attributeMappings`, `extendedProperties` |
+  | `apiAccessClients` | array of object | no | List of API access clients for application; fields: `clientName`, `clientId`, `clientSecret`, `enabled`, `defaultEntitlements`, `accessTokenType`, `jwtSigningAlg`, `signKeyLabel`, ... |
+  | `adaptiveAuthentication` | object | no | fields: `platform`, `licenseData`, `storageLink` |
+  | `owners` | array of string | no | List[String] , a collection of owners of this application |
+  | `target` | object | no | Map[String, Boolean] , a collection of target of this application. |
+  | `customIcon` | string | no | Custom Icon file name if any |
+  | `defaultIcon` | string | no | Default Icon file name if any |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createapplication)

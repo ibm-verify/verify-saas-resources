@@ -1,0 +1,133 @@
+info:
+  name: Send users an invitation
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/usc/user/invitation"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "invitations": [
+          {
+            "email": "user@example.com",
+            "name": "string",
+            "stateId": "string"
+          }
+        ],
+        "steps": [
+          {
+            "method": "emailLink",
+            "data": {
+              "correlation": "3235",
+              "baseVerificationUrl": "https://example.com/resource",
+              "targetUrl": "https://myapplication.com",
+              "enrollmentId": "string",
+              "transientValue": "string"
+            }
+          }
+        ],
+        "realm": "cloudIdentityRealm",
+        "expirationInDays": 7,
+        "groups": [
+          "string"
+        ],
+        "adopterId": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("207 Multi-Status", () => expect(res.getStatus()).to.equal(207));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["messageDescription", "messageId", "results"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 207 Multi-Status
+    request:
+      url: "{{baseUrl}}/v1.0/usc/user/invitation"
+      method: POST
+    response:
+      status: 207
+      statusText: Multi-Status
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string",
+            "results": [
+              {
+                "email": "user@example.com",
+                "result": "failure",
+                "trxId": "string",
+                "expiration": "string",
+                "error": "string"
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/usc/user/invitation"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "string",
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `POST /v1.0/usc/user/invitation`
+
+  Entitlements required: inviteUser (Invite user). This API is a public preview and is enabled for a tenant that includes invite user beta support. Send users an invitation to onboard them to use an application. Upon accepting the invitation, the user is optionally created and added to the specified groups. Through the group membership, users are automatically given the roles and permissions that are assigned to those groups. This API supports emailing invitations to multiple people in one request. Each invitation that is sent is given a transaction ID. The transaction ID is needed to validate and complete the invite user transaction. The email contains a link to accept the invitation. The...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `invitations` | array of object | yes | An array of email, name, and state ID for each invitation. For each invitation, a transaction ID is generated and returned in the response.; fields: `email`, `name`, `stateId`; sent in this request |
+  | `steps` | array of object | yes | An array of MFA steps to perform. Only a single factor of type "emailLink" is supported; fields: `method`, `data`; sent in this request |
+  | `realm` | string | no | The realm name. If not present, it defaults to the cloudIdentityRealm.; sent in this request |
+  | `expirationInDays` | integer | no | The number of days before the invitation expires. The range is 1 to 30. If not specified, the default is 30.; sent in this request |
+  | `groups` | array of string | no | The list of group IDs to add the user as a member.; sent in this request |
+  | `adopterId` | string | no | An identifier that is used to make an invitation to an adopterId + email unique. When you resend the unique invitation, the existing unique...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/inviteuser1)

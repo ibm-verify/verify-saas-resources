@@ -1,0 +1,55 @@
+info:
+  name: Deprecated - Refresh assignments in a continuous campaign
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/instance/:id/assignments/refresh"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("202 Accepted", () => expect(res.getStatus()).to.equal(202));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 202 Accepted
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instance/:id/assignments/refresh"
+      method: POST
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /v1.0/admin/instance/{id}/assignments/refresh`
+
+  The api to refresh assignments v1.0 (v1.0/admin/instance/{id}/assignments/refresh) is deprecated. The end of life is 31-Dec-2025. API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. API for refreshing assignments in a continuous campaign. Entitlements required: manageAccessWorkflow [Manage Access Work Flows].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/refreshassignments)

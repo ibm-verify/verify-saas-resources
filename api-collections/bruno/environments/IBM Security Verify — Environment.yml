@@ -1,0 +1,20 @@
+name: IBM Security Verify — Environment
+variables:
+  - name: hostname
+    value: "{{process.env.VERIFY_HOSTNAME}}"
+  - name: client_id
+    value: "{{process.env.VERIFY_CLIENT_ID}}"
+  - name: client_secret
+    value: "{{process.env.VERIFY_CLIENT_SECRET}}"
+  - secret: true
+    name: current_password
+  - secret: true
+    name: new_password
+  - secret: true
+    name: apns_base64_cert
+  - secret: true
+    name: apns_cert_password
+  - secret: true
+    name: jwt_assertion
+  - secret: true
+    name: saml_assertion_base64

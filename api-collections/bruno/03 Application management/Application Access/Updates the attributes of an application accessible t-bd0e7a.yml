@@ -1,0 +1,115 @@
+info:
+  name: Updates the attributes of an application accessible to the owner
+  type: http
+  seq: 14
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/owner/applications/:applicationId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: Application Identifier
+  body:
+    type: json
+    data: |-
+      {
+        "name": "string",
+        "provisioning": {
+          "policies": {
+            "provPolicy": "string",
+            "deProvPolicy": "string",
+            "deProvAction": "string",
+            "gracePeriod": 0,
+            "passwordSync": "string",
+            "adoptionPolicy": {
+              "matchingAttributes": [
+                {}
+              ],
+              "remediationPolicy": {
+                "policy": "string",
+                "autoRemediateOnUpdate": false
+              }
+            }
+          },
+          "provisioningState": "string"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:applicationId"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:applicationId"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:applicationId"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /v1.0/owner/applications/{applicationId}`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle) or manageAppAccessOwner (Manage application entitlements)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the Entity.; sent in this request |
+  | `provisioning` | object | no | fields: `policies`, `provisioningState`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateapplication_0)

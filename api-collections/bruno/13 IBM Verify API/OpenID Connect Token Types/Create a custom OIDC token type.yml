@@ -1,0 +1,108 @@
+info:
+  name: Create a custom OIDC token type
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/sts/tokentypes"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "string",
+        "type": "string",
+        "id": "string",
+        "description": "string",
+        "issuer": "string",
+        "jwksUri": "https://example.com/resource",
+        "identityMapping": {
+          "attributeMappings": [
+            {
+              "attributeId": "string",
+              "function": {
+                "name": "string",
+                "custom": "string",
+                "predefined": "string"
+              },
+              "name": "string",
+              "jitpOption": "ALWAYS"
+            }
+          ],
+          "jitp": false,
+          "realm": "string",
+          "subjectId": "string",
+          "searchBy": "string"
+        },
+        "validate": {}
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/sts/tokentypes"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/sts/tokentypes"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /v1.0/sts/tokentypes`
+
+  Create a new custom OIDC token type for this tenant. Entitlements required: manageSTSClients (Manage STS clients and token types)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Token type name.; sent in this request |
+  | `type` | string | yes | Base token type that this token type adopt.; sent in this request |
+  | `id` | string | no | Token type ID.; set by the server; sent in this request |
+  | `description` | string | no | Token type description.; sent in this request |
+  | `issuer` | string | no | Token type issuer.; sent in this request |
+  | `jwksUri` | string | no | JSON Web Keys (JWKs) URI.; sent in this request |
+  | `identityMapping` | object | no | fields: `attributeMappings`, `jitp`, `realm`, `subjectId`, `searchBy`; sent in this request |
+  | `validate` | object | no | Configuration for validation mode.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createtokentype)

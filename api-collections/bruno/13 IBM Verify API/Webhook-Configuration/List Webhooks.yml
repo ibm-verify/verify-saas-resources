@@ -1,0 +1,210 @@
+info:
+  name: List Webhooks
+  type: http
+  seq: 1
+  tags:
+    - read-only
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/webhooks/"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. You can use the following query parameters: count - The maximum number of results that are returned. The maximum allowed value is 200. If excluded..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Returns results based on the search criteria. Valid operators for Strings are eq, ne, and contains. Use double quotation marks for the search values. Valid operators for Booleans are = and != Valid...
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const items = body.webhooks || body.items || body.apiClients || body.applications || body.policies || body.webhooks || [];
+        if (Array.isArray(items) && items.length > 0 && items[0].id) {
+          bru.setVar("webhook_id", items[0].id);
+          console.log("Set webhook_id from list =", items[0].id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Success
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "webhooks": [
+              {
+                "name": "string",
+                "purpose": [
+                  "string"
+                ],
+                "type": "realtime",
+                "urls": [
+                  "https://example.com/resource"
+                ],
+                "authentication": {
+                  "type": "header",
+                  "basic": {
+                    "password": "string",
+                    "username": "string"
+                  },
+                  "header": {
+                    "values": [
+                      {
+                        "key": "string",
+                        "sensitive": false,
+                        "value": "string"
+                      }
+                    ]
+                  },
+                  "jwt": {
+                    "alg": "HS256",
+                    "httpHeaderName": "string",
+                    "lifetime": 61,
+                    "sub": "string",
+                    "additionalClaims": {},
+                    "header": {},
+                    "httpHeaderPrefix": "string",
+                    "personalCertificateLabel": "string",
+                    "secretKey": "string"
+                  },
+                  "mtls": {
+                    "personalCertificateLabel": "string"
+                  },
+                  "oauth": {
+                    "client_id": "string",
+                    "client_secret": "string",
+                    "token_endpoint": "https://example.com/resource",
+                    "token_endpoint_auth_method": "client_secret_post",
+                    "expires_in": 0,
+                    "personalCertificateLabel": "string",
+                    "scope": "string",
+                    "window": 0
+                  }
+                },
+                "expectedStatus": [
+                  0
+                ],
+                "headers": [
+                  {
+                    "key": "string",
+                    "value": "string"
+                  }
+                ],
+                "metadata": {
+                  "connector": "string",
+                  "contactEmail": "user@example.com",
+                  "contactName": "string",
+                  "createdBy": "string",
+                  "createdByType": "string",
+                  "dateCreated": "2026-11-01T00:00:00Z",
+                  "dateModified": "2026-11-01T00:00:00Z",
+                  "modifiedBy": "string",
+                  "modifiedByType": "string",
+                  "properties": {}
+                },
+                "notification": {
+                  "enabled": false,
+                  "interests": [
+                    {
+                      "clauses": [
+                        {}
+                      ],
+                      "name": "string",
+                      "description": "string"
+                    }
+                  ],
+                  "deadletters": {
+                    "autoFlushEnabled": false,
+                    "flushIntervalMins": 0
+                  },
+                  "recordDeadletters": false
+                },
+                "references": [
+                  {
+                    "created": "2026-11-01T00:00:00Z",
+                    "location": "string",
+                    "metadata": {},
+                    "name": "string"
+                  }
+                ],
+                "resources": {},
+                "transform": {
+                  "incoming": "string",
+                  "outgoing": "string"
+                },
+                "id": "string"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  List all configured webhook subscriptions. The first webhook ID is stored in `webhook_id`.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhookslist)

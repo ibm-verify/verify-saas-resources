@@ -1,0 +1,102 @@
+info:
+  name: Remediate Non-Compliant accounts for an application
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts/remediate"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: Unique identifier of an application
+  body:
+    type: json
+    data: |-
+      {
+        "accounts": [
+          {
+            "accountId": "string",
+            "reconciliationId": "string"
+          }
+        ],
+        "remediationPolicy": "ON_CI"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("202 Accepted", () => expect(res.getStatus()).to.equal(202));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 202 Accepted
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts/remediate"
+      method: POST
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "applicationId": "string",
+            "remediationStatus": [
+              {
+                "accountId": "string",
+                "messageId": "string",
+                "messageDescription": "string",
+                "accountName": "string"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts/remediate"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /v1.0/applications/{applicationId}/accounts/remediate`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle) Remediate given Non-Compliant accounts of an application and update the accounts on Target or Users on ISV.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `remediationPolicy` | string | yes | Remediation Policy can take either of the following values. All accounts mentioned will be updated as per this policy 1. ON_CI...; sent in this request |
+  | `accounts` | array of object | yes | Remediation account list; fields: `accountId`, `reconciliationId`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/remediateaccounts)

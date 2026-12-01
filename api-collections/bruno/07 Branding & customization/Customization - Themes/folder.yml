@@ -1,0 +1,6 @@
+info:
+  name: Customization - Themes
+  type: folder
+
+request:
+  auth: inherit

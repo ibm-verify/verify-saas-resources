@@ -1,0 +1,87 @@
+info:
+  name: Update the rights values of an assignment
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/assignments/:assignment/rights"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: assignment
+      value: "{{assignment_id}}"
+      type: path
+      description: The unique code of an assignment.
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "op": "add",
+          "value": "string",
+          "oldValue": "string"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 207]", () => expect([200, 207]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/assignments/:assignment/rights"
+      method: PATCH
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "op": "add",
+              "oldValue": "string",
+              "value": "string",
+              "success": false,
+              "messageId": "<message_error_id>",
+              "messageDescription": "<message_text>"
+            }
+          ]
+
+docs: |-
+  `PATCH /v1.0/assignments/{assignment}/rights`
+
+  Entitlements required: tenantAdmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements]. Update rights value associated with an assignment based on its unique code and the configured operation, value parameters. The assignment code for an entitlement can be retrieved using POST /v1.0/entitlements/assignments/search API.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | yes | The operation to be performed.add - add right value to an assignment.remove - remove right value from an assignment.replace - replace...; one of `add`, `remove`, `replace`; sent in this request |
+  | `value` | string | yes | Unique identifier of right value used for the operation.; sent in this request |
+  | `oldValue` | string | no | Unique identifier of existing right value to be replaced with the new right value. This field is mandatory only if the operation is...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateassignmentrightvalues)

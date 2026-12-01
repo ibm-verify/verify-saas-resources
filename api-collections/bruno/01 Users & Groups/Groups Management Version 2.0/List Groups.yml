@@ -1,0 +1,185 @@
+info:
+  name: List Groups
+  type: http
+  seq: 2
+  tags:
+    - read-only
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/Groups"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: filter
+      value: displayName sw "Admins"
+      type: query
+      description: The SCIM compliant search filter. For example, displayName eq "admin". The filter should be no longer than 4096 characters in length.
+      disabled: true
+    - name: attributes
+      value: id,displayName,members
+      type: query
+      description: The list of attributes that are passed in as comma-separated values that are used when passing the result back to the caller. To improve performance, specify in the list only the attributes that you...
+      disabled: true
+    - name: count
+      value: "20"
+      type: query
+      description: Specifies the maximum number of query results per page. A negative value is interpreted as 0. A value of 0 indicates that no resource results are to be returned, except for totalResults.
+      disabled: true
+    - name: startIndex
+      value: "1"
+      type: query
+      description: A 1-based index that indicates the start index that is used when the number of groups is returned. A value less than 1 is interpreted as 1.
+      disabled: true
+    - name: sortBy
+      value: displayName
+      type: query
+      description: Sort the results by the specified criteria when the groups are returned.
+      disabled: true
+    - name: sortOrder
+      value: ascending
+      type: query
+      description: The sorting order when the number of groups is returned.
+      disabled: true
+    - name: fullText
+      value: string
+      type: query
+      description: A string that is searched for in the group records.
+      disabled: true
+    - name: limit
+      value: string
+      type: query
+      description: Limit the number of records that match the search filter. The range is 1 to 2500. If not specified, the default limit is 2500.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const items = body.Resources || body.items || body.apiClients || body.applications || body.policies || body.webhooks || [];
+        if (Array.isArray(items) && items.length > 0 && items[0].id) {
+          bru.setVar("group_id", items[0].id);
+          console.log("Set group_id from list =", items[0].id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Success
+    request:
+      url: "{{baseUrl}}/v2.0/Groups"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+            ],
+            "Resources": [
+              {
+                "displayName": "string",
+                "schemas": [
+                  "urn:ietf:params:scim:schemas:core:2.0:Group"
+                ],
+                "id": "string",
+                "bookmark": "string",
+                "urn:ietf:params:scim:schemas:extension:ibm:2.0:Group": {
+                  "totalMembers": 0,
+                  "description": "string",
+                  "groupType": "standard",
+                  "membersPerPage": 0,
+                  "memberStartIndex": 0,
+                  "owners": [
+                    {
+                      "value": "string",
+                      "$ref": "https://example.com/resource",
+                      "displayName": "string"
+                    }
+                  ],
+                  "attachedPasswordPolicy": {
+                    "value": "string",
+                    "$ref": "https://example.com/resource",
+                    "name": "string"
+                  }
+                },
+                "meta": {
+                  "resourceType": "string",
+                  "created": "string",
+                  "lastModified": "string",
+                  "location": "https://example.com/resource",
+                  "deactivated": "api"
+                },
+                "members": [
+                  {
+                    "$ref": "https://example.com/resource",
+                    "addresses": [],
+                    "emails": [],
+                    "name": {
+                      "formatted": "string",
+                      "familyName": "string",
+                      "givenName": "string",
+                      "middleName": "string"
+                    },
+                    "type": "user",
+                    "userName": "string",
+                    "value": "string",
+                    "id": "string",
+                    "externalId": "string",
+                    "title": "string",
+                    "displayName": "string",
+                    "preferredLanguage": "en-us"
+                  }
+                ],
+                "externalId": "string"
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Groups"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  Retrieve a paginated list of groups. The first returned group ID is stored in `group_id`.
+
+  **Entitlements:** `readUserGroups`, `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `readGroups`, `readStandardGroups`, `readGroupMembers`, `readStandardGroupMembers`, `manageGroups`, `manageStandardGroups`, `manageGroupMembers`, `manageStandardGroupMembers`, `sorting`, `paging`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getgroups)

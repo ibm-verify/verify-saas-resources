@@ -1,0 +1,135 @@
+info:
+  name: List FIDO2 Relying Parties
+  type: http
+  seq: 6
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v2.0/factors/fido2/relyingparties"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. You can use the following query parameters: page - Use to identify the requested page, or the offset. limit - Use to define the total number of..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Returns results based on the search criteria. Valid operators for Strings are = , != and contains. Use double quotation marks for the search values. Valid operators for Booleans are = and != Valid...
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "Displays results based on the filter criteria. Filter values to be inclusive or exclusive only. It cannot be combined. Use a comma (,) to separate multiple filter parameters. Note : The filter..."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has relyingparties array", () => expect(res.getBody().relyingparties).to.be.an("array"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/relyingparties"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "relyingparties": [
+              {
+                "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+                "rpId": "fido.ice.ibm.com",
+                "name": "Cloud Relying Party",
+                "origins": [
+                  "https://fido.ice.ibm.com"
+                ],
+                "allowedAttestationFormats": [
+                  "PACKED"
+                ],
+                "allowedAttestationTypes": [
+                  "BASIC"
+                ],
+                "metadataConfig": {
+                  "enforcement": true,
+                  "includeAll": true,
+                  "includedMetadata": [
+                    "string"
+                  ],
+                  "includedMetadataServices": [
+                    "string"
+                  ]
+                },
+                "enabled": true,
+                "webAuthn": true
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/relyingparties"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/relyingparties"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  List configured FIDO2 relying parties for this tenant. The relying party ID is needed for registration and authentication requests.
+
+  **API reference:** Returns the list of relying party configurations.
+
+  **Entitlements:** `manageMFAMethods`, `readMFAMethods`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/list_4)

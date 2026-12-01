@@ -1,0 +1,125 @@
+info:
+  name: Bulk Patch Attributes
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/attributes"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "op": "update",
+        "path": "{{attribute_id}}",
+        "value": {
+          "description": "Updated by the API collection"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("204 or 207", () => expect([204, 207]).to.include(res.getStatus()));
+        if (res.getStatus() === 207) {
+          test("207 body has results", () => expect(res.getBody().results).to.be.an("array"));
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/attributes"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 207 Multi-Status
+    request:
+      url: "{{baseUrl}}/v1.0/attributes"
+      method: PATCH
+    response:
+      status: 207
+      statusText: Multi-Status
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "CSIAB3702E",
+            "messageDescription": "One or more operations failed.",
+            "results": [
+              {
+                "op": "update",
+                "path": "57d7581c-9e0a-4a9e-bfff-0ceab52d23aa",
+                "result": "failure",
+                "errorID": "CSIAT0031E",
+                "error": "The requested resource was not found."
+              }
+            ]
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/attributes"
+      method: PATCH
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string",
+            "results": [
+              {
+                "op": "remove",
+                "path": "57d7581c-9e0a-4a9e-bfff-0ceab52d23aa",
+                "result": "success",
+                "value": "string",
+                "errorID": "string",
+                "error": "string"
+              }
+            ]
+          }
+
+docs: |-
+  Apply a patch operation to an attribute. `op` is `remove` or `update`, `path` is the attribute ID, and `value` holds the fields to change. For global attributes only `tags`, `value`, `credNameOverrides` and `function` can be updated. This endpoint edits or removes attributes; it does not create them (use Create Attribute). Returns 204 on success or 207 with a `results` array.
+
+  **API reference:** Deletes or updates the attributes with the specified ID for this tenant.
+
+  **Entitlements:** `manageAttributes`
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | yes | The patch operation to be executed; one of `remove`, `update`; sent in this request |
+  | `path` | string | yes | The attribute id for the patch operation; sent in this request |
+  | `value` | object | no | The values to update for the resource. For global attributes, the following values can be updated using the PATCH API: tags, value...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchattributes)

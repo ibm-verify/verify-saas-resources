@@ -1,0 +1,13 @@
+info:
+  name: Knowledge Questions
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Knowledge-based authentication (KBA). Users enroll by setting answers to security questions. During authentication they are challenged with one or more questions.
+
+    📖 [Knowledge Questions documentation](https://docs.verify.ibm.com/verify/reference/getquestions_20)
+  type: text/markdown

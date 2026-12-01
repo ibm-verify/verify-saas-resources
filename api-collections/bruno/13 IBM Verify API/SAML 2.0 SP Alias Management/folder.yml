@@ -1,0 +1,6 @@
+info:
+  name: SAML 2.0 SP Alias Management
+  type: folder
+
+request:
+  auth: inherit

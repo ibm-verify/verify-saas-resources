@@ -1,0 +1,15 @@
+info:
+  name: Certificates
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Certificate management — personal user certificates and CA/signer certificates for certificate-based authentication.
+
+    Corrected paths: `/v1.0/personalcert` and `/v1.0/signercert`.
+
+    📖 [Certificates documentation](https://docs.verify.ibm.com/verify/reference/getcerts)
+  type: text/markdown

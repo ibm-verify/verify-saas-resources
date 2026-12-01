@@ -1,0 +1,60 @@
+info:
+  name: Get JWKS (v1)
+  type: http
+  seq: 6
+  tags:
+    - read-only
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/endpoint/default/jwks"
+  auth: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Response has keys array", () => expect(res.getBody().keys).to.be.an("array"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/default/jwks"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "keys": [
+              {
+                "kty": "RSA",
+                "use": "sig",
+                "n": "0vx7agoebGcQSuu...",
+                "e": "AQAB",
+                "kid": "2011-04-29"
+              }
+            ]
+          }
+
+docs: |-
+  Returns the JSON Web Key Set (JWKS) used to verify JWT token signatures. Public keys are returned in JWK format.
+
+  **Source:** IBM Verify OpenAPI spec (`{opName}` set to `default`)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handlejwks)

@@ -1,0 +1,6 @@
+info:
+  name: 06 Authentication
+  type: folder
+
+request:
+  auth: inherit

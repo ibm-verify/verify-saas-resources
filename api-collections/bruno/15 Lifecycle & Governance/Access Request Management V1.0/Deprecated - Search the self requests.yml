@@ -1,0 +1,166 @@
+info:
+  name: Deprecated - Search the self requests
+  type: http
+  seq: 18
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/self/request"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: status
+      value: ""
+      type: query
+      description: "The filter for the request status: pending, completed, rejected, canceled, invalidated, or need_action_by_requestor"
+      disabled: true
+    - name: accessType
+      value: ""
+      type: query
+      description: "The filter for the request access type: permission or role"
+      disabled: true
+    - name: applicationId
+      value: ""
+      type: query
+      description: The filter for the request application
+      disabled: true
+    - name: approverRole
+      value: ""
+      type: query
+      description: "The filter for the request approver role: um or am"
+      disabled: true
+    - name: beneficiaryId
+      value: ""
+      type: query
+      description: The filter for the beneficiary
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "A generic filter that returns requests that contain the passed string in one of the following attributes: requestNumber, reference, accessName, beneficiary.fullName, or approver.username (applicable..."
+      disabled: true
+    - name: sort
+      value: requestor
+      type: query
+      description: "The attribute of the request that is used to sort results. The possible values are: requestNumber, application, requestor, beneficiary, requestid, approver, approverRole, reference, accessName,..."
+      disabled: true
+    - name: asRequestor
+      value: "False"
+      type: query
+      description: If set to true, the search is performed as requestor and not beneficiary.
+      disabled: true
+    - name: sortDesc
+      value: "True"
+      type: query
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/self/request"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "id": "string",
+                "reference": "string",
+                "status": "string",
+                "requestor": {
+                  "id": "string",
+                  "userName": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "formatted": "string",
+                  "email": "string",
+                  "userType": "string",
+                  "realm": "string"
+                },
+                "beneficiary": {
+                  "id": "string",
+                  "userName": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "formatted": "string",
+                  "email": "string",
+                  "userType": "string",
+                  "realm": "string"
+                },
+                "nextApproverPersona": "string",
+                "nextApprovers": [
+                  {
+                    "id": "string",
+                    "userName": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "formatted": "string",
+                    "email": "string",
+                    "userType": "string",
+                    "realm": "string"
+                  }
+                ],
+                "requestDate": "2026-11-01T00:00:00Z",
+                "lastChangeDate": "2026-11-01T00:00:00Z",
+                "lastChangeUserId": "string",
+                "application": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                },
+                "operation": "string"
+              }
+            ]
+          }
+
+docs: |-
+  **Deprecated** in the IBM Verify API reference.
+
+  `GET /v1.0/self/request`
+
+  Deprecated - This API is deprecated. Use API: GET /v1.0/request Entitlements required: manageAccessRequest [Manage Access Request]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/selffind_0)

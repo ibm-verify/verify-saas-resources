@@ -1,0 +1,64 @@
+info:
+  name: Get User Cardinality
+  type: http
+  seq: 20
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/Users/cardinality?attributes=totalUsers"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: attributes
+      value: totalUsers
+      type: query
+      description: The list of attributes that are passed in as comma-separated values that are used when passing the result back to the caller. The only attribute currently supported is totalUsers.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has totalUsers", () => expect(res.getBody().totalUsers).to.be.a("number"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/Users/cardinality?attributes=totalUsers"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:schemas:ibm:core:2.0:user:Cardinality"
+            ],
+            "totalUsers": 142
+          }
+
+docs: |-
+  Returns the total number of users in the Cloud Directory. Faster than a full list when you only need a count.
+
+  **Entitlements:** `readUserGroups`, `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `readUsers`, `readUsersGroupMembership`, `readUsersStandardGroupMembership`, `manageUsers`, `manageUsersInStandardGroups`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getcardinality_0)

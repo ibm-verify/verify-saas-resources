@@ -1,0 +1,72 @@
+info:
+  name: Enable WS-Federation audit trace for the tenant
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/wsf/federations/trace"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": true,
+        "allUsers": false,
+        "users": [
+          "string"
+        ],
+        "expiry": "10m"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/wsf/federations/trace"
+      method: POST
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /v1.0/wsf/federations/trace`
+
+  Enable audit logging of the Security Token Response in the WS-Federation or WS-Trust response for the tenant. enabled Set to true to enable tenant level audit logging of the Security Token Response in the WS-Federation or WS-Trust response. allUsers Enabling tenant level audit logging of the Security Token Response in WS-Federation or WS-Trust response is applied to all users. This field will be ignored. users Enabling tenant level audit logging of the Security Token Response in WS-Federation or WS-Trust response is applied to all users. This field will be ignored. expiry Period to enable audit logging of the Security Token Response in WS-Federation or WS-Trust response for. The value can...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `enabled` | boolean | yes | Enable audit logging of the Security Token Response in WS-Federation or WS-Trust response.; sent in this request |
+  | `allUsers` | boolean | no | Enable audit logging of the Security Token Response in WS-Federation or WS-Trust response for all users.; sent in this request |
+  | `users` | array of string | no | Specify the list of users' uids, for whom to enable audit logging of the Security Token Response in the WS-Federation or WS-Trust response...; sent in this request |
+  | `expiry` | string | no | Enable audit logging of the Security Token Response in WS-Federation or WS-Trust response for the specified period. The value can be...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatetenanttrace)

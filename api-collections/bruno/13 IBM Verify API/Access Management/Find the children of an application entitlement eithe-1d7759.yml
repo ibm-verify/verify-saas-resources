@@ -1,0 +1,132 @@
+info:
+  name: Find the children of an application entitlement either requestable or requested or
+  type: http
+  seq: 5
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/access/users/:user/entitlements/:entitlement/children"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: requestId
+      value: string
+  params:
+    - name: lvl
+      value: "0"
+      type: query
+      description: Max depth level in case of nested roles.
+      disabled: true
+    - name: includeRights
+      value: "False"
+      type: query
+      description: Includes rights for each children if present.
+      disabled: true
+    - name: limit
+      value: "50"
+      type: query
+      description: The maximum number of elements for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: user
+      value: "{{user}}"
+      type: path
+      description: The code of the user whose accesses needs to be fetched.
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: Code of the entitlement
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/access/users/:user/entitlements/:entitlement/children"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "<unique identifier>",
+                "name": "Test entitlement unique name",
+                "label": "Admin Entitlement",
+                "type": "role",
+                "hasScope": 0,
+                "rights": false,
+                "rightsValues": [
+                  "string"
+                ],
+                "extRef": "<unique_identifier>",
+                "lvl": 0,
+                "path": "/<parent_code>/<child_code>/",
+                "countChildren": 0,
+                "properties": {
+                  "rightsRef": "permissionSet",
+                  "rightsLabel": "Rights",
+                  "mandatory": "false",
+                  "multivalue": "true",
+                  "type": "reference",
+                  "canonicalValues": "[admin, user]"
+                }
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/access/users/:user/entitlements/:entitlement/children"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<message_error_id>",
+            "messageDescription": "<message_text>"
+          }
+
+docs: |-
+  `GET /v1.0/access/users/{user}/entitlements/{entitlement}/children`
+
+  Find the children of an application entitlement of type role. If the application entitlement is either requestable or requested or granted to a specific user. Others are allowed to view children of only application entitlement and for self both admin and app entitlements are allowed. Entitlements required: readAccessAsManager [View accesses of the reportees], manageAccessRequestActivities [Manage my activities].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getentitlementchildrenforothers)

@@ -1,0 +1,74 @@
+info:
+  name: Check if a user is granted to an application
+  type: http
+  seq: 17
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/users/:user/application/:application/check"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: user
+      value: "{{user}}"
+      type: path
+      description: The unique ID of the user. The user ID can be obtained from the UI detail user page.
+    - name: application
+      value: "{{application}}"
+      type: path
+      description: The unique ID of the application. You can obtain the application ID from the UI Application detail page URL. For example, the application detail page:...
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/users/:user/application/:application/check"
+      method: GET
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/users/:user/application/:application/check"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/users/{user}/application/{application}/check`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements]. The API checks whether a user is granted the rights to access an application either directly or indirectly through the user’s group association and dynamic role association. The user id and application id are needed to entered in the textbox provided under Path Params. The {tenant_url} can be replaced in the Base URL with the actual value. The entered values get reflected in the Request code. The preferred language can be selected from the right panel to generate the selected Response example.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/checkuserapplications)

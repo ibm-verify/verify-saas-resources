@@ -1,0 +1,6 @@
+info:
+  name: FIDO Configuration
+  type: folder
+
+request:
+  auth: inherit

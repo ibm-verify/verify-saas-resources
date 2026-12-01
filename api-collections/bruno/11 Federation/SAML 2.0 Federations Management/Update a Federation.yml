@@ -1,0 +1,109 @@
+info:
+  name: Update a Federation
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/saml/federations/:federationName"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: federationName
+      value: "{{federation_name}}"
+      type: path
+      description: Federation name
+  body:
+    type: json
+    data: |-
+      {
+        "role": "ip",
+        "messageValidTime": 300,
+        "keySelectionCriteria": "only.alias",
+        "crlEnabled": true,
+        "defaultNameIDFormat": "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress",
+        "organizationName": "string",
+        "organizationDisplayName": "string",
+        "organizationURL": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/saml/federations/:federationName"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/saml/federations/:federationName"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/saml/federations/:federationName"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /v1.0/saml/federations/{federationName}`
+
+  Updates the federation configuration. Entitlements required: manageFederations (Manage federations) or manageAppAccessAdmin (Manage application lifecycle) or manageIdentitySources (Manage identity sources). Note: You only need one entitlement, but you can have more than one. The configuration properties that are used for the service provider federations are: clockSkew The tolerance in seconds when the received SAML assertion NotBefore and NotOnOrAfter is validated. skipTargetUrlValidation Specify whether to skip targetURL validation. allowedTargetUrls Specify the allowed target URLs. The configuration properties that are used for the identity provider federations are: assertionValidAfter...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `role` | string | yes | one of `ip`, `sp`; set by the server; sent in this request |
+  | `messageValidTime` | integer | no | sent in this request |
+  | `keySelectionCriteria` | string | no | one of `only.alias`, `shortest.lifetime`, `longest.lifetime`; sent in this request |
+  | `crlEnabled` | boolean | no | sent in this request |
+  | `defaultNameIDFormat` | string | no | one of `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress`, `urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified`; sent in this request |
+  | `organizationName` | string | no | sent in this request |
+  | `organizationDisplayName` | string | no | sent in this request |
+  | `organizationURL` | string | no | sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatepublicfederationwithname)

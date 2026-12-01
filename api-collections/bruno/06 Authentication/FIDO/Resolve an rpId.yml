@@ -1,0 +1,126 @@
+info:
+  name: Resolve an rpId
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "origin": "https://login.fido.example.com"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() >= 200 && res.getStatus() < 300) {
+          try {
+            const created = res.getBody();
+            if (created && created.id) { bru.setVar("relyingparty_id", created.id); }
+          } catch (e) {}
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["fido2", "origin"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "fido2": [
+              {
+                "assertionOptionsPath": "/v2.0/factors/fido2/relyingparties/1e5fa156-3754-4265-8796-1a2f0a6f036f/assertion/options",
+                "assertionResultPath": "/v2.0/factors/fido/relyingparties/1e5fa156-3754-4265-8796-1a2f0a6f036f/assertion/result",
+                "attestationOptionsPath": "/v2.0/factors/fido2/relyingparties/1e5fa156-3754-4265-8796-1a2f0a6f036f/attestation/options",
+                "attestationResultPath": "/v2.0/factors/fido2/relyingparties/1e5fa156-3754-4265-8796-1a2f0a6f036f/attestation/result",
+                "displayName": "My Relying Party",
+                "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+                "origins": [
+                  "string"
+                ],
+                "rpId": "fido.example.com"
+              }
+            ],
+            "origin": "https://login.fido.example.com"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `POST /v2.0/factors/fido2/relyingparties`
+
+  Present a potential FIDO origin to see if it matches one or more configured relying parties. Entitlements: - manageEnrollMFAMethodAnyUser (Manage second-factor authentication enrollment for all users) - manageEnrollMFAMethod (Manage own second-factor authentication enrollment) - authnAnyUser (Authenticate any user) - authn (Authenticate self)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `origin` | string | yes | The origin used to resolve the relying parties; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/resolve)

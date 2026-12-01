@@ -1,0 +1,216 @@
+info:
+  name: Deprecated - Edit specific campaign configuration
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/admin/campaigns/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{campaign_id}}"
+      type: path
+      description: Campaign Configuration ID
+  body:
+    type: json
+    data: |-
+      {
+        "applications": [
+          {
+            "id": "string",
+            "name": "string",
+            "icon": "string",
+            "url": "string",
+            "description": "string"
+          }
+        ],
+        "duration": 0,
+        "launchDate": "2026-11-01T00:00:00Z",
+        "name": "string",
+        "priority": "all",
+        "type": "all",
+        "owner": {
+          "id": "string",
+          "name": "string",
+          "email": "string",
+          "formatted": "string",
+          "givenName": "string",
+          "familyName": "string",
+          "realm": "string",
+          "userType": "string",
+          "description": "string"
+        },
+        "description": "string",
+        "reviewer": {
+          "id": "string",
+          "name": "string",
+          "email": "string",
+          "formatted": "string",
+          "givenName": "string",
+          "familyName": "string",
+          "realm": "string",
+          "userType": "string",
+          "description": "string"
+        },
+        "allowlist": [
+          {
+            "id": "string",
+            "name": "string",
+            "email": "user@example.com",
+            "formatted": "string",
+            "givenName": "string",
+            "familyName": "string",
+            "realm": "string",
+            "userType": "string",
+            "description": "string",
+            "aGroup": false,
+            "accountStatus": "compliant",
+            "accountOwnershipType": "string"
+          }
+        ],
+        "blocklist": [
+          {
+            "id": "string",
+            "name": "string",
+            "email": "user@example.com",
+            "formatted": "string",
+            "givenName": "string",
+            "familyName": "string",
+            "realm": "string",
+            "userType": "string",
+            "description": "string",
+            "aGroup": false,
+            "accountStatus": "compliant",
+            "accountOwnershipType": "string"
+          }
+        ],
+        "entitlementFilter": {
+          "entitlementInclusionList": [
+            {
+              "entitlementId": "string"
+            }
+          ],
+          "entitlementExclusionList": [
+            {
+              "entitlementId": "string"
+            }
+          ]
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["duration", "launchDate", "name", "priority", "type"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/campaigns/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "duration": 0,
+            "launchDate": "2026-11-01T00:00:00Z",
+            "name": "string",
+            "priority": "high",
+            "type": "all",
+            "id": "string",
+            "rev": "string",
+            "tenantId": "string",
+            "tenantUUID": "string",
+            "owner": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "description": "string",
+            "reviewer": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            }
+          }
+
+docs: |-
+  `PUT /v1.0/admin/campaigns/{id}`
+
+  The api to modify a specific campaign configuration v1.0 (v1.0/admin/campaigns/{id}) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: PUT /v2.0/campaigns/{id} API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Modify a specific campaign configuration. If called by an application owner, the API can modify only campaigns that the owner created or that the associated applications are all owned by the owner. Entitlements required: tenantadmin [Tenant Administrator].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `type` | string | yes | Campaign type. Allowed values: 'all', 'userassignment', 'groupassignment', 'account', 'groupmembership'.; sent in this request |
+  | `priority` | string | yes | Campaign priority. Allowed values: 'all', 'high', 'medium', 'low'.; sent in this request |
+  | `name` | string | yes | Campaign name; sent in this request |
+  | `applications` | array of object | yes | List of applications the campaign the campaign certifies; fields: `id`, `name`, `icon`, `url`, `description`; sent in this request |
+  | `launchDate` | string | yes | Date when the first instance of the campaign starts. Acceptable formats: ISO 8601 date-time like '2025-08-04T12:30:00' or epoch time as a...; sent in this request |
+  | `duration` | integer (int64) | yes | The The duration (in milliseconds) for which each campaign instance remains open; sent in this request |
+  | `owner` | object | no | Represents a user group; fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ...; sent in this request |
+  | `description` | string | no | Campaign description; sent in this request |
+  | `reviewer` | object | no | Represents a user group; fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ...; sent in this request |
+  | `allowlist` | array of object | no | List of users or groups that are allowed for the certification; fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ...; sent in this request |
+  | `blocklist` | array of object | no | List of users or groups denied for the certification; fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ...; sent in this request |
+  | `entitlementFilter` | object | no | List of entitlements for inclusion/exclusion or filter for entitlements allowed for the certification; fields: `entitlementInclusionList`, `entitlementExclusionList`; sent in this request |
+  | `creationDate` | string | no | The creation date of the campaign configuration. Acceptable formats: ISO 8601 date-time like '2025-08-04T12:30:00' or epoch time as a... |
+  | `frequency` | string | no | A UNIX or Linux Cron-compatible string that defines the start of subsequent instances |
+  | `runEvery` | object | no | Frequency unit 'MINUTES', 'DAYS' or 'MONTHS'; fields: `rate`, `unit`, `cronString` |
+  | `runNow` | boolean | no | A flag to start that the campaign immediately |
+  | `nextRunDate` | string | no | Scheduled date for the next campaign instance. Acceptable formats: ISO 8601 date-time like '2025-08-04T12:30:00' or epoch time as a string... |
+  | `overdueAction` | string | no | The action to be taken for open records when a campaign closes. Allowed values:'rejectAll', 'approveAll', 'doNothing' |
+  | `mitigationAction` | object | no | The action to be taken after a while to avoid records to re-open when a campaign closes. Allowed values: 'none', 'reminder'.; fields: `type`, `reminderInterval` |
+  | `defaultReviewer` | object | no | Represents a user group; fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ... |
+  | `preview` | boolean | no | A flag for a preview campaign, not opened to reviewers |
+  | `continuous` | boolean | no | A flag indicating that the campaign is continuous. |
+  | `automaticRefreshContinuousCampaign` | boolean | no | A flag, valid for continuous campaigns only, saying that campaign should refresh the existing filter for building dataset |
+  | `signOff` | string | no | The campaign sign-off policy. Allowed values: 'auto', 'manual', 'end-of-campaign (eoc)', 'no_signoff'. |
+  | `supervisors` | array of object | no | The list of supervisors identified for the campaign.; fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ... |
+  | `allowSupervisorEscalation` | boolean | no | Allow escalation to the supervisors. |
+  | `id` | string | no | Campaign configuration id; set by the server |
+  | `rev` | string | no | Campaign configuration revision; set by the server |
+  | `reviewerOverwritten` | boolean | no |  |
+  | `whitelist` | array of object | no | fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ... |
+  | `blacklist` | array of object | no | fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ... |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/replace)
