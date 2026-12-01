@@ -1,0 +1,104 @@
+info:
+  name: Update an authorization detail type
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/auth-detail-types/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{auth_detail_type_id}}"
+      type: path
+      description: Authorization detail type identifier
+  body:
+    type: json
+    data: |-
+      {
+        "type": "string",
+        "id": "string",
+        "description": "string",
+        "schema": "string",
+        "useCustomMapping": false,
+        "signatureStrategy": "custom",
+        "signatureRule": "string",
+        "inlineMode": false,
+        "consentLabel": "$OIDC_AUTHDETAIL_openid_credential$",
+        "consentInlineText": "<table><tr><td colspan=2>Payment</td></tr><tr><td>Item</td><td>{ad.amount}</td></tr></table>",
+        "consentMapping": {
+          "rule": "string"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/auth-detail-types/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/auth-detail-types/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /v1.0/auth-detail-types/{id}`
+
+  Update an existing authorization detail type. Entitlements required: manageAuthDetailTypes (Manage authorization detail types)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `type` | string | yes | Authorization detail type. The type cannot be changed after it is created.; sent in this request |
+  | `id` | string | no | Generated authorization detail type ID.; sent in this request |
+  | `description` | string | no | Authorization detail type description.; sent in this request |
+  | `schema` | string | no | Authorization detail type serialized JSON schema.; sent in this request |
+  | `useCustomMapping` | boolean | no | Indicates whether custom privacy model is used. If not specified, it will be set to true when consentMapping rule exists, otherwise false.; sent in this request |
+  | `signatureStrategy` | string | no | Strategy to calculate the authorization detail signature. Default is 'full_hash'; one of `full_hash`, `partial_hash`, `custom`; sent in this request |
+  | `signatureRule` | string | no | Rule used to calculate authorization detail signature when signature strategy is 'custom'.; sent in this request |
+  | `inlineMode` | boolean | no | Indicates whether a label or an inline HTML will be used to display this authorization detail in consent page. If not specified, the...; sent in this request |
+  | `consentLabel` | string | no | Label name in 'template_labels.properties' that determine how this authorization detail will be displayed in consent page. Required when...; sent in this request |
+  | `consentInlineText` | string | no | Inline HTML that determine how this authorization detail will be displayed in consent page. Required when inlineMode is true.; sent in this request |
+  | `consentMapping` | object | no | fields: `rule`; sent in this request |
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateauthdetailtype)

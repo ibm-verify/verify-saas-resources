@@ -1,0 +1,89 @@
+info:
+  name: Update a specific set of configured mobile push provider credentials
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/push-notification/credentials/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{credential_id}}"
+      type: path
+      description: The CI assigned identifier of the push credential set
+  body:
+    type: json
+    data: |-
+      {
+        "appId": "string",
+        "apnsPushConfig": {
+          "developmentCreds": {
+            "base64Cert": "string",
+            "certPassword": "string"
+          },
+          "productionCreds": {
+            "base64Cert": "string",
+            "certPassword": "string"
+          }
+        },
+        "firebasePushConfig": {
+          "developmentCreds": {
+            "serviceAccountJSON": {}
+          },
+          "productionCreds": {
+            "serviceAccountJSON": {}
+          }
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/push-notification/credentials/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `PUT /config/v1.0/push-notification/credentials/{id}`
+
+  Update a specific set of configured mobile push provider credentials. Development or production creds for Firebase or APNS can be added individually and do not overwrite or remove the existing credentials of other types in the set. The appId cannot be changed. Entitlements required: managePushCreds (Manage Push Notification Credentials).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `appId` | string | yes | the unique app identifier of the mobile app (mobile app App ID or Project ID); sent in this request |
+  | `apnsPushConfig` | object | no | fields: `developmentCreds`, `productionCreds`; sent in this request |
+  | `firebasePushConfig` | object | no | fields: `developmentCreds`, `productionCreds`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatepushcredentials)

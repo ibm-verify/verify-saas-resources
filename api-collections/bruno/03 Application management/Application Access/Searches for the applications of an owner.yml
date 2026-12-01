@@ -1,0 +1,120 @@
+info:
+  name: Searches for the applications of an owner
+  type: http
+  seq: 12
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/owner/applications"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: page
+      value: string
+      type: query
+      description: Ordinality of the page to fetch. Required for paginated queries.
+      disabled: true
+    - name: limit
+      value: string
+      type: query
+      description: Total number of applications to return in each page. It cannot be greater than count. Required for paginated queries.
+      disabled: true
+    - name: count
+      value: string
+      type: query
+      description: Total number of applications to return to client. Client can use the returned applications to perform client side pagination before making a remote call again. Assumed same as limit if not specified....
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Search query to return matching applications, e.g search="q={searchString}"
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: Attributes to sort results on, supported values are 'name' and 'entityid'. Prepend the attribute with '+' or '-' sign for ascending and descending sorted order respectively. If not specified, sorted...
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "_embedded": {
+              "applications": [
+                {
+                  "icon": "https://example.com/resource",
+                  "name": "string",
+                  "_links": {
+                    "self": {}
+                  },
+                  "type": "string",
+                  "provisioning": {
+                    "authentication": {},
+                    "attributeMappings": [],
+                    "policies": {},
+                    "provisioningState": "string"
+                  },
+                  "applicationState": false
+                }
+              ]
+            },
+            "_links": {
+              "self": {
+                "href": "https://example.com/resource"
+              }
+            },
+            "totalCount": 0
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/owner/applications`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle) or manageAppAccessOwner(Manage application entitlements)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/search)

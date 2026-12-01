@@ -1,0 +1,6 @@
+info:
+  name: Password Authentication
+  type: folder
+
+request:
+  auth: inherit

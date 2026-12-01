@@ -1,0 +1,222 @@
+info:
+  name: Updates the list of assignments on a specified campaign instance that belong to a
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v2.0/instance/:id/assignments"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: asSupervisor
+      value: "False"
+      type: query
+      description: Consider the calling user as a supervisor of the campaign when set to true.
+      disabled: true
+    - name: assignmentSource
+      value: assigned
+      type: query
+      description: "Filter campaign instances based on the source: 'all', 'assigned', 'delegated'."
+      disabled: true
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "id": "string",
+          "operation": "none",
+          "reviewer": {
+            "id": "string",
+            "name": "string",
+            "email": "string",
+            "formatted": "string",
+            "givenName": "string",
+            "familyName": "string",
+            "realm": "string",
+            "userType": "string",
+            "description": "string"
+          },
+          "events": [
+            {
+              "type": "string",
+              "changedAttributes": [
+                {}
+              ]
+            }
+          ],
+          "justification": "string",
+          "doImmediateFulfillment": false
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/instance/:id/assignments"
+      method: PATCH
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "id": "string",
+                "configId": "string",
+                "instanceId": "string",
+                "application": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                },
+                "additionalData": {
+                  "extId": "string",
+                  "name": "string",
+                  "type": "ENTITLEMENT",
+                  "subType": "string",
+                  "assigner": {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  },
+                  "creationDate": "2026-11-01T00:00:00Z",
+                  "extRef": "string",
+                  "rightsRef": "string",
+                  "accountName": "string",
+                  "accountOwnershipType": "string"
+                },
+                "rights": [
+                  "string"
+                ],
+                "assignmentId": "string",
+                "reviewer": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "assignee": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "delegators": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  }
+                ],
+                "discretionaryGroup": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "lastOperation": "all"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/instance/:id/assignments"
+      method: PATCH
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PATCH /v2.0/instance/{id}/assignments`
+
+  The API is used to update the list of assignments on a specified campaign instance that belong to a specified tenant. The owners of the application can update the list of assignments on a campaign that is created by them or includes at least one application owned by them. Entitlements required: manageAccessWorkflow [Manage Access Work Flows].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | Assignment Id; sent in this request |
+  | `operation` | string | yes | The operation executed by the reviewer. Allowed values: 'none', 'approved', 'rejected', 'redirected', 'escalated'.; sent in this request |
+  | `reviewer` | object | no | Represents a user group; fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ...; sent in this request |
+  | `events` | array of object | no | Event. Allowed values: 'CHANGE_USER_PROFILE', 'CHANGE_GROUP_MEMBER', 'CHANGE_ACCESS'.; set by the server; fields: `type`, `changedAttributes`; sent in this request |
+  | `justification` | string | no | Justification of the operation in case of rejections and redirections.; sent in this request |
+  | `doImmediateFulfillment` | boolean | no | If the campaign sign-off policy is manual and doImmediateFulfillment is set, the operation is run immediately.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/bulkreplacev2)

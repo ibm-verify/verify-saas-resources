@@ -1,0 +1,115 @@
+info:
+  name: Retrieve corrupted agent configuration(s) which can't be decrypted due to missing
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/onpremagents/corruptedconfigs"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["apiClients", "description", "heartbeat", "modules", "name"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents/corruptedconfigs"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "apiClients": [
+              "string"
+            ],
+            "description": "For authenticating against the on premise LDAP server",
+            "heartbeat": 120,
+            "modules": {
+              "cb64u": "J3WNkT2OvIyGO9IYQ-FAulLVef5h6X9RIT7qn3KHOhCIXl8g7kK8nB3nc0ATMO2nK3Gfy3ZCrGZTkz8RaiYvGKa3...",
+              "ivb64u": "mLPpSBOzetiQHbIA3HJd8w",
+              "kwa": "RSA/ECB/OAEPWITHSHA-256ANDMGF1PADDING",
+              "pea": "AES/CBC/PKCS5PADDING",
+              "wkb64u": "IcvO5Zf7e-jelWpPrJJ-kGKMS49KomhMKFr19QCw1YB49Z2eUKtndhm5pSHnvHIpjiEM2XBTIPYzch8le8-11ZG4..."
+            },
+            "name": "Authentication Agent",
+            "id": "bd45bba8-a1d4-4de2-bc80-be2855589363",
+            "authnCacheTimeout": 0,
+            "certLabel": "personalcert",
+            "references": [
+              {
+                "id": "bd45bba8-a1d4-4de2-bc80-be2855589363",
+                "ref": "identitysources",
+                "type": "/v1.0/identitySources/bd45bba8-a1d4-4de2-bc80-be2855589363"
+              }
+            ],
+            "purpose": "LDAPAUTH"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents/corruptedconfigs"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents/corruptedconfigs"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `GET /config/v1.0/onpremagents/corruptedconfigs`
+
+  Retrieve a list of the corrupted agent configurations. 'readExternalAgents', 'manageExternalAgents' are permitted to view all configurations whereas 'runExternalAgent' is only permitted to view a single configuration associated with the access token. Entitlements: - manageExternalAgents (Manage external Agent configurations) - readExternalAgents (Read external Agent configurations)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/listcorruptedonpremagents)

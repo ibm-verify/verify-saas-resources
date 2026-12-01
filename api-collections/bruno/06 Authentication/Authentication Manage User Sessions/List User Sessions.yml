@@ -1,0 +1,66 @@
+info:
+  name: List User Sessions
+  type: http
+  seq: 2
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/auth/sessions/:userId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: userId
+      value: "{{user_id}}"
+      type: path
+      description: userId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/auth/sessions/:userId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sessions": [
+              {
+                "expiryTime": "17/02/2024 09:50:16.000 UTC",
+                "lastAccessTime": "16/02/2024 03:56:57.000 UTC",
+                "sessionId": "isva-session-uAbCUW1JzErhRo7xfYBZ2YWQVL6kJSSxNbj0SLtiukU="
+              }
+            ]
+          }
+
+docs: |-
+  List active authenticated sessions for a user. Useful for monitoring concurrent logins and forcing logout. Replace `:userId` with the target user's ID.
+
+  **API reference:** This endpoint takes a userId in the path. Entitlements required: **listSessions**
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getsessions)

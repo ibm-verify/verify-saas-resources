@@ -1,0 +1,105 @@
+info:
+  name: Delete Webhook
+  type: http
+  seq: 9
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+  params:
+    - name: id
+      value: "{{webhook_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: if (res.getStatus() >= 200 && res.getStatus() < 300) { bru.deleteVar("webhook_id"); }
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+      method: DELETE
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+      method: DELETE
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+      method: DELETE
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Delete a webhook subscription. Clears the `webhook_id` collection variable.
+
+  **API reference:** Delete a webhook configuration. Cannot be performed if the webhook is referenced.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhookdelete)

@@ -1,0 +1,104 @@
+info:
+  name: Perform operations on a collection of campaign instances that belong to a specific tenant
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v2.0/instances"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "eventType": "cancel",
+          "id": "string"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Status is one of [202, 207]", () => expect([202, 207]).to.include(res.getStatus()));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 202 Accepted
+    request:
+      url: "{{baseUrl}}/v2.0/instances"
+      method: PATCH
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/instances"
+      method: PATCH
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/instances"
+      method: PATCH
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PATCH /v2.0/instances`
+
+  The API is used to perform operations on a collection of campaign instances that belong to a specific tenant. The owners of the application can perform operations on the list of campaign instances that are created by them or includes at least one application owned by them. Entitlements required: manageAccessWorkflow [Manage Access Request Work Flows].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | Specifies the campaign instance id.; sent in this request |
+  | `eventType` | string | yes | The action to apply to the campaign instance. Allowed values: 'cancel', 'pause', 'restart', 'runnow'.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchbulkreplace)

@@ -1,0 +1,89 @@
+info:
+  name: Delete Dynamic Client
+  type: http
+  seq: 11
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/oauth2/register/:clientId"
+  headers:
+    - name: Authorization
+      value: Bearer {{api_access_token}}
+  params:
+    - name: clientId
+      value: "{{app_client_id}}"
+      type: path
+      description: clientId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/oauth2/register/:clientId"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/oauth2/register/:clientId"
+      method: DELETE
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/oauth2/register/:clientId"
+      method: DELETE
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  Delete a dynamically registered OAuth2 client using the registration access token.
+
+  **API reference:** Use this API to delete a dynamic client. If dynamic client registration is configured to require bearer token authentication, the token needs to have the manageAppAccessAdmin (Manage application lifecycle) entitlement.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/delete_oauth2-register-id)

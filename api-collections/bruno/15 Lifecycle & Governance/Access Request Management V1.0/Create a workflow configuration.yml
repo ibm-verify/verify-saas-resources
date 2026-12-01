@@ -1,0 +1,83 @@
+info:
+  name: Create a workflow configuration
+  type: http
+  seq: 26
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/workflows"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "applicationId": "string",
+        "isAMrequired": false,
+        "isUMrequired": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() >= 200 && res.getStatus() < 300) {
+          try {
+            const created = res.getBody();
+            if (created && created.id) { bru.setVar("workflow_id", created.id); }
+          } catch (e) {}
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/workflows"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "applicationId": "string",
+            "isAMrequired": false,
+            "isUMrequired": false
+          }
+
+docs: |-
+  `POST /v1.0/workflows`
+
+  Entitlements required: manageAccessWorkflow [Manage Access Request Work Flows]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `applicationId` | string | no | sent in this request |
+  | `isAMrequired` | boolean | no | sent in this request |
+  | `isUMrequired` | boolean | no | sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createworkflow_0)

@@ -1,0 +1,110 @@
+info:
+  name: Update dynamic client profile
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/dynamic-client-profile"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "grant_types": [
+          "authorization_code"
+        ],
+        "id_token_claims": [
+          "string"
+        ],
+        "token_claims": [
+          "string"
+        ],
+        "access_token_type": "default",
+        "id_token_signed_response_alg": "string",
+        "consent_action": "never_prompt",
+        "access_token_lifetime": {},
+        "refresh_token_lifetime": {},
+        "enforce_pkce": false,
+        "all_users_entitled": false,
+        "allow_custom_client_creds": false,
+        "req_allowed_signing_algs": [
+          "string"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/dynamic-client-profile"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/dynamic-client-profile"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /v1.0/dynamic-client-profile`
+
+  Modify the default settings for creating dynamic client of this tenant. Entitlements required: manageFederations (Manage federations)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `grant_types` | array of string | yes | List of default grant types. Valid values are: authorization_code, implicit, password, urn:ietf:params:oauth:grant-type:device_code...; sent in this request |
+  | `id_token_claims` | array of string | no | List of default claims for ID token and user info.; sent in this request |
+  | `token_claims` | array of string | no | List of default claims for introspection and JWT access token.; sent in this request |
+  | `access_token_type` | string | no | Type of access token to be generated. Default is 'default'.; one of `default`, `jwt`; sent in this request |
+  | `id_token_signed_response_alg` | string | no | ID token signing algorithm. Default is 'RS256'. When accessTokenType is jwt, asymmetric algorithm should be set as default.; sent in this request |
+  | `consent_action` | string | no | Trusted client management behavior. Default is 'always_prompt'.; one of `never_prompt`, `always_prompt`; sent in this request |
+  | `access_token_lifetime` | object | no | sent in this request |
+  | `refresh_token_lifetime` | object | no | sent in this request |
+  | `enforce_pkce` | boolean | no | Enforce PKCE verification. If not provided, the value will be set to true.; sent in this request |
+  | `all_users_entitled` | boolean | no | Whether all users are entitled to use this client. If not provided, the value will be set to false.; sent in this request |
+  | `allow_custom_client_creds` | boolean | no | Whether custom client credentials are allowed. If not provided, the value will be set to false.; sent in this request |
+  | `req_allowed_signing_algs` | array of string | no | List of allowed signing algorithms for the signed request JWT.; sent in this request |
+  | `request_object_require_exp` | boolean | no | Whether exp is required in the request object. |
+  | `request_object_max_exp_from_nbf` | object | no |  |
+  | `legacy_post_response_code` | boolean | no | When legacy POST response code is set to true, it will return 200 on POST operation. Otherwise as per specification it should be 201. |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateprofile)

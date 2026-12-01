@@ -1,0 +1,119 @@
+info:
+  name: Fetch threat configuration for specified tenant and configuration id
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/itdr/configurations/:config_id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: config_id
+      value: "{{config_id}}"
+      type: path
+      description: Threat conguration id to be fetched
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/itdr/configurations/:config_id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "tenant_id": "Tenant id, default is GLOBAL",
+            "config_id": "Configuration id, default is DEFAULT",
+            "config_name": "Configuration name",
+            "config_desc": "Configuration description",
+            "policy_id": "Policy identifier created for TI configuration, default value is 0",
+            "status": "Configuration status, default is 'inactive'",
+            "ip_filter": {
+              "allow_ip_list": [
+                "1.1.1.1, 2.2.2.2"
+              ],
+              "deny_ip_list": [
+                "3.3.3.3"
+              ]
+            },
+            "created": 1686552590000,
+            "created_by": "Admin - username who created this threat configuration",
+            "modified": 1686552590000,
+            "modified_by": "Admin - username who modified this threat configuration",
+            "notification_list": [
+              "UID000001"
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/itdr/configurations/:config_id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/itdr/configurations/:config_id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/itdr/configurations/:config_id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/itdr/configurations/{config_id}`
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-itdr-configurations-config-id)

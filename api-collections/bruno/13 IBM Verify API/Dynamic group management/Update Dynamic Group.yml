@@ -1,0 +1,119 @@
+info:
+  name: Update Dynamic Group
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/dynamicgroups/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{dynamic_group_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "All Contractors (Updated)",
+        "description": "Users where userCategory = contractor",
+        "conditionSet": [
+          {
+            "userCategory": [
+              {
+                "op": "eq",
+                "vl": "contractor"
+              }
+            ]
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id"
+      method: PATCH
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id"
+      method: PATCH
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+
+docs: |-
+  Update a dynamic group. All body fields are optional. `conditionSet` format is `[{"{attributeName}":[{"op":"{operator}","vl":"{value}"}]}]`; operators are `eq`, `sw` and `ew` for strings and `eq` for numbers and booleans. Returns 204 with no body.
+
+  **API reference:** The request payload can include the name, description, and conditionSet for updating a dynamic group.
+  When the conditionSet of a dynamic group is updated, membership evaluation will be performed based on the newly defined conditions related to user profile attributes. The entire evaluation will be conducted using the updated conditionSet.
+  However, if only the name or description is updated, they will be applied immediately without affecting membership evaluation.
+  Any combination of name, description, or conditionSet can be updated.
+
+  **Entitlements:** `tenantAdmin`, `manageDynamicGroups`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | no | Name of dynamic group. Maximum length can be 1024 characters.; sent in this request |
+  | `description` | string | no | Description of dynamic group. Maximum length can be 1024 characters.; sent in this request |
+  | `conditionSet` | array of object | no | Condition set to evaluate membership for the dynamic group. Maximum length can be 1024 characters. Condition set format is...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patch_v1-0-dynamicgroups-id)

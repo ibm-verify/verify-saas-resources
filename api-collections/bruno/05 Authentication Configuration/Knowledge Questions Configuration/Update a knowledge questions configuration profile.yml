@@ -1,0 +1,146 @@
+info:
+  name: Update a knowledge questions configuration profile
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{question_id}}"
+      type: path
+      description: The unique identifier for the knowledge questions configuration profile
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": true,
+        "enrollments": {
+          "maxAnswerLength": 128,
+          "minAnswerLength": 1,
+          "minRequiredAnswers": 3,
+          "regexMatch": "^[a-zA-Z0-9_ ]+$",
+          "requireUniqueAnswers": true
+        },
+        "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+        "name": "default",
+        "questions": [
+          {
+            "question": {
+              "en": "What is your mother's maiden name?"
+            },
+            "questionKey": "mothersMaidenName"
+          }
+        ],
+        "verifications": {
+          "expiry": 120,
+          "requiredAnswers": 3
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `PUT /config/v2.0/factors/questions/{id}`
+
+  Update a knowledge questions configuration profile. If the number of questions submitted is less than the minimum required for enrollments, then the update will not be accepted. Locale-specific questions texts must use a valid locale code, following this standard: XX or XX_YY, where XX is a valid 'ISO 639-1' language code and YY is a valid 'ISO 3166-1 alpha-2' country code. NB: Ensure that the required attributes are installed on the tenant to enable this feature at the endpoint. Entitlements: - manageMFAMethods (Manage second-factor authentication method configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | The configuration identifier; set by the server; sent in this request |
+  | `name` | string | yes | The friendly configuration name; sent in this request |
+  | `enabled` | boolean | yes | Specifies whether the configuration is enabled; sent in this request |
+  | `enrollments` | object | yes | The enrollment specific configuration options for knowledge questions.; fields: `minRequiredAnswers`, `requireUniqueAnswers`, `minAnswerLength`, `maxAnswerLength`, `regexMatch`; sent in this request |
+  | `verifications` | object | yes | The verification-specific configuration options for knowledge questions; fields: `expiry`, `requiredAnswers`; sent in this request |
+  | `questions` | array of object | yes | The questions that are configured for use in this profile; fields: `questionKey`, `question`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatekqconfiguration_20)

@@ -1,0 +1,6 @@
+info:
+  name: Template File Registration
+  type: folder
+
+request:
+  auth: inherit

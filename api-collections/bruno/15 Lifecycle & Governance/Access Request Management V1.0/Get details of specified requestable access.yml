@@ -1,0 +1,94 @@
+info:
+  name: Get details of specified requestable access
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/access/entitlements/:entitlement"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: details
+      value: "False"
+      type: query
+      description: If true, the object details information of the other microservices are resolved.
+      disabled: true
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: Code of the entitlement
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/access/entitlements/:entitlement"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "<unique identifier>",
+            "name": "Test entitlement unique name",
+            "description": "Test entitlement description",
+            "accessType": "permission",
+            "application": "<unique identifier>",
+            "hasRights": false,
+            "properties": {
+              "rightsRef": "permissionSet",
+              "rightsLabel": "Rights",
+              "mandatory": "false",
+              "multivalue": "true",
+              "type": "reference",
+              "canonicalValues": "[admin, user]"
+            },
+            "applicationDetails": {
+              "id": "string",
+              "name": "string",
+              "icon": "string"
+            },
+            "accessStatus": "string",
+            "fixedRights": [
+              {
+                "entitlement": "<unique identifier>",
+                "values": [
+                  "string"
+                ]
+              }
+            ],
+            "countChildren": 0,
+            "countChildrenPermissions": 0
+          }
+
+docs: |-
+  `GET /v1.0/access/entitlements/{entitlement}`
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getrequestableaccessdetails_0)

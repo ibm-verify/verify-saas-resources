@@ -1,0 +1,6 @@
+info:
+  name: SMS One-time Password Configuration 2.0
+  type: folder
+
+request:
+  auth: inherit

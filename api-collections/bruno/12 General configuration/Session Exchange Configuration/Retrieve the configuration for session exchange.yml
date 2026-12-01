@@ -1,0 +1,77 @@
+info:
+  name: Retrieve the configuration for session exchange
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/config/sessionexchange"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["redirectUrls"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/config/sessionexchange"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "redirectUrls": [
+              "string"
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/config/sessionexchange"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIAG5401E The access token included in the request is not valid.",
+            "messageId": "CSIAG5401E"
+          }
+
+docs: |-
+  `GET /v1.0/config/sessionexchange`
+
+  The REST interface to retrieve the configuration for session exchange. This is the list of allowed redirect_url that can be used in the TokenExchange API for a tenant. { "redirectUrls": [ "https://url_regex_1", "https://url_reg_ex2" ] } 'redirectUrls' The entries in the list are treated as regular expressions. When calling the TokenExchange API, the redirect_url parameter must match one of these conditions: - URL paths that start with the tenant domain are allowed by default, "https://tenantname.com". - Relative paths, that start with "/", are allowed by default. - Else, it must match one of the regular expressions in this list.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getsessionexchangeconfig)

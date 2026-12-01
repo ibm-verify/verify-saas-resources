@@ -1,0 +1,73 @@
+info:
+  name: Delete Attribute
+  type: http
+  seq: 8
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1.0/attributes/:id"
+  params:
+    - name: id
+      value: "{{attribute_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: if (res.getStatus() >= 200 && res.getStatus() < 300) { bru.deleteVar("attribute_id"); }
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/attributes/:id"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/attributes/:id"
+      method: DELETE
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Delete a custom attribute. Clears the `attribute_id` collection variable.
+
+  **API reference:** Deletes the attribute with the specified ID for this tenant.
+
+  **Entitlements:** `manageAttributes`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deleteattribute)

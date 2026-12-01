@@ -1,0 +1,57 @@
+info:
+  name: Delete random session for the user
+  type: http
+  seq: 1
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1.0/auth/sessions?userId=string"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: userId
+      value: string
+      type: query
+      description: The userid to remove sessions for
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/auth/sessions?userId=string"
+      method: DELETE
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `DELETE /v1.0/auth/sessions`
+
+  This endpoint takes a userId parameter. Entitlements required: manageLoginSessions or resetPasswordAnyUser
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/evictsessions)

@@ -1,0 +1,6 @@
+info:
+  name: SAML 2.0 Federations Management
+  type: folder
+
+request:
+  auth: inherit

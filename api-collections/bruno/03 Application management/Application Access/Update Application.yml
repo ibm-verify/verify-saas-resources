@@ -1,0 +1,135 @@
+info:
+  name: Update Application
+  type: http
+  seq: 9
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/applications/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{application_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "My App Updated",
+        "description": "Updated description",
+        "templateId": "9999",
+        "providers": {
+          "sso": {
+            "domainName": "myapp.example.com",
+            "spssoUrl": "https://myapp.example.com/sso",
+            "targetUrl": "https://myapp.example.com",
+            "idpInitiatedSSOSupport": "true"
+          }
+        },
+        "provisioning": {
+          "policies": {}
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "app001-0000-0000-0000-000000000001",
+            "name": "My App",
+            "description": "Test application",
+            "lifecycleState": "ACTIVE",
+            "identitySourceId": "default",
+            "createdTime": "2026-11-01T00:00:00.000Z"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Replace an application's full configuration.
+
+  **API reference:** Rest interface to update the specified application. Entitlements required: manageAppAccessAdmin  (Manage application lifecycle)
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the Entity.; sent in this request |
+  | `templateId` | string | yes | ID of the template for this application; sent in this request |
+  | `providers` | object | yes | fields: `saml`, `sso`, `bookmark`, `oidc`, `wsfed`; sent in this request |
+  | `provisioning` | object | yes | fields: `authentication`, `attributeMappings`, `reverseAttributeMappings`, `policies`, `extension`, `provisioningState`; sent in this request |
+  | `properties` | object | no | List[String], a list of application properties. |
+  | `attributeMappings` | array of object | no | List[AttributeMapBean], collection of attributeMapping.; fields: `name`, `targetName`, `targetAttrFormat`, `sourceId` |
+  | `applicationState` | boolean | no | True if application is saved and False if it is in Draft State. |
+  | `description` | string | no | description about application; sent in this request |
+  | `authPolicy` | object | no | fields: `id`, `name`, `grantTypes`, `errorCode`, `errorDescription` |
+  | `provisioningMode` | string | no | Mode of provisioning for example SAMLJIT etc |
+  | `identitySources` | array of string | no | List[String], a collection of application IdentitySources. |
+  | `visibleOnLaunchpad` | boolean | no | Visibility flag for the application on launchpad. |
+  | `customization` | object | no | fields: `themeId` |
+  | `devportalSettings` | object | no | fields: `grantTypes`, `identitySources`, `authPolicy`, `sendAllKnownUserAttributes`, `attributeMappings`, `extendedProperties` |
+  | `apiAccessClients` | array of object | no | List of API access clients for application; fields: `clientName`, `clientId`, `clientSecret`, `enabled`, `defaultEntitlements`, `accessTokenType`, `jwtSigningAlg`, `signKeyLabel`, ... |
+  | `adaptiveAuthentication` | object | no | fields: `platform`, `licenseData`, `storageLink` |
+  | `owners` | array of string | no | List[String] , a collection of owners of this application |
+  | `target` | object | no | Map[String, Boolean] , a collection of target of this application. |
+  | `customIcon` | string | no | Custom Icon file name if any |
+  | `defaultIcon` | string | no | Default Icon file name if any |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateapplication)

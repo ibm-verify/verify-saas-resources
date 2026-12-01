@@ -1,0 +1,66 @@
+info:
+  name: Retrieves the SCIM capabilities enabled for the tenant
+  type: http
+  seq: 16
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/SCIM/capabilities"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["fullText", "fullTextGroups", "largeGroupSupport", "schemas"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/SCIM/capabilities"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "fullText": {
+              "attrs": "full",
+              "search": "startsWith"
+            },
+            "fullTextGroups": "string",
+            "largeGroupSupport": false,
+            "schemas": [
+              "urn:ietf:params:scim:schemas:ibm:core:2.0:Capabilities"
+            ]
+          }
+
+docs: |-
+  `GET /v2.0/SCIM/capabilities`
+
+  Entitlement required: anyone (Any authenticated user). Large group support features are identified in the swagger documentation for the /v2.0/Users and /v2.0/Groups API. The "largeGroupSupport" flag enabled means that the tenant supports the retrieval of the members of groups that have greater than 10,000 members. Additional features include the ability to: - Search for users in a specific group by using the "membersOf" SCIM attribute. For example. GET /v2.0/Users?filter=userName sw "patel" AND memberOf eq "{group ID}" - Page through all the members of a large group by using a bookmark query parameter. For example: GET /v2.0/Groups?nextPage={bookmark} - View the total number of members for...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getcapabilities)

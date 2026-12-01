@@ -1,0 +1,145 @@
+info:
+  name: Create External MFA Provider
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/mfaproviders"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Duo Security",
+        "type": "duo",
+        "enabled": true,
+        "capabilities": [
+          "string"
+        ],
+        "credentialPrefix": "ext",
+        "uniqueNameAttribute": "email",
+        "webhookId": "87e0cd55-366a-45b6-a401-243f9bd5ab7f"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "extmfa-001",
+            "name": "Duo Security",
+            "type": "duo",
+            "enabled": true,
+            "capabilities": [
+              "string"
+            ],
+            "capabilityCacheTtl": 0,
+            "credentialPrefix": "ext",
+            "description": "Our external MFA integration",
+            "uniqueNameAttribute": "email",
+            "webhookId": "87e0cd55-366a-45b6-a401-243f9bd5ab7f"
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/mfaproviders"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Configure an external MFA provider (e.g., Duo Security) for use in IBM Verify authentication flows.
+
+  **Entitlements:** `manageMFAMethods`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `capabilities` | array of string | yes | The factor capabilities permitted with this provider instance; sent in this request |
+  | `credentialPrefix` | string | yes | The credential identifier prefix; sent in this request |
+  | `name` | string | yes | The name of the external MFA provider; sent in this request |
+  | `uniqueNameAttribute` | string | yes | The account attribute that identifies the user in the external provider system; sent in this request |
+  | `webhookId` | string | yes | The webhook configuration identifier; sent in this request |
+  | `capabilityCacheTtl` | integer | no | The number of seconds cached capability enrollments will be stored |
+  | `description` | string | no | A friendly description |
+  | `enabled` | boolean | no | The enabled state of external MFA provider to be used in runtime flows; sent in this request |
+  | `type` | string | no | The type of external MFA integration; one of `generic`, `duo`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createmfaproviderconfiguration)

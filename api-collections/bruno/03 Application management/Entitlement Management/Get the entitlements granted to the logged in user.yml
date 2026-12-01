@@ -1,0 +1,96 @@
+info:
+  name: Get the entitlements granted to the logged in user
+  type: http
+  seq: 16
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/self/entitlements"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: sublevels
+      value: "False"
+      type: query
+      description: Because role type entitlements can inherit other roles and permissions through its role composition definition, True indicates that to return all the inherited entitlements. False indicates to return...
+      disabled: true
+    - name: type
+      value: role
+      type: query
+      description: The entitlement type filter. Entitlements can be of role or permission type.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: Page limit, defaults to 500 returned results per page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Indicates the page number to retrieve. For example, page 1, page 2 of the search results.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/self/entitlements"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "application": "<unique identifier>",
+                "name": "Test entitlement unique name",
+                "type": "role",
+                "code": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "description": "Test entitlement description",
+                "subType": "regular",
+                "disabled": false,
+                "status": "active",
+                "category": "Test category",
+                "rights": false,
+                "countChildren": 0,
+                "extRef": "<unique_identifier>"
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/self/entitlements`
+
+  Entitlements required: anyone [Any Authenticated User]. This API get application entitlements that are granted to the logged in user. Entitlements can be of type role or permission. Further, role type entitlements can consist of entitlements inherited from its role’s composition definition such that a user might be entitled to more than what is directly assigned to the user.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/selfentitlements)

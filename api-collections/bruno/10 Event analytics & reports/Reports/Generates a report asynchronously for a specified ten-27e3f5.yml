@@ -1,0 +1,108 @@
+info:
+  name: Generates a report asynchronously for a specified tenant into a CSV file
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/reports/export/jobs?type=user_list_csv&name=string&generated_by=string"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: type
+      value: user_list_csv
+      type: query
+      description: Report Type.
+    - name: name
+      value: string
+      type: query
+      description: Name of the report. Concatenate report name using either "_" or "-". E.g. "sample_report_name". The report name should be no longer than 210 characters in length.
+    - name: description
+      value: string
+      type: query
+      description: Description of the report.
+      disabled: true
+    - name: email_list
+      value: string
+      type: query
+      description: Comma separated list of user emails that will be notified of the report status.
+      disabled: true
+    - name: generated_by
+      value: string
+      type: query
+      description: Email of user that requested the report.
+  body:
+    type: json
+    data: |-
+      {
+        "columns": [
+          {
+            "attributeCategory": "string",
+            "attributeName": "string",
+            "attributeKey": "string"
+          }
+        ],
+        "filter": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() >= 200 && res.getStatus() < 300) {
+          try {
+            const created = res.getBody();
+            if (created && created.id) { bru.setVar("job_id", created.id); }
+          } catch (e) {}
+        }
+    - type: tests
+      code: |-
+        test("202 Accepted", () => expect(res.getStatus()).to.equal(202));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 202 Accepted
+    request:
+      url: "{{baseUrl}}/v1.0/reports/export/jobs?type=user_list_csv&name=string&generated_by=string"
+      method: POST
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "jobId": "string"
+          }
+
+docs: |-
+  `POST /v1.0/reports/export/jobs`
+
+  This API submits a request to download a CSV file and returns the job ID of the request. The API, GET /reporting/v1.0/reporting/jobs/{id}, returns the status and other details of a downloaded job if you choose Response Content Type as application/json. If your Response Content Type is application/zip, this API uses the job ID to get the CSV file. Entitlements required: manage reports. Search operators supported: eq The attribute and operator values must be identical for a match. sw The entire operator value must be a substring of the attribute value, starting at the beginning of the attribute value. ew The entire operator value must be a substring of the attribute value, matching at the end...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `columns` | array of object | yes | The list of columns that are used when populating the corresponding CSV file.; fields: `attributeCategory`, `attributeName`, `attributeKey`; sent in this request |
+  | `filter` | string | no | The SCIM compliant search filter. For example, "((emails sw \\\\\\\"example\\\\\\\") or (active eq \\\\\\\"true\\\\\\\"))"; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/exportasynchronousjob)

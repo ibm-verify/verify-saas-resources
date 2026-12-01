@@ -1,0 +1,147 @@
+info:
+  name: Complete or refresh an authenticator registration
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/authenticators/registration"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: skipTotpEnrollment
+      value: "False"
+      type: query
+      description: If included and set to 'true' the TOTP authentication method enrollment attempt will be skipped. This parameter is only actionable during initial authenticator registration.
+      disabled: true
+    - name: metadataInResponse
+      value: "False"
+      type: query
+      description: If included and set to 'true’, the JSON response payload will guarantee the inclusion of the metadata attribute. This parameter is only actionable during refreshing of authenticator registrations.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "attributes": {
+          "accountName": "Savings Account",
+          "applicationId": "com.ibm.security.verifyapp",
+          "applicationVersion": "1.0.5",
+          "deviceId": "3f9821f4-b79f-47e3-9efc-51a48cf00ea7",
+          "deviceName": "John's iPhone",
+          "deviceType": "iPhone",
+          "faceSupport": false,
+          "fingerprintSupport": true,
+          "frontCameraSupport": true,
+          "osVersion": "11.2.1",
+          "pushToken": "5fw75HqyXnivkpmb%3AudWNSI7s",
+          "verifySdkVersion": "1.0.1"
+        },
+        "code": "rNxkpy2TSdv3pFgVW9kq",
+        "refreshToken": "<SECRET>"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["accessToken", "expiresIn", "id", "refreshToken", "version"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/registration"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "accessToken": "<REDACTED>",
+            "expiresIn": 3600,
+            "id": "7b676daa-8725-472d-a7f2-88f05c0b798b",
+            "refreshToken": "<REDACTED>",
+            "version": {
+              "number": "1.0.1",
+              "platform": "com.ibm.security.access.verify"
+            },
+            "metadata": {
+              "authenticationMethods": {
+                "totp": {
+                  "enabled": true,
+                  "enrollmentUri": "https://tenant.ice.ibmcloud.com/v1.0/authnmethods/totp",
+                  "id": "f0cf603f-ae9b-49ce-ad07-70f5777377db",
+                  "attributes": {
+                    "algorithm": "SHA256",
+                    "digits": 6,
+                    "period": 30,
+                    "secret": "<REDACTED>"
+                  }
+                },
+                "signature_fingerprint": {
+                  "attributes": {
+                    "algorithm": "RSASHA256",
+                    "supportedAlgorithms": []
+                  },
+                  "enabled": true,
+                  "enrollmentUri": "https://tenant.ice.ibmcloud.com/v1.0/authnmethods/signature"
+                },
+                "signature_userPresence": {
+                  "attributes": {
+                    "algorithm": "RSASHA256",
+                    "supportedAlgorithms": []
+                  },
+                  "enabled": true,
+                  "enrollmentUri": "https://tenant.ice.ibmcloud.com/v1.0/authnmethods/signature"
+                },
+                "signature_face": {
+                  "attributes": {
+                    "algorithm": "RSASHA256",
+                    "supportedAlgorithms": []
+                  },
+                  "enabled": true,
+                  "enrollmentUri": "https://tenant.ice.ibmcloud.com/v1.0/authnmethods/signature"
+                }
+              },
+              "customAttributes": {},
+              "registrationUri": "https://tenant.ice.ibmcloud.com/v1.0/authenticators/registration",
+              "serviceName": "Cloud Bank"
+            }
+          }
+
+docs: |-
+  `POST /v1.0/authenticators/registration`
+
+  Complete the registration process or refresh an existing authenticator registration for IBM Verify or custom mobile authenticators that are built from the IBM Verify SDK. Registrations are associated with an authenticator client to provide access to a restricted set of resources. Use this endpoint to maintain an active OAuth grant.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `attributes` | object | yes | Additional attributes to be associated with the registration. All values must be URL encoded.; fields: `pushToken`, `accountName`, `applicationId`, `applicationVersion`, `verifySdkVersion`, `deviceName`, `deviceType`, `platformType`, ...; sent in this request |
+  | `code` | string | no | The authorization code provided by an initiation request. Required for completing a registration; sent in this request |
+  | `refreshToken` | string | no | The refresh token of the existing authenticator registration. Required for refreshing a registration; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/grantauthenticator)

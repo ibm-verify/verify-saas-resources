@@ -1,0 +1,113 @@
+info:
+  name: Read a custom OIDC token type
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/sts/tokentypes/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{tokentype_id}}"
+      type: path
+      description: Token type identifier
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["identityMapping", "issuer", "name", "type", "validate"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/sts/tokentypes/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "identityMapping": {
+              "attributeMappings": [
+                {
+                  "attributeId": "string",
+                  "function": {
+                    "name": "string",
+                    "custom": "string",
+                    "predefined": "string"
+                  },
+                  "name": "string",
+                  "jitpOption": "ALWAYS"
+                }
+              ],
+              "jitp": false,
+              "realm": "string",
+              "subjectId": "string",
+              "searchBy": "string"
+            },
+            "issuer": "string",
+            "name": "string",
+            "type": "urn:ietf:params:oauth:token-type:jwt",
+            "validate": {},
+            "id": "string",
+            "description": "string",
+            "jwksUri": "https://example.com/resource"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/sts/tokentypes/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/sts/tokentypes/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/sts/tokentypes/{id}`
+
+  Read a custom OIDC token type. Entitlements required: readSTSClients (Read STS clients and token types) or manageSTSClients (Manage STS clients and token types)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/readtokentype)

@@ -1,0 +1,132 @@
+info:
+  name: Get Registration
+  type: http
+  seq: 5
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/authenticators/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{authenticator_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "attributes": {
+              "accountName": "Savings Account",
+              "applicationId": "com.ibm.security.verifyapp",
+              "applicationVersion": "1.0.5",
+              "deviceId": "3f9821f4-b79f-47e3-9efc-51a48cf00ea7",
+              "deviceName": "John's iPhone",
+              "deviceType": "iPhone",
+              "faceSupport": false,
+              "fingerprintSupport": true,
+              "frontCameraSupport": true,
+              "osVersion": "11.2.1",
+              "pushToken": "5fw75HqyXnivkpmb%3AudWNSI7s",
+              "verifySdkVersion": "1.0.1"
+            },
+            "clientId": "64f20377-6041-47ec-a47f-d9bd0a5095e7",
+            "creationTime": "2018-04-19T09:21:38.414Z",
+            "enabled": true,
+            "id": "7b676daa-8725-472d-a7f2-88f05c0b798b",
+            "owner": "50TPV1B8Q9",
+            "state": "ACTIVE"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Retrieve a single IBM Verify app registration by ID.
+
+  **API reference:** Retrieve a specific authenticator registration for IBM Verify instances or custom mobile authenticators that are built from the IBM Verify SDK.
+
+  **Entitlements:** `manageAuthenticatorsAnyUser`, `readAuthenticatorsAnyUser`, `manageAuthenticators`, `readAuthenticators`, `verifyAuthenticator`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getauthenticator)

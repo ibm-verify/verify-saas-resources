@@ -1,0 +1,136 @@
+info:
+  name: Get QR Login Status
+  type: http
+  seq: 2
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/factors/qr/authenticate/:id?dsi={{qr_dsi}}"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: dsi
+      value: "{{qr_dsi}}"
+      type: query
+      description: The associated device session identifier.
+    - name: returnJwt
+      value: "False"
+      type: query
+      description: If included and set to 'true', and accompanied by the 'authnAnyUser' entitlement and an authenticated context, a JWT will be included in the verification response.
+      disabled: true
+    - name: id
+      value: "{{qr_verification_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/authenticate/:id?dsi={{qr_dsi}}"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "qr-001",
+            "state": "SUCCESS",
+            "userId": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "created": "2018-07-16T02:13:47.719Z",
+            "expiry": "2018-07-16T02:13:47.719Z",
+            "location": "/v2.0/factors/qr/1e5fa156-3754-4265-8796-1a2f0a6f036f",
+            "profileId": "ecb2bbbb-fd45-4ce9-957f-f18eaf65dfe8",
+            "serviceName": "Cloud Security",
+            "tenant": "tenant.example.com",
+            "type": "qr",
+            "updated": "2018-07-16T02:13:47.719Z"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/authenticate/:id?dsi={{qr_dsi}}"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/authenticate/:id?dsi={{qr_dsi}}"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/authenticate/:id?dsi={{qr_dsi}}"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Poll the status of a QR login verification. Check `state`: PENDING (waiting for scan), SUCCESS, or FAILED.
+
+  **API reference:** Retrieve a QR code login verification.
+
+  This API can be used from the unauthenticated browser that displayed the QR code to determine if a scanning device has completed the verification. The request must include the 'dsi' attribute to validate the caller is authorized to retrieve the verification.
+
+   If 'returnJwt' is 'true', the 'authnAnyUser' entitlement and an authenticated context are required.
+
+  **NB**: Once a verification's state has changed from PENDING, it will cease to exist after a given time.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getqrverification_20)

@@ -1,0 +1,57 @@
+info:
+  name: Delete an email authentication domain
+  type: http
+  seq: 3
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/notification/config/v1.0/email-domain-auth/:domain"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: domain
+      value: "{{domain}}"
+      type: path
+      description: Domain name
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/notification/config/v1.0/email-domain-auth/:domain"
+      method: DELETE
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `DELETE /notification/config/v1.0/email-domain-auth/{domain}`
+
+  Deletes the specified domain registered for email authentication. Entitlements required: manageEmailNotificationDomainAuth (Manage Email Notification Domain Authentication).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deletedomainauthentication)

@@ -1,0 +1,159 @@
+info:
+  name: Update a device manager configuration
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/mdm/device-managers/:deviceManagerId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: deviceManagerId
+      value: "{{device_manager_id}}"
+      type: path
+      description: deviceManagerId path parameter.
+  body:
+    type: json
+    data: |-
+      {
+        "identitySourceEnabled": false,
+        "identitySourceId": "<UUID>",
+        "instanceName": "MTLS-Auth provider",
+        "jitpEnabled": false,
+        "mdmProps": {
+          "authentication": {
+            "clientId": "f106a7b3-cc2a-444d-a356-c71ec161e145",
+            "clientSecret": "<SECRET>",
+            "password": "<SECRET>",
+            "serviceAccount": {
+              "accountEmail": "admin@example.com",
+              "serviceAccountEmail": "mdm-service@example.com",
+              "serviceAccountPrivateKey": "<Private key as a single line string>"
+            },
+            "username": "Basic Authentication username"
+          },
+          "authenticationType": "OAuth",
+          "scepChallengePassword": "<SECRET>",
+          "tenantName": "hostname.verify.ibm.com",
+          "type": "MicrosoftIntune",
+          "maxClientCertsPerDevice": 3,
+          "userDeviceStatusCacheTimeout": 720,
+          "scepChallengeType": "dynamic",
+          "scepChallengeWebhookConfigured": false,
+          "webhooks": {
+            "scepChallenge": {
+              "username": "scep challenge username",
+              "password": "<SECRET>"
+            }
+          }
+        },
+        "uniqueUserIdentifier": "string",
+        "status": "configured",
+        "enabled": false,
+        "syncUserDeviceInfo": false,
+        "attributeMappings": [
+          {
+            "attrId": "3",
+            "idsAttrName": "mail",
+            "jitpOption": "ALWAYS",
+            "postEval": {
+              "custom": "idsuser.$property[0]",
+              "id": "base64encoding"
+            }
+          }
+        ],
+        "deviceManagerId": "<UUID>",
+        "fetchAttributes": "[\"country\", \"department\", \"employeeId\"]"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/device-managers/:deviceManagerId"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/device-managers/:deviceManagerId"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/device-managers/:deviceManagerId"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PUT /config/v1.0/mdm/device-managers/{deviceManagerId}`
+
+  Update the device-manager configuration. Entitlements required: manageIdentitySources (Manage identity providers).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `instanceName` | string | yes | A descriptive name to represent this instance.; sent in this request |
+  | `identitySourceId` | string | yes | The identity provider id.; sent in this request |
+  | `jitpEnabled` | boolean | yes | Specify whether Just-In-Time-Provisioning is enabled.; sent in this request |
+  | `uniqueUserIdentifier` | string | yes | The unique attribute that is used to identify an existing user in the Verify identity provider or perform a JITP with its value for userName; sent in this request |
+  | `identitySourceEnabled` | boolean | yes | Read only information about the configured identity provider's enabled status.; sent in this request |
+  | `mdmProps` | object | yes | fields: `tenantName`, `type`, `authenticationType`, `maxClientCertsPerDevice`, `userDeviceStatusCacheTimeout`, `scepChallengePassword`, `scepChallengeType`, `authentication`, ...; sent in this request |
+  | `status` | string | no | The configured status.; sent in this request |
+  | `enabled` | boolean | no | Specify whether this instance is enabled.; sent in this request |
+  | `syncUserDeviceInfo` | boolean | no | Flag to indicate IBM Security Verify, if we should contact MDM provider to fetch user/device information.; sent in this request |
+  | `attributeMappings` | array of object | no | The attribute mappings configuration.; fields: `idsAttrName`, `attrId`, `jitpOption`, `postEval`; sent in this request |
+  | `deviceManagerId` | string | no | Read only and generated after creating this provider.; sent in this request |
+  | `fetchAttributes` | array of string | no | The names of the user attributes to fetch.; sent in this request |
+  | `csrUidLocation` | string | no | Whether the user identifier is part of CSR's Subject or SAN field. |
+  | `uniqueUserIdentifierRequestRule` | string | no | The custom rule to evaluate the uniqueUserIdentifier attribute value. |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatedevicemanager)

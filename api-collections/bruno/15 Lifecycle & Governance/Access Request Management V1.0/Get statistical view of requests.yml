@@ -1,0 +1,92 @@
+info:
+  name: Get statistical view of requests
+  type: http
+  seq: 11
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/request/resources?resourceType=status"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: resourceType
+      value: status
+      type: query
+      description: "The filter for the request resource type: status, applicationName, accessType, approverRole, or beneficiary"
+    - name: applicationName
+      value: string
+      type: query
+      description: The filter for the request application name. It is honored only if resourceType is set to applicationName.
+      disabled: true
+    - name: asRequestor
+      value: "False"
+      type: query
+      description: If set to true, the search is performed as requestor and not beneficiary.
+      disabled: true
+    - name: sortDesc
+      value: "True"
+      type: query
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/request/resources?resourceType=status"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "count": 0
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/request/resources`
+
+  Entitlements required: manageAccessRequest [Manage Access Request]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findstats_0)

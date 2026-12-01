@@ -1,0 +1,75 @@
+info:
+  name: Attach a document to a EULA
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/0/termsOfUse/documents"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{purpose_id}}"
+      type: path
+      description: Purpose id
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+      - name: fileType
+        type: text
+        value: pdf
+      - name: locale
+        type: text
+        value: string
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/0/termsOfUse/documents"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /config/v1.0/privacy/purposes/{id}/0/termsOfUse/documents`
+
+  Use this API to upload the terms of use document for a specific locale. Entitlements required: managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`multipart/form-data`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `fileType` | string | yes | Type of file: * pdf - pdf, * text - text, txt, * html - html, htm, * others - others; one of `pdf`, `text`, `html`, `others`; sent in this request |
+  | `file` | string (binary) | yes | The file to be attached; sent in this request |
+  | `locale` | string | yes | The locale of the file; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/posteuladocument)

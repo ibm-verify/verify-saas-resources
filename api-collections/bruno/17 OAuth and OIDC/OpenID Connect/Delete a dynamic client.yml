@@ -1,0 +1,95 @@
+info:
+  name: Delete a dynamic client
+  type: http
+  seq: 5
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: opName
+      value: "{{op_name}}"
+      type: path
+      description: The OpenID Connect provider ID. The default provider ID is "default".
+    - name: id
+      value: "{{client_registration_id}}"
+      type: path
+      description: Dynamic client identifier
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration/:id"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration/:id"
+      method: DELETE
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration/:id"
+      method: DELETE
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  `DELETE /v1.0/endpoint/{opName}/client_registration/{id}`
+
+  Use this API to delete a dynamic client. Entitlements required: manageAppAccessAdmin (Manage application lifecycle).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handleclientregistrationdelete)

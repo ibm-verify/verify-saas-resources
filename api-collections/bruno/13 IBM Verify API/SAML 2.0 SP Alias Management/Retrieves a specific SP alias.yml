@@ -1,0 +1,97 @@
+info:
+  name: Retrieves a specific SP alias
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/saml/spalias/:aliasUuid"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: aliasUuid
+      value: "{{alias_uuid}}"
+      type: path
+      description: aliasUuid path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/saml/spalias/:aliasUuid"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "uuid": "uuidcd62e8bb-d4aa-4a6a-883e-00bc853ffae7",
+            "alias": "string",
+            "spProvidedId": "string",
+            "userId": "5010XT81MV",
+            "tenantUuid": "af270768-5cd1-4c77-9c5e-dccc206ef825",
+            "partnerUuid": "uuida2d53c5f-438f-44ab-b93b-8d22fef6504a",
+            "idsId": "string",
+            "idsName": "SAML Identity source",
+            "nameQualifier": "string",
+            "spNameQualifier": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/saml/spalias/:aliasUuid"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/saml/spalias/:aliasUuid"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/saml/spalias/{aliasUuid}`
+
+  Retrieves a specific alias of tenant.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getspalias)

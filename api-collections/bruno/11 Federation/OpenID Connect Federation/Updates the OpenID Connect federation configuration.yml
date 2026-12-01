@@ -1,0 +1,113 @@
+info:
+  name: Updates the OpenID Connect federation configuration
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/oidc/federation"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "idTokenLifetime": {},
+        "issuerHostname": "string",
+        "sendExtendedAttributes": false,
+        "jwtValidationTimeSkewInSeconds": 0,
+        "enforceClientAuthOnDeviceAuthEndpoint": false,
+        "deviceFlowPollingInterval": {},
+        "deviceFlowCodeLifetime": {},
+        "extraMetadataAttributes": {},
+        "excludeJWKSCertificateChain": false,
+        "excludeJWKSCertificateThumbprint": false,
+        "mtlsEndpointBaseURI": "https://example.com/resource",
+        "defaultSigningKey": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/oidc/federation"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/oidc/federation"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /v1.0/oidc/federation`
+
+  Modify federation settings for this tenant. Entitlements required: manageFederations (Manage federations)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `issuerHostname` | string | yes | Host name used for the JWT issuer. It must be the tenant host name or one of the vanity host names. The full issuer string will be...; sent in this request |
+  | `idTokenLifetime` | object | yes | sent in this request |
+  | `sendExtendedAttributes` | boolean | no | Add extended attributes to the 'ext' claim in ID token or user info.; sent in this request |
+  | `jwtValidationTimeSkewInSeconds` | integer | no | Time skew for JWT 'iat', 'exp' and 'nbf' validation in seconds. Maximum 300, minimum 0. Default is 0.; sent in this request |
+  | `enforceClientAuthOnDeviceAuthEndpoint` | boolean | no | Whether to enforce client authentication on device authorization endpoint.; sent in this request |
+  | `deviceFlowPollingInterval` | object | no | sent in this request |
+  | `deviceFlowCodeLifetime` | object | no | sent in this request |
+  | `extraMetadataAttributes` | object | no | Top level attributes for well-known endpoint to override the existing attribute.; sent in this request |
+  | `excludeJWKSCertificateChain` | boolean | no | Setting to exclude 'x5c' in JWKS.; sent in this request |
+  | `excludeJWKSCertificateThumbprint` | boolean | no | Setting to exclude 'x5t' and 'x5t#S256' in JWKS.; sent in this request |
+  | `mtlsEndpointBaseURI` | string | no | Base URL for MTLS endpoints. This must include the protocol scheme like https.; sent in this request |
+  | `defaultSigningKey` | string | no | Default signing key for JWT.; sent in this request |
+  | `defaultEncryptionKey` | string | no | Default encryption key for JWT. |
+  | `refreshTokenFaultToleranceLifetime` | object | no |  |
+  | `refreshTokenFaultToleranceOption` | string | no | Refresh token fault tolerance option.; one of `fault_tolerance_lifetime`, `revoke`, `do_not_rotate` |
+  | `tokenExchangeIdTokenToleranceWindow` | object | no |  |
+  | `exchangeForSSOSessionOption` | string | no | Options to exchange token for SSO session. When this is not set, token exchange for SSO session will be allowed.; one of `deny`, `allow`, `allow_and_revoke` |
+  | `rotatedSecretLifetime` | integer | no | Default lifetime in days for rotated client secrets. |
+  | `clientSecretLength` | integer | no | Auto-generated client secret length. Default to 10 if not provided. |
+  | `scopeToClaimsMap` | object | no | Scope to claims mapping. This map configures which claims should be produced in ID token or user info for a particular scope. |
+  | `switchToNew` | boolean | no | Setting to fully switch to new OIDC implementation. |
+  | `clientAssertionAudienceOption` | string | no | Option for how client assertion's audience is validated. 'issuer_only' allows only for the issuer value to be in the audience claim and...; one of `issuer_only`, `legacy` |
+  | `allowPlainPKCE` | boolean | no | Indicates whether plain PKCE is allowed. Default is true. |
+  | `parDefaultLifetime` | integer | no | Pushed authorization requests default lifetime. |
+  | `allowAccessTokenInQueryString` | boolean | no | Indicates whether specifying access token in query string is allowed. Default is true. |
+  | `issuerJwksUriMap` | object | no | Issuer JWKS URI information. |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatesettings)

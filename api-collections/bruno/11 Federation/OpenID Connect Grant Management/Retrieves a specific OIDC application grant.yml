@@ -1,0 +1,105 @@
+info:
+  name: Retrieves a specific OIDC application grant
+  type: http
+  seq: 15
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/appgrants/app/:appId/grant/:gid"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: appId
+      value: "{{app_id}}"
+      type: path
+      description: Application ID
+    - name: gid
+      value: "{{grant_id}}"
+      type: path
+      description: Grant identifier
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/appgrants/app/:appId/grant/:gid"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "52a3374e-604b-4d8a-bedb-a51ceb96389b",
+            "appId": "2919856898870752436",
+            "clientId": "6f1bdd22-eb94-456d-b2c3-ae97181053a3",
+            "clientName": "string",
+            "category": "application",
+            "name": "string",
+            "username": "string",
+            "preferred_username": "string",
+            "realmName": "cloudIdentityRealm",
+            "originIP": "192.0.2.1",
+            "location": [
+              "string"
+            ],
+            "countryCode": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/appgrants/app/:appId/grant/:gid"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/appgrants/app/:appId/grant/:gid"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v2.0/appgrants/app/{appId}/grant/{gid}`
+
+  Retrieves a specific OIDC or OAuth grant of a particular OIDC application. The user must be an admin or the owner of the application. Entitlements required: readOidcAppGrants (Read OIDC and OAuth application grants) or manageOidcAppGrants (Manage OIDC and OAuth application grants) or readOidcGrants (Read OIDC and OAuth grants) or manageOidcGrants (Manage OIDC and OAuth grants)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/readgrant_0)

@@ -1,0 +1,134 @@
+info:
+  name: Deprecated - Retrieve statistics of specific assignments (GET /v1.0/self/assignments/stats)
+  type: http
+  seq: 7
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/self/assignments/stats?instanceId=string"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filterType
+      value: all
+      type: query
+      description: "The filter type to apply: 'all', 'reviewer', 'last_action', 'assignee', 'application', 'ent_type', 'ent_name', 'account_status'."
+      disabled: true
+    - name: instanceId
+      value: string
+      type: query
+      description: Campaign Instance ID
+    - name: asSupervisor
+      value: "False"
+      type: query
+      description: Consider the calling user as a supervisor of the campaign when set to true.
+      disabled: true
+    - name: assignmentSource
+      value: assigned
+      type: query
+      description: "Filter campaign assignments based on the source: 'all', 'assigned', 'delegated'."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/self/assignments/stats?instanceId=string"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "filterType": "string",
+                "count": 0,
+                "entity": "string",
+                "user": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "group": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "application": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                },
+                "numApprovedItems": 0,
+                "numRejectedItems": 0,
+                "numUnprocesedItems": 0,
+                "numNoMoreOnTargetItems": 0,
+                "completion": 0,
+                "delegators": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  }
+                ]
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/self/assignments/stats`
+
+  The api to get statistics of specific assignments v1.0 (v1.0/self/assignments/stats) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/assignments/stats API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get aggregated statistics about assignments in a specific instance for a reviewer OR supervisor. Filters could be applied to refine the entities, to use, for generating statistics. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/selfassignmentsstats)

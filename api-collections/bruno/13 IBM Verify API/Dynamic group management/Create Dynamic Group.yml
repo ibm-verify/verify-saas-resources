@@ -1,0 +1,113 @@
+info:
+  name: Create Dynamic Group
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/dynamicgroups/"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "description": "Users where userCategory = contractor"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body && body.id) {
+          bru.setVar("dynamic_group_id", body.id);
+          console.log("Set dynamic_group_id =", body.id);
+        }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "dd7bc16a-15e7-410a-be38-8855456bfeae"
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+
+docs: |-
+  Create a dynamic group based on a SCIM filter. Membership is automatically computed. The new group ID is stored in `dynamic_group_id`.
+
+  **API reference:** Dynamic group creation will allow to evaluate membership based on defined condition set of user profile's attributes. Its membership will get updated dynamically based on change in user profile attribute.
+  To create dynamic group, name and conditionSet is required. An optional description attribute can be set to describe the dynamic group.
+
+  **Entitlements:** `tenantAdmin`, `manageDynamicGroups`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | no | Name of dynamic group. Maximum length can be 1024 characters. |
+  | `description` | string | no | Description of dynamic group. Maximum length can be 1024 characters.; sent in this request |
+  | `conditionSet` | array of object | no | Condition set to evaluate membership for the dynamic group. Maximum length can be 1024 characters. Condition set format is... |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_v1-0-dynamicgroups)

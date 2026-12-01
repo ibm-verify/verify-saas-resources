@@ -1,0 +1,13 @@
+info:
+  name: Authentication Factors 2.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Factor discovery endpoints — find out what methods a user is enrolled in across all factor types.
+
+    📖 [Factor discovery documentation](https://docs.verify.ibm.com/verify/reference/getauthnfactors_20)
+  type: text/markdown

@@ -1,0 +1,6 @@
+info:
+  name: SMS And Voice Suppression List Management
+  type: folder
+
+request:
+  auth: inherit

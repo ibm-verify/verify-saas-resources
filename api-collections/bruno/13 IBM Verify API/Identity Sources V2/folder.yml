@@ -1,0 +1,6 @@
+info:
+  name: Identity Sources V2
+  type: folder
+
+request:
+  auth: inherit

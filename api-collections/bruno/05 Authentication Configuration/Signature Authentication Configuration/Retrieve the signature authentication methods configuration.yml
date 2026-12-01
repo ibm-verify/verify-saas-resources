@@ -1,0 +1,113 @@
+info:
+  name: Retrieve the signature authentication methods configuration
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/authnmethods/signature"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["enabled"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signature"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "enabled": true,
+            "userPresence": {
+              "algorithm": "RSASHA256",
+              "enabled": true,
+              "supportedAlgorithms": [
+                "string"
+              ]
+            },
+            "fingerprint": {
+              "algorithm": "RSASHA256",
+              "enabled": true,
+              "supportedAlgorithms": [
+                "string"
+              ]
+            },
+            "face": {
+              "algorithm": "RSASHA256",
+              "enabled": true,
+              "supportedAlgorithms": [
+                "string"
+              ]
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signature"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signature"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `GET /v1.0/authnmethods/signature`
+
+  Retrieve the configuration of all signature authentication methods that is used in IBM Verify instances or in the custom mobile authenticators that are built from the IBM Verify SDK. The signature authentication method provides a means of second factor authentication of an external entity through the use of digital signatures. The concept of sub types allows for the configuration of different strength signatures for different runtime use cases. Entitlements: - readMFAMethods (Read second-factor authentication method configuration) - manageMFAMethods (Manage second-factor authentication method configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getsignatureconfiguration)

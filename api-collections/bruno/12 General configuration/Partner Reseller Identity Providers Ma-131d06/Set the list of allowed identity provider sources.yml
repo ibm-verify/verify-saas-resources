@@ -1,0 +1,92 @@
+info:
+  name: Set the list of allowed identity provider sources
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/identitysources/subtenants/:subtenantUuid"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: subtenantUuid
+      value: "{{subtenant_uuid}}"
+      type: path
+      description: The unique ID of subtenant.
+  body:
+    type: json
+    data: |-
+      {
+        "identitySourceTypes": [
+          {
+            "displayName": "string",
+            "id": "string",
+            "providerType": "string"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/identitysources/subtenants/:subtenantUuid"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/identitysources/subtenants/:subtenantUuid"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+
+docs: |-
+  `PUT /v1.0/identitysources/subtenants/{subtenantUuid}`
+
+  The REST interface to set tthe list of allowed identity provider sources. Entitlements required: manageIdentitySources or tenantadmin
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `identitySourceTypes` | array of object | yes | The list of identity source providers for this sub-tenant.; fields: `displayName`, `id`, `providerType`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/setsubtenantidentityproviders)

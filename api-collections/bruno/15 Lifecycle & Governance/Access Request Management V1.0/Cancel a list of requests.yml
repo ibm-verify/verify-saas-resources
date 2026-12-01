@@ -1,0 +1,81 @@
+info:
+  name: Cancel a list of requests
+  type: http
+  seq: 17
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/requests/cancel"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "requests": [
+          {
+            "requestId": "string",
+            "justification": "string"
+          }
+        ],
+        "justification": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/requests/cancel"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "id": "string",
+              "executed": false,
+              "errorCode": "string",
+              "errorMessage": "string"
+            }
+          ]
+
+docs: |-
+  `POST /v1.0/requests/cancel`
+
+  Entitlements required: manageAccessRequest [Manage Access Request]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `requests` | array of object | yes | List of objects that contains the information that is used for each request; fields: `requestId`, `justification`; sent in this request |
+  | `justification` | string | no | Common justification that is used for the BulkOperation objects that don't have a justification.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/cancel_0)

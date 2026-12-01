@@ -1,0 +1,6 @@
+info:
+  name: Identity Provider Attribute Mappings
+  type: folder
+
+request:
+  auth: inherit

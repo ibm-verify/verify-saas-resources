@@ -1,0 +1,120 @@
+info:
+  name: Deprecated - Retrieve campaign statistics
+  type: http
+  seq: 5
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/admin/campaigns/stats"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filterType
+      value: all
+      type: query
+      description: "The filter type to apply: 'all', 'createdby', 'type', 'reviewer', 'state', 'priority', 'application'."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/campaigns/stats"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "filterType": "string",
+                "count": 0,
+                "entity": "string",
+                "user": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "group": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "application": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                },
+                "numApprovedItems": 0,
+                "numRejectedItems": 0,
+                "numUnprocesedItems": 0,
+                "numNoMoreOnTargetItems": 0,
+                "completion": 0,
+                "delegators": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  }
+                ]
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/admin/campaigns/stats`
+
+  The api to get campaign statistics v1.0 (v1.0/admin/campaigns/stats) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/campaigns/stats API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get campaign statistics. If called by an application owner, the API returns the details for campaigns that the owner created or that contain at least one application that the owner owns. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/admincampaignstats)

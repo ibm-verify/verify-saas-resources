@@ -1,0 +1,118 @@
+info:
+  name: Get webui template in the system for a given profile id and template id
+  type: http
+  seq: 7
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/templates/:templateId/profiles/:profileId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: templateId
+      value: "{{template_id}}"
+      type: path
+      description: Template id for which webui template needs to be fetched
+    - name: profileId
+      value: "{{profile_id}}"
+      type: path
+      description: Profile id for which webui template needs to be fetched
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["accountLifeCycle", "adapterInfo"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/templates/:templateId/profiles/:profileId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "accountLifeCycle": {
+              "ResourceAPIAttributes": [
+                {
+                  "attributeName": "string",
+                  "defaultSource": 0,
+                  "displayName": "string",
+                  "order": "string",
+                  "outboundTracking": false,
+                  "readOnly": false,
+                  "required": false,
+                  "valueType": "string"
+                }
+              ],
+              "attributeSourcesInfo": {
+                "sourceIdField": "string",
+                "url": "string"
+              },
+              "targetDetailSections": [
+                {
+                  "attributes": [
+                    {}
+                  ],
+                  "displayName": {
+                    "textKey": "string"
+                  },
+                  "description": {
+                    "textKey": "string"
+                  },
+                  "sectionSequenceNumber": 0
+                }
+              ]
+            },
+            "adapterInfo": {
+              "description": "string",
+              "endpointName": "string",
+              "profileName": "string",
+              "providerType": "string",
+              "templateId": "string"
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/templates/:templateId/profiles/:profileId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /config/v1.0/templates/{templateId}/profiles/{profileId}`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getwebuitemplateforprofile)

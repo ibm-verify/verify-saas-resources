@@ -1,0 +1,101 @@
+info:
+  name: Creates a new entitlement
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/entitlements"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "application": "<unique identifier>",
+        "name": "Test entitlement unique name",
+        "type": "role",
+        "description": "Test entitlement description",
+        "subType": "regular",
+        "category": "Test category",
+        "extRef": "<unique_identifier>",
+        "conditionSet": [
+          {}
+        ],
+        "rightsValuesV2": [
+          {
+            "entitlement": "<unique identifier>",
+            "values": "{\\\"right1\\\": \\\"r1\\\", \\\"right2\\\" : [\\\"r21\\\", \\\"r22\\\"]}"
+          }
+        ],
+        "rightsValues": [
+          {
+            "entitlement": "<unique identifier>",
+            "values": [
+              "string"
+            ]
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/entitlements"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "d865f244-43dc-4a54-bb6d-fe31ed81d821"
+          }
+
+docs: |-
+  `POST /v1.0/entitlements`
+
+  The API creates a new entitlement of type role or permission for a specific tenant. In case the entitlement is a dynamic role it cannot be associated with any application while creation. In case of roles it is possible to add a list of children which could possibly be a set of roles as well as permissions. The children can be added or removed via API POST /authz/v1.0/entitlements/{entitlement}/children. Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Unique name of the entitlement across the application.; sent in this request |
+  | `type` | string | yes | Specifies the type of the entitlement. Supported values are:1. role - To create an application role or dynamic role.2. permission - To...; one of `role`, `permission`; sent in this request |
+  | `application` | string | yes | Application code is the unique identifier of an application. If type is specified as 'permission' or 'role' with subtype as 'regular', then...; sent in this request |
+  | `description` | string | no | Description of the entitlement.; sent in this request |
+  | `subType` | string | no | [Deprecated] Specifies the subtype of the entitlement. Supported values are:1. regular - (default) If type is specified as permission, then...; one of `regular`, `dynamic`; sent in this request |
+  | `category` | string | no | Category of the entitlement.; sent in this request |
+  | `extRef` | string | no | Unique identifier of the mapped object in the connected application.; sent in this request |
+  | `conditionSet` | array of object | no | [Deprecated] Condition set to determine the users that belong to this role. Condition set is only applicable in case the entitlement type...; sent in this request |
+  | `rightsValuesV2` | array of object | no | Fixed multiple rights values associated to child permissions; fields: `entitlement`, `values`; sent in this request |
+  | `rightsValues` | array of object | no | Fixed rights value associated to child permissions which are fetched during application onboarding.; fields: `entitlement`, `values`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createentitlement)

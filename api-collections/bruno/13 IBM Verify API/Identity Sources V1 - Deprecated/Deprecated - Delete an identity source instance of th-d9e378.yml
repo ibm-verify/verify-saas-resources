@@ -1,0 +1,93 @@
+info:
+  name: Deprecated - Delete an identity source instance of the tenant with the specified instance
+  type: http
+  seq: 7
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1.0/identitysources/:instanceId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: instanceId
+      value: "{{instance_id}}"
+      type: path
+      description: The unique ID of identity source instance.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/identitysources/:instanceId"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/identitysources/:instanceId"
+      method: DELETE
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/identitysources/:instanceId"
+      method: DELETE
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The retrieval failed because the resource wasn't found",
+            "messageId": "CSIAG0605E"
+          }
+
+docs: |-
+  **Deprecated** in the IBM Verify API reference.
+
+  `DELETE /v1.0/identitysources/{instanceId}`
+
+  This API is deprecated and will be removed after June 1 2025. Use the Version 2.0 API: /v2.0/identitysources/{instanceId} The REST interface that deletes a particular instance of identity source. Entitlements required: manageIdentitySources
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deleteidentitysourcev1)

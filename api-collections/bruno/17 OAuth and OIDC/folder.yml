@@ -1,0 +1,6 @@
+info:
+  name: 17 OAuth and OIDC
+  type: folder
+
+request:
+  auth: inherit

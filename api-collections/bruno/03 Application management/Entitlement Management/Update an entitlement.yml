@@ -1,0 +1,77 @@
+info:
+  name: Update an entitlement
+  type: http
+  seq: 11
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/entitlements/:entitlement"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: Unique ID of the entitlement.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Test entitlement unique name",
+        "description": "Test entitlement description",
+        "owner": "<unique ID>",
+        "conditionSet": [
+          {}
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/entitlements/:entitlement"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `PATCH /v1.0/entitlements/{entitlement}`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements]. This API updates the specified entitlement with update fields in the JSON body
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the entitlement. Unique accross the application; sent in this request |
+  | `description` | string | no | Description; sent in this request |
+  | `owner` | string | no | Id of the user owner of the entitlement; sent in this request |
+  | `conditionSet` | array of object | no | [Deprecated] Condition set to determine the users that belong to this role. And, Example...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateentitlement)

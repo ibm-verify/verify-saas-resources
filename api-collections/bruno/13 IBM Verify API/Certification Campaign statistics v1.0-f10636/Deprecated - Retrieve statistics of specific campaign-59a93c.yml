@@ -1,0 +1,135 @@
+info:
+  name: Deprecated - Retrieve statistics of specific campaign instances (GET /v1.0/admin/instances/stats)
+  type: http
+  seq: 6
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/admin/instances/stats"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filterType
+      value: all
+      type: query
+      description: "The filter type to apply: 'all', 'createdby', 'type', 'reviewer', 'state', 'priority', 'application'."
+      disabled: true
+    - name: state
+      value: all
+      type: query
+      description: "The filter for the campaign instance state: 'all', 'noinstance', 'aborted', 'closed', 'completed', 'created', 'deleted', 'failed', 'paused', 'running', 'starting', 'success', 'cancelled'. Multiple..."
+      disabled: true
+    - name: overallState
+      value: all
+      type: query
+      description: "The filter for the overall state of the campaign instance: 'all', 'active', 'inactive'."
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "The generic filter for returning campaigns that contains the passed string in one of the following attributes: name (Campaign instance name)"
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances/stats"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "filterType": "string",
+                "count": 0,
+                "entity": "string",
+                "user": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "group": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "application": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                },
+                "numApprovedItems": 0,
+                "numRejectedItems": 0,
+                "numUnprocesedItems": 0,
+                "numNoMoreOnTargetItems": 0,
+                "completion": 0,
+                "delegators": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  }
+                ]
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/admin/instances/stats`
+
+  The api to get statistics of specific campaign instances v1.0 (v1.0/admin/instances/stats) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/instances/stats API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get aggregated statistics about campaign instances depending on the specified filter. If called by an application owner, the API returns statistics of the instances that the owner created or that contain at least one application that the owner owns. Entitlements...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/admininstancesstats)

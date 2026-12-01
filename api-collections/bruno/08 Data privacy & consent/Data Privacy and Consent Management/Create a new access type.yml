@@ -1,0 +1,66 @@
+info:
+  name: Create a new access type
+  type: http
+  seq: 21
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/privacy/access-types"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "string",
+        "id": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/access-types"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /config/v1.0/privacy/access-types`
+
+  Use this API to create access types. Entitlements required: managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Access Type Name,allowed special characters, (!@#$-_+.); sent in this request |
+  | `id` | string | no | Access type identifier. This fields needs to be provided, it accepts a alphanumeric characters and -,_. Access types starting with id...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/postaccesstypes)

@@ -1,0 +1,6 @@
+info:
+  name: Tenant policy configuration
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,62 @@
+info:
+  name: Check if the email address is in the email suppression list
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/notification/suppression/email/:emailAddress"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: emailAddress
+      value: "{{email_address}}"
+      type: path
+      description: The email address
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/notification/suppression/email/:emailAddress"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "recipient": "string"
+          }
+
+docs: |-
+  `GET /v1.0/notification/suppression/email/{emailAddress}`
+
+  Check if the email address is in the email suppression list. If it is, the email suppression object is returned. Otherwise, returns 404 Not Found.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getemailsuppression)

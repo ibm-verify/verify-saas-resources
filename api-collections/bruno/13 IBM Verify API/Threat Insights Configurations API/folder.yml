@@ -1,0 +1,6 @@
+info:
+  name: Threat Insights Configurations API
+  type: folder
+
+request:
+  auth: inherit

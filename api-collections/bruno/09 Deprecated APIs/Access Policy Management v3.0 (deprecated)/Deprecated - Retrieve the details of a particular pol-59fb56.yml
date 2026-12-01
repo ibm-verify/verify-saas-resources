@@ -1,0 +1,111 @@
+info:
+  name: Deprecated - Retrieve the details of a particular policy specified with id
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v3.0/policyvault/accesspolicy/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{accesspolicy_id}}"
+      type: path
+      description: The policy identifier.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v3.0/policyvault/accesspolicy/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": 123456,
+            "name": "Common Authentication policy",
+            "description": "Policy for all applications",
+            "creationTime": "2017-11-22-16.41.16",
+            "author": "IUI-XXX123",
+            "lastModifiedOn": "2017-11-22-16.41.16",
+            "lastModifiedBy": "IUI-XXX123",
+            "predefined": false,
+            "schemaVersion": "urn:access:policy:3.0:schema",
+            "validations": {
+              "subscriptionsNeeded": "['conditional.access', 'mfa.authn']"
+            },
+            "containsFirstFactor": true,
+            "enforcementType": "fedSSO"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v3.0/policyvault/accesspolicy/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v3.0/policyvault/accesspolicy/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The action: [GET] failed because the resource [1234] was not found.",
+            "messageId": "CSIAH5397E"
+          }
+
+docs: |-
+  **Deprecated** in the IBM Verify API reference.
+
+  `GET /v3.0/policyvault/accesspolicy/{id}`
+
+  Deprecated: This API is deprecated and will be removed after 23 December 2023. Use the Version 5.0 The REST interface to retrieve the policy for a specified ID. Entitlements required: readAccessPolicies (Read Access Policies) OR Entitlements required: manageAccessPolicies (Manage Access Policies)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getv3policybyid)

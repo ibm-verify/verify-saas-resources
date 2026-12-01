@@ -1,0 +1,6 @@
+info:
+  name: Account expiration configuration
+  type: folder
+
+request:
+  auth: inherit

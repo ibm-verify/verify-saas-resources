@@ -1,0 +1,110 @@
+info:
+  name: Initiate QR Login
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/factors/qr/authenticate?profileId=default"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: profileId
+      value: default
+      type: query
+      description: An IBM Verify registration profile identifier
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const id = body.id || (body.verification && body.verification.id);
+        if (id) { bru.setVar("qr_verification_id", id); console.log("[IBM Verify] QR login ID:", id); }
+        if (body.dsi) { bru.setVar("qr_dsi", body.dsi); }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/authenticate?profileId=default"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "qr-001",
+            "state": "PENDING",
+            "qrCode": "iVBORw0KGgoAAA==",
+            "created": "2018-07-16T02:13:47.719Z",
+            "dsi": "vyRs27v4DWLaKixvuBmN9DxAR",
+            "expiry": "2018-07-16T02:13:47.719Z",
+            "location": "/v2.0/factors/qr/1e5fa156-3754-4265-8796-1a2f0a6f036f",
+            "lsi": "vu6Jak84Uhv1MkFFjglRB00rm",
+            "profileId": "ecb2bbbb-fd45-4ce9-957f-f18eaf65dfe8",
+            "serviceName": "Cloud Security",
+            "tenant": "tenant.example.com",
+            "type": "qr",
+            "updated": "2018-07-16T02:13:47.719Z"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/authenticate?profileId=default"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/qr/authenticate?profileId=default"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Initiate a QR code login flow. Returns QR code data (image/URI) to display to the user. **Note:** This is a GET request — not POST. The user scans the QR code with the IBM Verify mobile app to authenticate. The verification ID is stored in `qr_verification_id`.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createqrverification_20)

@@ -1,0 +1,111 @@
+info:
+  name: List Application Entitlements
+  type: http
+  seq: 15
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{application_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has birthRightAccess flag", () => expect(res.getBody().birthRightAccess).to.be.a("boolean"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "birthRightAccess": false,
+            "requestAccess": true,
+            "entitlements": [
+              {
+                "id": "ent-001",
+                "created": 1793577600000,
+                "grantType": "DISC",
+                "assignee": {
+                  "subjectId": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+                  "subjectType": "user",
+                  "displayName": "John Smith",
+                  "email": "john.smith@example.com",
+                  "userName": "jsmith",
+                  "realm": "cloudIdentityRealm",
+                  "userType": "regular"
+                },
+                "assigner": {
+                  "displayName": "Admin User",
+                  "email": "admin@example.com",
+                  "userName": "admin",
+                  "realm": "cloudIdentityRealm",
+                  "userType": "regular"
+                }
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:id/entitlements"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  List the entitlements of an application, plus its `birthRightAccess` and `requestAccess` settings.
+
+  **Entitlements:** `manageAppAccessAdmin`, `manageAppAccessOwner`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getentitlements)

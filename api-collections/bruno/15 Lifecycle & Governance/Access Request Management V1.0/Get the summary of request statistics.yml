@@ -1,0 +1,67 @@
+info:
+  name: Get the summary of request statistics
+  type: http
+  seq: 12
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/request/stats"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: asRequestor
+      value: "False"
+      type: query
+      description: If set to true, the search is performed as requestor and not beneficiary.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["needMyAction", "needOthersAction", "otherCount", "totalCount"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/request/stats"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "needMyAction": 0,
+            "needOthersAction": 0,
+            "otherCount": 0,
+            "totalCount": 0
+          }
+
+docs: |-
+  `GET /v1.0/request/stats`
+
+  Entitlements required: manageAccessRequest [Manage Access Request]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/stats_0)

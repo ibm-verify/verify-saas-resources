@@ -1,0 +1,87 @@
+info:
+  name: Check if the given attribute is used in the dynamic group condition set
+  type: http
+  seq: 11
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/dynamicgroups/attribute/:attributeName"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: attributeName
+      value: "{{attribute_name}}"
+      type: path
+      description: Attribute name to check in the dynamic group condition set.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/attribute/:attributeName"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/attribute/:attributeName"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/attribute/:attributeName"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/dynamicgroups/attribute/{attributeName}`
+
+  This API checks whether a specified attribute exists in the condition set of any dynamic group associated with the given tenant. Entitlement required: tenantAdmin, manageAttributes Note: You only need one entitlement, but you can have more than one.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-dynamicgroups-attribute-attributename)

@@ -1,0 +1,6 @@
+info:
+  name: 09 Deprecated APIs
+  type: folder
+
+request:
+  auth: inherit

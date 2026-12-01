@@ -1,0 +1,106 @@
+info:
+  name: Fetches the details of an application accessible to owner
+  type: http
+  seq: 13
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/owner/applications/:applicationId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: Unique identifier of an application
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:applicationId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "string",
+            "type": "string",
+            "icon": "string",
+            "provisioning": {
+              "policies": {
+                "deProvAction": "Delete account",
+                "deProvPolicy": "automatic",
+                "gracePeriod": 0,
+                "provPolicy": "automatic",
+                "passwordSync": "string",
+                "adoptionPolicy": {
+                  "remediationPolicy": {
+                    "policy": "ON_TARGET"
+                  }
+                }
+              },
+              "provisioningState": "string"
+            },
+            "templateId": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:applicationId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/owner/applications/:applicationId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/owner/applications/{applicationId}`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle) or manageAppAccessOwner (Manage application entitlements)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getapplication_0)

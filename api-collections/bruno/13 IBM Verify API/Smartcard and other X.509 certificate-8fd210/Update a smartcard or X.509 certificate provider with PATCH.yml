@@ -1,0 +1,85 @@
+info:
+  name: Update a smartcard or X.509 certificate provider with PATCH
+  type: http
+  seq: 7
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/config/v1.0/smartcard-providers/:smartcardProviderId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: smartcardProviderId
+      value: "{{smartcard_provider_id}}"
+      type: path
+      description: smartcardProviderId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/smartcard-providers/:smartcardProviderId"
+      method: PATCH
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/smartcard-providers/:smartcardProviderId"
+      method: PATCH
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/smartcard-providers/:smartcardProviderId"
+      method: PATCH
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PATCH /config/v1.0/smartcard-providers/{smartcardProviderId}`
+
+  Update the smartcard or X.509 certificate provider configuration with PATCH and returns the modified provider configuration. Entitlements required: manageIdentitySources (Manage identity providers).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchsmartcardprovider)

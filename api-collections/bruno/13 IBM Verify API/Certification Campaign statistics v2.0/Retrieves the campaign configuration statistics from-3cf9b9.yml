@@ -1,0 +1,144 @@
+info:
+  name: Retrieves the campaign configuration statistics from the specific tenant
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/campaigns/stats"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+  params:
+    - name: filterType
+      value: all
+      type: query
+      description: "The filter type to apply: 'all', 'createdby', 'type', 'reviewer', 'state', 'priority', 'application'."
+      disabled: true
+    - name: types
+      value: ""
+      type: query
+      description: "The filter for the campaign configuration type: 'userassignment', 'groupassignment', 'account', 'groupmembership'. Multiple values can be selected."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns/stats"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "filterType": "string",
+                "count": 0,
+                "entity": "string",
+                "user": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "group": {
+                  "id": "string",
+                  "name": "string",
+                  "email": "string",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string"
+                },
+                "application": {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                },
+                "numApprovedItems": 0,
+                "numRejectedItems": 0,
+                "numUnprocesedItems": 0,
+                "numRemovedFromTargetItems": 0,
+                "completion": 0,
+                "delegators": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  }
+                ]
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns/stats"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v2.0/campaigns/stats`
+
+  The API is used to retrieve the campaign configuration statistics from the specific tenant. The owners of the application can retrieve the statistics of the campaign configurations that are created by them or includes at least one application owned by them. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/campaignstats)

@@ -1,0 +1,113 @@
+info:
+  name: Retrieves the details of the Reviewer Types available for the specific Campaign Type
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/reviewer/types/:campaigntype"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+  params:
+    - name: continuous
+      value: no
+      type: query
+      description: The filter for retrieving continuous campaigns vs. non-continuous. Allowed values are 'yes', 'no'.
+      disabled: true
+    - name: campaigntype
+      value: "{{campaigntype}}"
+      type: path
+      description: The valid unique identifier of type campaign. Allowed values are 'userassignment', 'groupassignment', 'account' and 'groupmembership'.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/reviewer/types/:campaigntype"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "limit": 0,
+            "page": 0,
+            "resources": [
+              {}
+            ],
+            "success": false,
+            "status": "https://example.com/resource",
+            "messageId": "string",
+            "description": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/reviewer/types/:campaigntype"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/reviewer/types/:campaigntype"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v2.0/reviewer/types/{campaigntype}`
+
+  The API is used to retrieve the campaign Reviewer Types based on the Campaign Type. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getreviewertypesbycampaigntype)

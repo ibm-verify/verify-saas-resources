@@ -1,0 +1,119 @@
+info:
+  name: Flush Dead Letters
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/flush"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{webhook_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "limit": 100
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/flush"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/flush"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/flush"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/flush"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Reconcile (re-deliver) undelivered notifications for a webhook. There is no per-item retry. The optional body `{from, to, limit}` narrows the time window (date-time) and the count. Duplicate calls for the same webhook are ignored, and a run lasts at most two hours or until all dead letters are reconciled. Returns 200 with no body.
+
+  **API reference:** Reconcile undelievered notifications. Duplicate calls per webhook will be ignored.
+  Will run for at most two hours, or until all deadletters are reconciled.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `from` | string (date-time) | no |  |
+  | `limit` | integer (int64) | no | sent in this request |
+  | `to` | string (date-time) | no |  |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhookflushdeadletter)

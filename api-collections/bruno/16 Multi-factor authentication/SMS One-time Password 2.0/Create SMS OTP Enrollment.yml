@@ -1,0 +1,139 @@
+info:
+  name: Create SMS OTP Enrollment
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/smsotp"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "userId": "{{user_id}}",
+        "phoneNumber": "+61400000000"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const eid = body.id || (body.enrollment && body.enrollment.id);
+        if (eid) { bru.setVar("sms_enrollment_id", eid); console.log("Set sms_enrollment_id =", eid); }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v2.0/factors/smsotp"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "enr-620b2a00-0000-0000-0000-000000000001",
+            "userId": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "type": "smsotp",
+            "enabled": true,
+            "attributes": {
+              "phoneNumber": "+15345678911"
+            },
+            "created": "2018-07-16T02:13:47.719Z",
+            "updated": "2018-07-16T02:13:47.719Z",
+            "validated": true
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v2.0/factors/smsotp"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/smsotp"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/smsotp"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Enroll a user for SMS OTP authentication. The enrollment ID is stored in `sms_enrollment_id`.
+
+  **API reference:** Create a SMS one-time password enrollment.
+
+  If the authenticated user has the entitlement 'manageEnrollMFAMethodAnyUser', then the 'userId' attribute must be present in the request payload. Otherwise, the enrollment is associated with the authenticated user.
+
+  **Entitlements:** `manageEnrollMFAMethodAnyUser`, `manageEnrollMFAMethod`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `phoneNumber` | string | yes | The phone number to be used to deliver one-time password values; sent in this request |
+  | `userId` | string | no | The unique identifier of the associated user; sent in this request |
+  | `enabled` | boolean | no | The enabled state of the enrollment to be used in runtime flows |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createsmsotpenrollment_20)

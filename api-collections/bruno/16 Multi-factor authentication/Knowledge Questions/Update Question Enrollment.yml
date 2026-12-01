@@ -1,0 +1,171 @@
+info:
+  name: Update Question Enrollment
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v2.0/factors/questions/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{questions_enrollment_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "attributes": {
+          "questions": [
+            {
+              "questionKey": "mothersMaidenName",
+              "answer": "smith"
+            }
+          ]
+        },
+        "enabled": true,
+        "references": {
+          "profileId": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+          "questions": [
+            {
+              "question": "What is your mother's maiden name?",
+              "questionKey": "mothersMaidenName"
+            }
+          ]
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/factors/questions/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Update the answers for a knowledge questions enrollment.
+
+  **API reference:** Update a knowledge question enrollment.
+
+  To add a new answer, or update an existing answer, then include the 'answer' attribute alongside the 'questionKey'. If an entry is missing or removed from the 'questions' list, then that question is removed from the enrollment. At least one question must remain enrolled.
+
+   If the number of questions are fewer than the minimum required for a valid enrollment, then the enrollment is considered incomplete. The 'validated' attribute value is set as 'false' and the enrollment is not available for productive runtime verifications.
+
+  If the authenticated user does not have the entitlement 'manageEnrollMFAMethodAnyUser' then the user is only permitted to access enrollments that they are associated with.
+
+  **NB:** To have this feature installed on the tenant please contact support.
+
+  **Entitlements:** `manageEnrollMFAMethodAnyUser`, `manageEnrollMFAMethod`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | The unique identifier of the enrollment; set by the server |
+  | `userId` | string | yes | The unique identifier of the associated user; set by the server |
+  | `type` | string | yes | The type of authentication factor enrollment; set by the server |
+  | `created` | string | yes | The creation time of the enrollment; set by the server |
+  | `updated` | string | yes | The time the enrollment was last updated; set by the server |
+  | `enabled` | boolean | yes | The enabled state of the enrollment to be used in runtime flows; sent in this request |
+  | `validated` | boolean | yes | The validation state of the enrollment; set by the server |
+  | `attributes` | object | yes | A set of knowledge questions enrollment attribute.; fields: `questions`; sent in this request |
+  | `references` | object | yes | A knowledge questions enrollment's references.; fields: `profileId`, `questions`; sent in this request |
+  | `attempted` | string | no | The time the enrollment was last used for verification; set by the server |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatekqenrollment_20)

@@ -1,0 +1,112 @@
+info:
+  name: Authenticate User
+  type: http
+  seq: 19
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/Users/authentication"
+  headers:
+    - name: Content-Type
+      value: application/scim+json
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: method
+      value: string
+      type: query
+      description: Method to use for authentication. Valid value is "compare". If not present "bind" is used.
+      disabled: true
+    - name: returnUserRecord
+      value: string
+      type: query
+      description: Set the value to true to return the complete user record if the user is authenticated. If not present or present and not true, only the user's idattribute is returned if the user is authenticated.
+      disabled: true
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:ibm:core:2.0:AuthenticateUser"
+        ],
+        "userName": "{{username}}",
+        "password": "{{user_password}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/Users/authentication"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "schemas": [
+              "urn:ietf:params:scim:schemas:core:2.0:User"
+            ]
+          }
+  - name: 400 Invalid Credentials
+    request:
+      url: "{{baseUrl}}/v2.0/Users/authentication"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string",
+            "scimType": "INVALID_CREDS:"
+          }
+
+docs: |-
+  Validates a user's password server-side. Returns 200 if the credentials are correct. Note: the path is /v2.0/Users/authentication — there is no /:id path parameter. Useful for validating credentials without issuing a token.
+
+  **Entitlements:** `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `authn`, `authnAnyUser`, `manageUsers`, `manageUsersInStandardGroups`
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `schemas` | array of string | yes | An array of strings that contain the URIs that are used to indicate the namespaces of the SCIM schemas that define the attributes in the...; sent in this request |
+  | `userName` | string | yes | The user's name.; sent in this request |
+  | `password` | string | yes | The user's password.If the password contains extended ASCII characters then you must add charset=utf-8 in the Content-Type header when...; sent in this request |
+  | `urn:ietf:params:scim:schemas:extension:ibm:2.0:Notification` | object | no | fields: `notifyType`, `notifyPassword`, `notifyManager` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/authenticateuser)

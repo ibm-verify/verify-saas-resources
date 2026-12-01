@@ -1,0 +1,124 @@
+info:
+  name: Create a metadata service entry
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": true,
+        "trustAnchorIds": "[\"FIDO MDS JWT cert\"]",
+        "url": "https://mds3.fidoalliance.org/"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() >= 200 && res.getStatus() < 300) {
+          try {
+            const created = res.getBody();
+            if (created && created.id) { bru.setVar("md_id", created.id); }
+          } catch (e) {}
+        }
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["enabled", "id", "lastUpdate", "nextUpdate", "predefined", "revision", "status", "trustAnchorIds"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "enabled": false,
+            "id": "2f6462e0-3544-4a45-a418-85edd59269a1",
+            "lastUpdate": 0,
+            "nextUpdate": 0,
+            "predefined": false,
+            "revision": 13,
+            "status": "SUCCESS",
+            "trustAnchorIds": "[\"FIDO MDS JWT cert\"]",
+            "url": "https://mds3.fidoalliance.org/"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v2.0/factors/fido2/metadata/mds"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `POST /config/v2.0/factors/fido2/metadata/mds`
+
+  Create a metadata service entry. Entitlements: - manageMFAMethods (Manage second-factor authentication method configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `url` | string | yes | The URL of the Metadata Service.; sent in this request |
+  | `enabled` | boolean | yes | Specifies whether this Metadata Service entry is enabled. Disabled entries will not have their contents fetched and will not present the...; sent in this request |
+  | `trustAnchorIds` | array of string | yes | The list of friendly names of configured signer certificates which will be used for validation of the Metadata Service. Currently this...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/create_2)

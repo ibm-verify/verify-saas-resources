@@ -1,0 +1,129 @@
+info:
+  name: Update draft in system
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/profiles/:profileId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: profileId
+      value: "{{profile_id}}"
+      type: path
+      description: ID of the profile to get
+  body:
+    type: json
+    data: |-
+      {
+        "description": "string",
+        "name": "string",
+        "targetEndpoint": "string",
+        "draftExists": false,
+        "source": "string",
+        "state": "string",
+        "attributeList": [
+          {
+            "attributeId": "string",
+            "attributeMapping": "string",
+            "attributeName": "string",
+            "mutability": "string",
+            "customAttribute": false,
+            "required": false,
+            "uniqueness": "string",
+            "dataType": "string",
+            "displayName": "string",
+            "multivalued": false,
+            "targetAttributeName": "string"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["id"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/profiles/:profileId"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "attr_list": {
+              "targetEndpoint": "string",
+              "attributes": [
+                {
+                  "schema": "string",
+                  "attributeName": "string",
+                  "attributeMapping": "string",
+                  "dataType": "string",
+                  "displayName": "string",
+                  "mutability": "string",
+                  "multivalued": false,
+                  "customAttribute": false
+                }
+              ]
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/profiles/:profileId"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /config/v1.0/profiles/{profileId}`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Unique Name for the draft; sent in this request |
+  | `description` | string | yes | sent in this request |
+  | `targetEndpoint` | string | yes | Name of the target like box,salesforce.; sent in this request |
+  | `draftExists` | boolean | no | sent in this request |
+  | `source` | string | no | sent in this request |
+  | `state` | string | no | sent in this request |
+  | `attributeList` | array of object | no | Attribute object.; fields: `attributeId`, `attributeMapping`, `attributeName`, `mutability`, `customAttribute`, `required`, `uniqueness`, `dataType`, ...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatedraft)

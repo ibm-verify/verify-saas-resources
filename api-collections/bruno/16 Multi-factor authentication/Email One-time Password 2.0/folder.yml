@@ -1,0 +1,13 @@
+info:
+  name: Email One-time Password 2.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Email OTP factor. Users receive a 6-digit code via email.
+
+    📖 [Email OTP documentation](https://docs.verify.ibm.com/verify/reference/createemailotpenrollment_20)
+  type: text/markdown

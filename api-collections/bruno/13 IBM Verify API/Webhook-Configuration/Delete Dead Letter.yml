@@ -1,0 +1,105 @@
+info:
+  name: Delete Dead Letter
+  type: http
+  seq: 16
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/:dlId"
+  params:
+    - name: id
+      value: "{{webhook_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+    - name: dlId
+      value: "{{dead_letter_id}}"
+      type: path
+      description: dlId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/:dlId"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/:dlId"
+      method: DELETE
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/:dlId"
+      method: DELETE
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id/deadletters/:dlId"
+      method: DELETE
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Permanently discard a dead letter event.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhookdeletedeadletter)

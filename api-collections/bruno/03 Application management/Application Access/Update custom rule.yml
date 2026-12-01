@@ -1,0 +1,86 @@
+info:
+  name: Update custom rule
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/applications/rules/:ruleId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: ruleId
+      value: "{{rule_id}}"
+      type: path
+      description: Id of the rule to be updated.
+  body:
+    type: json
+    data: |-
+      {
+        "ruleType": "string",
+        "ruleScript": "string",
+        "templateId": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/applications/rules/:ruleId"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/rules/:ruleId"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /v1.0/applications/rules/{ruleId}`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `ruleType` | string | no | Type of rule; sent in this request |
+  | `ruleScript` | string | no | Script for the rule; sent in this request |
+  | `templateId` | string | no | Template id associated with the rule; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updaterule)

@@ -1,0 +1,106 @@
+info:
+  name: Create API Client
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/apiclients"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "clientName": "Sample API Client",
+        "enabled": true,
+        "entitlements": [
+          "manageUsers",
+          "readUsers"
+        ],
+        "description": "Created by the API collection"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body.id || body.clientId) { bru.setVar("api_client_id", body.id || body.clientId); }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/apiclients"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "abc123",
+            "clientName": "Sample API Client",
+            "enabled": true,
+            "clientId": "abc123",
+            "clientSecret": "ONLY_SHOWN_ONCE_save_immediately",
+            "entitlements": [
+              "manageUsers",
+              "readUsers"
+            ]
+          }
+
+docs: |-
+  Create a new API client (machine-to-machine). The `entitlements` array controls which API scopes the client can access. **The `clientSecret` is only returned at creation time — save it immediately.** The new client ID is stored in `api_client_id`.
+
+  **API reference:** Creates an API client with a random client ID and secret and assigns the given entitlements. The client is configured with the client_credentials grant type. You must perform a GET operation on the returned location header to get the generated client ID and secret.
+
+  The entitlements array can contain any combination of entitlements.
+
+  List of API Client entitlements:
+
+  (Table omitted here: see the documentation page.)
+
+  **Entitlements:** `manageAPIClients`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `clientName` | string | yes | the friendly name of the client; sent in this request |
+  | `entitlements` | array of string | yes | the list of entitlements assigned to the client; sent in this request |
+  | `enabled` | boolean | yes | whether or not the client can be used to generate tokens; sent in this request |
+  | `clientId` | string | no | the unique identifier of the client. If unspecified, a random client ID is generated. Note that client ID of clients that have been deleted... |
+  | `clientSecret` | string | no | the generated client secret for authorization. If unspecified, a random client secret is generated |
+  | `overrideSettings` | object | no | fields: `restrictScopes`, `scopes`, `signKeyLabel`, `accessTokenLifetime` |
+  | `description` | string | no | a description of the client; sent in this request |
+  | `additionalProperties` | object | no | additional properties for the client |
+  | `ipFilterOp` | string | no | the operation of the ip filter. The default setting is null, which means that the ip filter is disabled; one of `allow`, `deny` |
+  | `ipFilters` | array of string | no | the list of ips |
+  | `jwkUri` | string | no | the JSON web key URI endpoint |
+  | `additionalConfig` | object | no | fields: `clientAuthMethod`, `validateClientAssertionJti`, `allowedClientAssertionVerificationKeys` |
+  | `idTokenSigningAlg` | string | no | ID token signing algorithm. List of algorithms (id_token_signing_alg_values_supported) available at... |
+  | `accessTokenType` | string | no | Type of access token to be generated. Default is 'default'; one of `default`, `jwt` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createapiclient)

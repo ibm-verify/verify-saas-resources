@@ -1,0 +1,6 @@
+info:
+  name: Well-Known Uniform Resource Identifiers
+  type: folder
+
+request:
+  auth: inherit

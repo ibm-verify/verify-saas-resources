@@ -1,0 +1,106 @@
+info:
+  name: Retrieve the details of all the identity source types
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/identitysourcetypes"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: minimal
+      value: "False"
+      type: query
+      description: A flag indicating whether send back only a small number of details.
+      disabled: true
+    - name: excludemetadata
+      value: "False"
+      type: query
+      description: A flag indicating whether to include metadata of SAML Enterprise.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["identitySourceTypes", "totalCount"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/identitysourcetypes"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "identitySourceTypes": [
+              {
+                "description": "Login with Cloud Directory",
+                "displayName": "Cloud Directory",
+                "enabled": true,
+                "id": 1,
+                "multiInstance": false,
+                "predefined": true,
+                "properties": [
+                  {
+                    "key": "policy_id",
+                    "value": "urn:ibm:security:authentication:asf:basicldapuser",
+                    "configMap": {}
+                  }
+                ],
+                "providerType": "ibmldap",
+                "realmName": "cloudIdentityRealm",
+                "sourceCategory": "localregistry"
+              }
+            ],
+            "totalCount": 1
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/identitysourcetypes"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+
+docs: |-
+  `GET /v1.0/identitysourcetypes`
+
+  The REST interface that retrieves the details of all the identity source types. Entitlements required: readIdentitySources , manageIdentitySources Note: The properties and the number of properties differ with the identity source type. More information about the payloads and properties associated with various identity source types can be found in the knowledge center here .
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/gettenantsourcetypes)

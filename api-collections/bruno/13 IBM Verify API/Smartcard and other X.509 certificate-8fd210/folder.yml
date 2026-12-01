@@ -1,0 +1,6 @@
+info:
+  name: Smartcard and other X.509 certificate provider configuration
+  type: folder
+
+request:
+  auth: inherit

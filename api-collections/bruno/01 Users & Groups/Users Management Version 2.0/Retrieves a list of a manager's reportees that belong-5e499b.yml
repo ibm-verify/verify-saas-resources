@@ -1,0 +1,169 @@
+info:
+  name: Retrieves a list of a manager's reportees that belong to a specified tenant and match the
+  type: http
+  seq: 15
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/Me/reportees"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: filter
+      value: string
+      type: query
+      description: The SCIM compliant search filter. For example, userName eq "john". The filter should be no longer than 4096 characters in length.
+      disabled: true
+    - name: attributes
+      value: string
+      type: query
+      description: The list of attributes that are passed in as comma-separated values that are used when passing the result back to the caller. To improve performance, specify in the list only the attributes that you...
+      disabled: true
+    - name: count
+      value: string
+      type: query
+      description: Specifies the maximum number of query results per page. A negative value is interpreted as 0. A value of 0 indicates that no resource results are to be returned, except for totalResults.
+      disabled: true
+    - name: startIndex
+      value: string
+      type: query
+      description: A 1-based index that indicates the start index that is used when the number of users is returned. A value less than 1 is interpreted as 1.
+      disabled: true
+    - name: sortBy
+      value: string
+      type: query
+      description: Sort the results by the specified criteria when the users are returned.
+      disabled: true
+    - name: sortOrder
+      value: ascending
+      type: query
+      description: The sorting order when the number of users is returned.
+      disabled: true
+    - name: useBookmark
+      value: "true"
+      type: query
+      description: Return a bookmark in the response if there are more users to be returned.
+      disabled: true
+    - name: nextPage
+      value: string
+      type: query
+      description: The bookmark that indicates the next page of users to be returned.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["schemas", "totalResults"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/Me/reportees"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+            ],
+            "totalResults": 0,
+            "startIndex": 0,
+            "itemsPerPage": 0,
+            "Resources": [
+              {
+                "addresses": [
+                  {
+                    "locality": "string",
+                    "country": "string",
+                    "type": "work",
+                    "streetAddress": "string",
+                    "postalCode": "string",
+                    "formatted": "string",
+                    "primary": false,
+                    "region": "string"
+                  }
+                ],
+                "emails": [
+                  {
+                    "type": "work",
+                    "value": "user@example.com"
+                  }
+                ],
+                "id": "string",
+                "name": {
+                  "formatted": "string",
+                  "familyName": "string",
+                  "givenName": "string",
+                  "middleName": "string"
+                },
+                "schemas": [
+                  "urn:ietf:params:scim:schemas:core:2.0:User"
+                ],
+                "userName": "string",
+                "externalId": "string",
+                "meta": {
+                  "resourceType": "string",
+                  "created": "string",
+                  "lastModified": "string",
+                  "location": "https://example.com/resource",
+                  "deactivated": "api"
+                },
+                "title": "string",
+                "displayName": "string",
+                "preferredLanguage": "en-us",
+                "active": false
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Me/reportees"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  `GET /v2.0/Me/reportees`
+
+  Entitlement required: manageMyOrg (Manage my organization) This API requires an authenticated user's access token that is generated from an application client during sign-on. This API does not support the use of an API client-generated access token. Send a valid user access token in the authorization header, by using the bearer authentication scheme. To improve performance, specify the list of the attributes that you want returned by using the attributes query parameter. Searching, sorting, paging, and filtering are supported. A maximum of 2500 records are returned for a search query. Each call to the endpoint returns at most 2,500 reportees. If more reportees exist that were not returned,...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getreportees)

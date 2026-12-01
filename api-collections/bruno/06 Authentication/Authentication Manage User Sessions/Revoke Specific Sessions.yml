@@ -1,0 +1,99 @@
+info:
+  name: Revoke Specific Sessions
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/auth/sessions/:userId"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: userId
+      value: "{{user_id}}"
+      type: path
+      description: userId path parameter.
+  body:
+    type: json
+    data: |-
+      {
+        "sessions": [
+          {
+            "sessionId": "{{session_id}}",
+            "operation": "DELETE",
+            "revokeGrantsAndTokens": false
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("207 Multi-Status", () => expect(res.getStatus()).to.equal(207));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 207 Multi-Status
+    request:
+      url: "{{baseUrl}}/v1.0/auth/sessions/:userId"
+      method: PATCH
+    response:
+      status: 207
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "sessions": [
+              {
+                "operation": "DELETE",
+                "result": "failed",
+                "sessionId": "isva-session-uAbCUW1JzErhRo7xfYBZ2YWQVL6kJSSxNbj0SLtiukU="
+              }
+            ]
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/auth/sessions/:userId"
+      method: PATCH
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The system cannot process the request because no access token was found in the request. An access token must be present in either the 'Authorization' HTTP header or in the query parameter 'access_token'.",
+            "messageId": "CSIAH0643E"
+          }
+
+docs: |-
+  Selectively revoke one or more sessions for a user. Use `operation: DELETE` for each session ID to revoke. Returns **207 Multi-Status** with per-session results. This is the only way to revoke a specific session (there is no per-session DELETE endpoint).
+
+  **API reference:** This endpoint takes a userId in the path and a JSON payload in the body that specifies the user session ID as well as the operation to perform.  Supported operations are 'DELETE'. Entitlements required: **manageLoginSessions, revokeSession OR revokeAllSessions**
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `sessions` | array of object | yes | The list of IBM Security Verify user sessions to take action on.; fields: `sessionId`, `operation`, `revokeGrantsAndTokens`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deletespecifiedsessions)

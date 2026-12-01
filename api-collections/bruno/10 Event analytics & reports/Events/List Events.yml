@@ -1,0 +1,140 @@
+info:
+  name: List Events
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/events"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: all_events
+      value: no
+      type: query
+      description: get all types of events.
+      disabled: true
+    - name: event_type
+      value: string
+      type: query
+      description: The type or types of events to return. The default setting includes management, sso and authentication event types. Event types must be in a comma separated list that is surrounded by quotes and the...
+      disabled: true
+    - name: resource
+      value: string
+      type: query
+      description: The resource type or types of management events to return. The default setting is all resource types. The event_type filter must include management events to filter by resource type. Resource types...
+      disabled: true
+    - name: filter_key
+      value: string
+      type: query
+      description: The name of the field to filter. The default value of filter_key for management events and cert_campaign events is data.performedby_type. Here is an example for filter_key Example:...
+      disabled: true
+    - name: filter_value
+      value: string
+      type: query
+      description: The value of the field to be filtered. The default value for filter value of performedby_type for management events and cert_campaign events is *. Filter values must be in a comma separated list that...
+      disabled: true
+    - name: from
+      value: string
+      type: query
+      description: The lower bound Unix Epoch timestamp of events to return. The default setting is the last 24 hours. Input must be an Unix Epoch timestamp (milliseconds).
+      disabled: true
+    - name: to
+      value: string
+      type: query
+      description: The upper bound Unix Epoch timestamp of events to return. The default setting is the current time. Input must be an Unix Epoch timestamp (milliseconds).
+      disabled: true
+    - name: after_id
+      value: string
+      type: query
+      description: The event ID of a previously returned event, after which to start searching. If the sort_order is ascending, then events that are generated or processed after this event are returned in increasing...
+      disabled: true
+    - name: after_time
+      value: string
+      type: query
+      description: The event generation time (time) or event processing time by transform service (indexed_at) of a previously returned event, after which to start searching. If the sort_order is ascending, then the...
+      disabled: true
+    - name: range_type
+      value: time
+      type: query
+      description: Range type of the event either time (when the event was generated) or indexed_at (when event was processed by the transform service). The default setting is time.
+      disabled: true
+    - name: size
+      value: "0"
+      type: query
+      description: The number of events to return. The default setting is 50. The maximum is 10,000.
+      disabled: true
+    - name: sort_order
+      value: string
+      type: query
+      description: "The sort order of the events: desc, asc. The default order is desc."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/events"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "events": [
+              {}
+            ],
+            "search_after": {
+              "max_size_limit": "string",
+              "total_events": 0,
+              "id": "string",
+              "time": "string",
+              "range_type": "string"
+            }
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/events"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  Retrieve security event logs. Supports filtering by time range, user, and event type. Events include authentication successes/failures, MFA usage, and admin actions.
+
+  **API reference:** Gets the management, sso and authentication events by default for a tenant. The events API will max out at 10000 events in the response. To get the next batch of events, use the time and id  from the search_after object in the response from the current call for the subsequent calls.
+
+  **Entitlements:** `manageReports`, `readReports`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getallevents)

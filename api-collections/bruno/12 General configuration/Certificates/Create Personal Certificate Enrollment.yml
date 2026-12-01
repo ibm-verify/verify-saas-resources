@@ -1,0 +1,108 @@
+info:
+  name: Create Personal Certificate Enrollment
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/personalcert"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "algorithm": "SHA256withRSA",
+        "cert": "MIIK6QIBAzCCCq8GCSqGSIb3DQEHAaCCCqAEggqcMIIKmDC........(truncated)",
+        "expire": 3650,
+        "keysize": 2048,
+        "label": "server",
+        "password": "password",
+        "subject": "CN=IBM, OU=IBM, O=IBM, L=city, ST=state, C=country"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/personalcert"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "cert-001",
+            "userId": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "type": "personal",
+            "state": "ACTIVE",
+            "subject": "CN=jsmith@example.com",
+            "serialNumber": "ABC123",
+            "validFrom": "2026-01-01T00:00:00.000Z",
+            "validTo": "2027-01-01T00:00:00.000Z"
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/personalcert"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  Initiate a personal certificate enrollment for a user.
+
+  **API reference:** Imports or generates a personal certificate for this tenant. The imported or generated personal certificate will be added to the tenant's keystore.
+
+  For more details on the required parameters for importing or generating a personal certificate,  check the model that is described in the payload.
+
+  **Entitlements:** `manageCerts`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `label` | string | yes | The alias or friendly name that is used to uniquely identify the personal certificate. Required for generating a personal certificate...; sent in this request |
+  | `subject` | string | yes | Distinguished name. The person or entity to whom the certificate is being issued. This field can also include the certificate recipient's...; sent in this request |
+  | `expire` | integer | yes | The validity period, in days, for the new certificate. Default value is 3650 Only required for generating a personal certificate.; sent in this request |
+  | `keysize` | integer | yes | The size of the new key pair to be created. Valid values are 1024, 2048 or 4096. Default value is 2048. Only required for generating a...; one of `1024`, `2048`, `4096`; sent in this request |
+  | `algorithm` | string | yes | The algorithm to use to generate the self signed certificate. Default is "SHA256WithRSA". Only required for generating a personal...; sent in this request |
+  | `cert` | string | yes | Base64 encoded bytes of a valid .p12 file. The example shown has been truncated for readability. Only required for importing a personal...; sent in this request |
+  | `password` | string | yes | Password to unlock the .p12 file. Only required for importing a personal certificate.; sent in this request |
+  | `isDefault` | boolean | no | Flag to specify whether the certificate to be imported or generated should be the default one. There can only be one default certificate... |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/postpersonalcert)

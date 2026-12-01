@@ -1,0 +1,68 @@
+info:
+  name: Get Tenant Configuration
+  type: http
+  seq: 1
+  tags:
+    - read-only
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/tenant/properties"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/tenant/properties"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "accessControlAllowOrigin": [
+              {
+                "origin": "https://www.ibm.com",
+                "regex": false
+              }
+            ],
+            "targetUrlAllowedHostV2": [
+              {
+                "targetUrl": "https://www.ibm.com",
+                "regex": false
+              }
+            ],
+            "securityHeaderContentSecurityPolicy": "default-src 'self' example.com *.example.com"
+          }
+
+docs: |-
+  Retrieve the tenant properties: allowed CORS origins (`accessControlAllowOrigin`), allowed target URL hosts (`targetUrlAllowedHostV2`) and the Content Security Policy header (`securityHeaderContentSecurityPolicy`). This replaces the earlier `/v1.0/tenants/default` path, which is not documented.
+
+  **Entitlements:** `manageTenantProperties`, `readTenantProperties`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/gettenantproperties_0)

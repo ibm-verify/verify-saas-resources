@@ -1,0 +1,127 @@
+info:
+  name: Create a request
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/request"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "applicationId": "string",
+        "justification": "string",
+        "requestType": "application"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() >= 200 && res.getStatus() < 300) {
+          try {
+            const created = res.getBody();
+            if (created && created.id) { bru.setVar("request_id", created.id); }
+          } catch (e) {}
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/request"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "reference": "string",
+            "status": "string",
+            "requestor": {
+              "id": "string",
+              "userName": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "formatted": "string",
+              "email": "string",
+              "userType": "string",
+              "realm": "string"
+            },
+            "beneficiary": {
+              "id": "string",
+              "userName": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "formatted": "string",
+              "email": "string",
+              "userType": "string",
+              "realm": "string"
+            },
+            "nextApproverPersona": "string",
+            "nextApprovers": [
+              {
+                "id": "string",
+                "userName": "string",
+                "givenName": "string",
+                "familyName": "string",
+                "formatted": "string",
+                "email": "string",
+                "userType": "string",
+                "realm": "string"
+              }
+            ],
+            "requestDate": "2026-11-01T00:00:00Z",
+            "lastChangeDate": "2026-11-01T00:00:00Z",
+            "lastChangeUserId": "string",
+            "application": {
+              "id": "string",
+              "name": "string",
+              "icon": "string",
+              "url": "string",
+              "description": "string"
+            },
+            "operation": "string"
+          }
+
+docs: |-
+  `POST /v1.0/request`
+
+  Entitlements required: manageAccessRequest [Manage Access Request]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `requestType` | string | yes | Type of request; one of `application`; sent in this request |
+  | `applicationId` | string | yes | ID of the application to request; sent in this request |
+  | `justification` | string | yes | Justification; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/create_0)

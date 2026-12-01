@@ -1,0 +1,130 @@
+info:
+  name: Get membership of dynamic group to review
+  type: http
+  seq: 10
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/dynamicgroups/:id/reviewmembers"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: state
+      value: ADDED
+      type: query
+      description: State of the user to be reviewed.
+      disabled: true
+    - name: details
+      value: "false"
+      type: query
+      description: If details is set to true, it provides additional information about the user who is added or removed from the dynamic group.
+      disabled: true
+    - name: countMembers
+      value: "true"
+      type: query
+      description: If countMembers is set to true, the total number of review members in the dynamic group for the given state is calculated.
+      disabled: true
+    - name: limit
+      value: "25"
+      type: query
+      description: The maximum number of resources for a page. By default, up to 25 resources are returned per page if the limit query parameter is not specified. The maximum allowable value for the limit parameter is...
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number used to get resources for specific page. Resources are returned for first page if no page query parameter is passed or less than 1 is passed. For example, if the page parameter is set to...
+      disabled: true
+    - name: id
+      value: "{{dynamic_group_id}}"
+      type: path
+      description: Id of the dynamic group
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id/reviewmembers"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 10,
+            "page": 1,
+            "limit": 1,
+            "resources": [
+              {
+                "state": "3260007AGC",
+                "user": "3260007AGC",
+                "userDetails": "{\"id\":\"3260007AGC\",\"userName\":\"user1\",\"email\":\"user1@example.com\"}"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id/reviewmembers"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id/reviewmembers"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+
+docs: |-
+  `GET /v1.0/dynamicgroups/{id}/reviewmembers`
+
+  Retrieves all the membership for a dynamic group which needs to be reviewed, where the dynamic group's state is either in reviewpublish or active_reviewpublish. Memberships can be filtered based on the following review states: ADDED: Retrieves all users added to the dynamic group. REMOVED: Retrieves all users removed from the dynamic group. Entitlement required: tenantAdmin, manageDynamicGroups, readDynamicGroups Note: You only need one entitlement, but you can have more than one.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-dynamicgroups-id-reviewmembers)

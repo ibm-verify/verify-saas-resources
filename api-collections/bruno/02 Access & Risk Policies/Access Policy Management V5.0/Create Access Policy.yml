@@ -1,0 +1,98 @@
+info:
+  name: Create Access Policy
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v5.0/policyvault/accesspolicy"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Step-up for Sensitive Apps",
+        "description": "Requires MFA for access",
+        "rules": [
+          {
+            "name": "Allow access",
+            "alwaysRun": false,
+            "firstFactor": false,
+            "conditions": [],
+            "result": {
+              "action": "ACTION_ALLOW",
+              "serverSideActions": [],
+              "authnMethods": []
+            }
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body && body.id) {
+          bru.setVar("policy_id", body.id);
+          console.log("Set policy_id =", body.id);
+        }
+    - type: tests
+      code: |-
+        test("2xx Success", () => expect([200, 201]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": 123456,
+            "name": "Step-up for Sensitive Apps",
+            "description": "Requires MFA for access"
+          }
+
+docs: |-
+  Create a new access policy. Policies control sign-on behaviour including step-up MFA requirements. The new policy ID is stored in `policy_id`.
+
+  **API reference:** Create an access policy.
+  For more information on Access Policy rules click [here](https://www.ibm.com/support/knowledgecenter/en/SSCT62/com.ibm.iamservice.doc/tasks/t_manage_access_policies.html).
+
+  **Entitlements:** `manageAccessPolicies`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The name of the policy; sent in this request |
+  | `description` | string | no | The description of the policy; sent in this request |
+  | `containsFirstFactor` | boolean | no | Policy contains firstFactor rules or not. |
+  | `rules` | array of object | no | fields: `id`, `name`, `description`, `alwaysRun`, `firstFactor`, `conditions`, `result`; sent in this request |
+  | `meta` | object | no | Metadata for a access policy; fields: `state`, `schema`, `label`, `scope`, `enforcementType`, `evaluationContext`, `tenantDefaultPolicy` |
+  | `validations` | object | no | fields: `subscriptionsNeeded` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createaccesspolicy)

@@ -1,0 +1,201 @@
+info:
+  name: Retrieves the list of a campaign instances associated with the specified campaign
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/campaigns/:id/instances"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+  params:
+    - name: state
+      value: all
+      type: query
+      description: "The filter for the campaign instance state: 'all', 'noinstance', 'aborted', 'closed', 'completed', 'created', 'deleted', 'failed', 'paused', 'running', 'starting', 'success', 'cancelled'."
+      disabled: true
+    - name: asSupervisor
+      value: "False"
+      type: query
+      description: Consider the calling user as a supervisor of the campaign when set to true.
+      disabled: true
+    - name: assignmentSource
+      value: assigned
+      type: query
+      description: "Filter campaign instances based on the source: 'all', 'assigned', 'delegated'."
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "The generic filter for returning campaign instances that contain the passed string in one of the following attributes: name (Campaign instance name)."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "The attribute of the campaign instance that is used to sort results. The possible values are: name, type, priority, status, timelaststart, timeclosed, progress, lastpausedate, timeremaining. When you..."
+      disabled: true
+    - name: sortDesc
+      value: "true"
+      type: query
+      description: "Decides if descending sort order is applied. Allowed values: 'true', 'false'"
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: Specifies the maximum number of resources that the search returns for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: id
+      value: "{{campaign_id}}"
+      type: path
+      description: Campaign Configuration ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns/:id/instances"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "id": "string",
+                "campaignConfigurationId": "string",
+                "campaignConfiguration": {
+                  "applications": [
+                    {}
+                  ],
+                  "name": "string",
+                  "priority": "high",
+                  "type": "userassignment",
+                  "owner": {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  },
+                  "description": "string",
+                  "reviewer": {
+                    "id": "string",
+                    "name": "string",
+                    "email": "string",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string"
+                  },
+                  "userFilter": {
+                    "userInclusionList": [],
+                    "userExclusionList": [],
+                    "userConditionSet": []
+                  },
+                  "entitlementFilter": {
+                    "entitlementInclusionList": [],
+                    "entitlementExclusionList": []
+                  },
+                  "launchDate": "2026-11-01T00:00:00Z",
+                  "creationDate": "2026-11-01T00:00:00Z",
+                  "duration": 0
+                },
+                "priority": "string",
+                "name": "string",
+                "assignmentSources": [
+                  "string"
+                ],
+                "timeLastStart": "2026-11-01T00:00:00Z",
+                "timeLastPause": "2026-11-01T00:00:00Z",
+                "timeLastModified": "2026-11-01T00:00:00Z",
+                "timeClosed": "2026-11-01T00:00:00Z",
+                "timeRemaining": 0,
+                "state": "noinstance"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns/:id/instances"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns/:id/instances"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v2.0/campaigns/{id}/instances`
+
+  The API is used to retrieves the list of a campaign instances associated with the specified campaign configuration from the specific tenant. The owners of the application can access the list of campaign instances that are created by them or includes at least one application owned by them. Unspecified filter parameters are treated as having the default values. Every provided parameter value is considered as an extra filter for the search criteria. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/campaigninstancefindbycampaignid)

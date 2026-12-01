@@ -1,0 +1,6 @@
+info:
+  name: 08 Data privacy & consent
+  type: folder
+
+request:
+  auth: inherit

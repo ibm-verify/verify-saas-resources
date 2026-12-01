@@ -1,0 +1,13 @@
+info:
+  name: Dynamic group management
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Dynamic groups automatically compute membership based on SCIM filter expressions. Unlike static groups, membership updates automatically when user attributes change.
+
+    📖 [Dynamic Groups documentation](https://docs.verify.ibm.com/verify/reference/getdynamicgroups)
+  type: text/markdown

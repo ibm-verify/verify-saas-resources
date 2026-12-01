@@ -1,0 +1,20 @@
+info:
+  name: Authentication Manage User Sessions
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    User session management. Enumerate and terminate active authenticated sessions.
+
+    **Corrected path:** `/v1.0/auth/sessions/{userId}` (not `/v1.0/users/{userId}/sessions`).
+
+    **No individual session GET endpoint exists.** The API provides:
+    - `GET /v1.0/auth/sessions/{userId}` — list all sessions
+    - `DELETE /v1.0/auth/sessions/{userId}` — revoke ALL sessions
+    - `PATCH /v1.0/auth/sessions/{userId}` — revoke specific sessions (returns 207)
+
+    📖 [User Sessions documentation](https://docs.verify.ibm.com/verify/reference/getusersessions)
+  type: text/markdown

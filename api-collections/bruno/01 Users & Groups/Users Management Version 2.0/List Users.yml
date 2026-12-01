@@ -1,0 +1,173 @@
+info:
+  name: List Users
+  type: http
+  seq: 17
+  tags:
+    - read-only
+    - smoke
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/Users"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: filter
+      value: userName eq "jsmith"
+      type: query
+      description: The SCIM compliant search filter. For example, userName eq "john". The filter should be no longer than 4096 characters in length.
+      disabled: true
+    - name: attributes
+      value: id,userName,emails
+      type: query
+      description: The list of attributes that are passed in as comma-separated values that are used when passing the result back to the caller. To improve performance, specify in the list only the attributes that you...
+      disabled: true
+    - name: limit
+      value: string
+      type: query
+      description: Limit the number of records that match the search filter. The range is 1 to 2500. If not specified, the default limit is 2500.
+      disabled: true
+    - name: count
+      value: "20"
+      type: query
+      description: Specifies the maximum number of query results per page. A negative value is interpreted as 0. A value of 0 indicates that no resource results are to be returned, except for totalResults.
+      disabled: true
+    - name: startIndex
+      value: "1"
+      type: query
+      description: A 1-based index that indicates the start index that is used when the number of users is returned. A value less than 1 is interpreted as 1.
+      disabled: true
+    - name: sortBy
+      value: userName
+      type: query
+      description: Sort the results by the specified criteria when the users are returned.
+      disabled: true
+    - name: sortOrder
+      value: ascending
+      type: query
+      description: The sorting order when the number of users is returned.
+      disabled: true
+    - name: hashed
+      value: "false"
+      type: query
+      description: The comma-separated list of attributes whose values are to be hashed.
+      disabled: true
+    - name: fullText
+      value: "false"
+      type: query
+      description: A string that is searched for in the user records.
+      disabled: true
+    - name: includeGroups
+      value: "false"
+      type: query
+      description: Include group information in the response.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const items = body.Resources || body.items || body.apiClients || body.applications || body.policies || body.webhooks || [];
+        if (Array.isArray(items) && items.length > 0 && items[0].id) {
+          bru.setVar("user_id", items[0].id);
+          console.log("Set user_id from list =", items[0].id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Valid SCIM ListResponse", () => { const j = res.getBody(); expect(j.totalResults).to.be.a("number"); expect(j.Resources).to.be.an("array"); });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 Success
+    request:
+      url: "{{baseUrl}}/v2.0/Users"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalResults": 1,
+            "itemsPerPage": 20,
+            "startIndex": 1,
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+            ],
+            "Resources": [
+              {
+                "id": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+                "userName": "jsmith@example.com",
+                "name": {
+                  "givenName": "John",
+                  "familyName": "Smith"
+                },
+                "active": true,
+                "addresses": [
+                  {
+                    "locality": "string",
+                    "country": "string",
+                    "type": "work",
+                    "streetAddress": "string",
+                    "postalCode": "string",
+                    "formatted": "string",
+                    "primary": false,
+                    "region": "string"
+                  }
+                ],
+                "emails": [
+                  {
+                    "type": "work",
+                    "value": "user@example.com"
+                  }
+                ],
+                "schemas": [
+                  "urn:ietf:params:scim:schemas:core:2.0:User"
+                ]
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Users"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  Retrieve a paginated list of users. Supports SCIM 2.0 filtering, sorting, and attribute projection. The first returned user ID is stored in `user_id` collection variable.
+
+  **Entitlements:** `readUserGroups`, `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `readUsers`, `readUsersGroupMembership`, `readUsersStandardGroupMembership`, `manageUsers`, `manageUsersInStandardGroups`, `sorting`, `paging`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getusers)

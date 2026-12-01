@@ -1,0 +1,84 @@
+info:
+  name: Register a template
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/branding/registration/:type"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: type
+      value: "{{type}}"
+      type: path
+      description: "Template type to register. Valid values: js, css, image, icon, font."
+  body:
+    type: multipart-form
+    data:
+      - name: file
+        type: file
+        value: []
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/branding/registration/:type"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/branding/registration/:type"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `POST /v1.0/branding/registration/{type}`
+
+  Register a new template file. Entitlements required: manageTemplates (Manage templates and themes)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`multipart/form-data`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `file` | string (binary) | yes | **File to register. Limits for each type:** **js** - Extensions: .js - Maximum files per type: 15 - Maximum size per file: 300 KB **css** -...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/tenantbasedregistertemplate)

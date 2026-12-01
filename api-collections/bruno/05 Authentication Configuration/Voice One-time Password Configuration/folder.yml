@@ -1,0 +1,6 @@
+info:
+  name: Voice One-time Password Configuration
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,127 @@
+info:
+  name: Get the configured app site association file for iOS
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/factors/.well-known/apple-app-site-association"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["applinks"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/factors/.well-known/apple-app-site-association"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "applinks": {
+              "details": [
+                {
+                  "appIDs": [
+                    "string"
+                  ],
+                  "components": [
+                    {}
+                  ],
+                  "appID": "string",
+                  "paths": [
+                    "string"
+                  ]
+                }
+              ],
+              "defaults": {
+                "/": "/${path_var}*",
+                "?": {},
+                "#": "*",
+                "exclude": false,
+                "comment": "This is an example comment on an example component.",
+                "caseSensitive": true,
+                "percentEncoded": true
+              },
+              "substitutionVariables": {}
+            },
+            "webcredentials": {
+              "apps": [
+                "string"
+              ]
+            },
+            "appclips": {
+              "apps": [
+                "string"
+              ]
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/factors/.well-known/apple-app-site-association"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/factors/.well-known/apple-app-site-association"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `GET /factors/.well-known/apple-app-site-association`
+
+  Get the app site association file for iOS for the service.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getappsiteassociationfileunauth)

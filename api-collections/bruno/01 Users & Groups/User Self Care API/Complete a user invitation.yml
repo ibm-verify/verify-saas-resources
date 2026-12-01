@@ -1,0 +1,121 @@
+info:
+  name: Complete a user invitation
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/usc/user/invitation/:trxId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+    - name: trxId
+      value: "{{trx_id}}"
+      type: path
+      description: The transaction identifier for the user invitation.
+  body:
+    type: json
+    data: |-
+      {
+        "otp": "string",
+        "user": "string",
+        "notifyComplete": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 207]", () => expect([200, 207]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["stateId"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/usc/user/invitation/:trxId"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "stateId": "default",
+            "userId": "50X3534334"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/usc/user/invitation/:trxId"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "string",
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/usc/user/invitation/:trxId"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "code": "string",
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PUT /v1.0/usc/user/invitation/{trxId}`
+
+  Entitlements required: inviteUser (Invite user). This API is a public preview and is enabled for a tenant that includes invite user beta support. Create the user and add them to groups or add an existing user to groups depending on the payload that is passed in. If the user record is specified, the user is created and added to the groups. If the user ID is specified, the user is added to the groups. If neither is specified, the transaction is completed without any further updates to the user. This API completes the transaction and generates the audit event. If the flow is not finished and the email link is expired, the transaction is cleaned up automatically. If successful, the end user is...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `otp` | string | yes | The OTP string from the email link. In the email link, the factorTrnxId query parameter is the OTP.; sent in this request |
+  | `user` | string | yes | The user data that is used to create the account or the user's ID to update an existing account. See the POST /v2.0/Users API for the JSON...; sent in this request |
+  | `notifyComplete` | boolean | no | Notify the user that the invitation is complete. If the attribute is not specified, the email notification is sent.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/inviteusercomplete)

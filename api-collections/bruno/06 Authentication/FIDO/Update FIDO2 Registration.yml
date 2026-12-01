@@ -1,0 +1,143 @@
+info:
+  name: Update FIDO2 Registration
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v2.0/factors/fido2/registrations/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{fido_registration_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": true,
+        "attributes": {
+          "attestationFormat": "packed",
+          "attestationType": "Basic",
+          "counter": 0,
+          "credentialId": "string",
+          "credentialPublicKey": "string",
+          "nickname": "My FIDO Authenticator",
+          "rpId": "string",
+          "userPresent": true,
+          "userVerified": true,
+          "aaGuid": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+          "icon": "string",
+          "description": "string"
+        },
+        "references": {
+          "rpUuid": "string"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/registrations/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/registrations/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/registrations/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/registrations/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Update a FIDO2 registration. The documented schema marks every field except `enabled` as read-only, so the body only sets `enabled`. Returns 204 with no body. Body shape is taken from the schema and has not been run against a tenant.
+
+  **Entitlements:** `manageEnrollMFAMethodAnyUser`, `manageEnrollMFAMethod`
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | The unique identifier of the enrollment; set by the server |
+  | `userId` | string | yes | The unique identifier of the associated user; set by the server |
+  | `type` | string | yes | The type of authentication factor enrollment; set by the server |
+  | `created` | string | yes | The creation time of the enrollment; set by the server |
+  | `updated` | string | yes | The time the enrollment was last updated; set by the server |
+  | `enabled` | boolean | yes | The enabled state of the enrollment to be used in runtime flows; sent in this request |
+  | `validated` | boolean | yes | The validation state of the enrollment; set by the server |
+  | `attributes` | object | yes | fields: `attestationType`, `attestationFormat`, `nickname`, `aaGuid`, `userVerified`, `userPresent`, `icon`, `description`, ...; sent in this request |
+  | `references` | object | yes | fields: `rpUuid`; sent in this request |
+  | `attempted` | string | no | The time the enrollment was last used for verification; set by the server |
+  | `assertion` | string | no | A JWT which serves as proof that this factor has been performed; set by the server |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatefidoregistration_v20)

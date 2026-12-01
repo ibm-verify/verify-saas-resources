@@ -1,0 +1,13 @@
+info:
+  name: Authenticator Clients
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Authenticator client profiles for custom mobile apps built with the IBM Verify SDK. Defines branding, deep links, and platform configuration for your app.
+
+    📖 [Authenticator Clients documentation](https://docs.verify.ibm.com/verify/reference/getauthenticatorclients)
+  type: text/markdown

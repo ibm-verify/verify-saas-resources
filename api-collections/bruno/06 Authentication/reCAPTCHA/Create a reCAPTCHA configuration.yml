@@ -1,0 +1,129 @@
+info:
+  name: Create a reCAPTCHA configuration
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/recaptcha"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "reCAPTCHA",
+        "secretKey": "<SECRET>",
+        "siteKey": "<SECRET>",
+        "type": "v3"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() >= 200 && res.getStatus() < 300) {
+          try {
+            const created = res.getBody();
+            if (created && created.id) { bru.setVar("recaptcha_id", created.id); }
+          } catch (e) {}
+        }
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["id", "name", "references", "secretKey", "siteKey", "type"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/recaptcha"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "0ab4d7a1-a2ce-4430-8dea-471d341669f1",
+            "name": "reCAPTCHA",
+            "references": [
+              {
+                "created": "2018-07-16T02:13:47.719Z",
+                "location": "/v2.0/flows/e0076f18-356b-43cd-8544-f9a93b8e795e",
+                "name": "User Registration"
+              }
+            ],
+            "secretKey": "<REDACTED>",
+            "siteKey": "<REDACTED>",
+            "type": "v3"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/recaptcha"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/recaptcha"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `POST /config/v1.0/recaptcha`
+
+  Create a reCAPTCHA configuration. Entitlements: - manageRecaptcha (Manage reCAPTCHA configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The name of the reCAPTCHA configuration; sent in this request |
+  | `secretKey` | string | yes | The reCAPTCHA secret key; sent in this request |
+  | `siteKey` | string | yes | The reCAPTCHA site key; sent in this request |
+  | `type` | string | yes | The type of reCAPTCHA configuration; one of `v3`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createrecaptchaconfiguration)

@@ -1,0 +1,82 @@
+info:
+  name: Retrieves the OpenID Connect federation configuration
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/oidc/federation"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["idTokenLifetime", "issuerHostname"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/oidc/federation"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "idTokenLifetime": 0,
+            "issuerHostname": "https://example.com/resource",
+            "jwtValidationTimeSkewInSeconds": 0,
+            "sendExtendedAttributes": false,
+            "enforceClientAuthOnDeviceAuthEndpoint": false,
+            "deviceFlowPollingInterval": 0,
+            "deviceFlowCodeLifetime": 0,
+            "extraMetadataAttributes": {},
+            "excludeJWKSCertificateChain": false,
+            "excludeJWKSCertificateThumbprint": false,
+            "mtlsEndpointBaseURI": "https://example.com/resource",
+            "defaultSigningKey": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/oidc/federation"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/oidc/federation`
+
+  Retrieves federation settings for this tenant. Entitlements required: readFederations (Read federations)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/readsettings)

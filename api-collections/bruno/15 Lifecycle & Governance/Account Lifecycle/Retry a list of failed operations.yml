@@ -1,0 +1,79 @@
+info:
+  name: Retry a list of failed operations
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/accounts/operations/retry"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "operationids": [
+          "string"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("202 Accepted", () => expect(res.getStatus()).to.equal(202));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 202 Accepted
+    request:
+      url: "{{baseUrl}}/v1.0/accounts/operations/retry"
+      method: POST
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/accounts/operations/retry"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /v1.0/accounts/operations/retry`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle). Supported operation types for retry are 'AP', 'AD', 'AGA', 'RGA','AM','AR', 'AS'. Operation states supported for retry is 'FAILED' only. List of operations can be obtained using operation list API('https://docs.verify.ibm.com/verify/reference/getoperation').
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `operationids` | array of string | yes | List of operation ids (identifiers) eligible for retry; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/retryoperations)

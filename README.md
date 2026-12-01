@@ -6,6 +6,7 @@ This repository contains a collection of resources for IBM Verify SaaS. This inc
 
 | Directory name | Description |
 |----------------|-------------|
+| api-collections | This directory contains Postman and Bruno collections for the IBM Verify REST API, and an OpenAPI specification that the collections are built from. |
 | apps | This directory contains sample applications for mobile and web that are referenced in articles hosted on https://docs.verify.ibm.com/verify or on IBM community blogs. |
 | flows | This directory contains sample flows that can be imported into Verify tenants and modified through the Flow designer. They are usually paired with an article hosted on https://docs.verify.ibm.com/verify or on IBM community blogs. |
 

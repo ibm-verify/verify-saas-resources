@@ -1,0 +1,150 @@
+info:
+  name: Complete FIDO2 Authentication
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/assertion/result"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: returnJwt
+      value: "False"
+      type: query
+      description: If included and set to 'true', a JWT will be included in the verification response.
+      disabled: true
+    - name: rpId
+      value: "{{fido_rp_id}}"
+      type: path
+      description: rpId path parameter.
+  body:
+    type: json
+    data: |-
+      {
+        "rawId": "VGhpcyBpcyBhbiBJRAo=",
+        "response": {
+          "authenticatorData": "string",
+          "clientDataJSON": "ey....",
+          "signature": "VGhpcyBpcyBhIHNpZ25lZCBjaGFsbGVuZ2UK",
+          "userHandle": "string"
+        },
+        "type": "public-key"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/assertion/result"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "attributes": {
+              "attestationFormat": "packed",
+              "attestationType": "Basic",
+              "counter": 0,
+              "credentialId": "string",
+              "credentialPublicKey": "string",
+              "nickname": "My FIDO Authenticator",
+              "rpId": "string",
+              "userPresent": true,
+              "userVerified": true,
+              "aaGuid": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+              "icon": "string",
+              "description": "string"
+            },
+            "created": "2018-07-16T02:13:47.719Z",
+            "enabled": true,
+            "id": "1e5fa156-3754-4265-8796-1a2f0a6f036f",
+            "references": {
+              "rpUuid": "string"
+            },
+            "type": "<type>",
+            "updated": "2018-07-16T02:13:47.719Z",
+            "userId": "50CP15KFD3",
+            "validated": true,
+            "attempted": "2018-07-16T02:13:47.719Z",
+            "assertion": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/assertion/result"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/factors/fido2/relyingparties/:rpId/assertion/result"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Complete WebAuthn authentication by submitting the assertion from the browser.
+
+  **API reference:** Complete a FIDO verification. Present the signed challenge to the server for verification.
+
+  **Entitlements:** `authn`, `authnAnyUser`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `response` | object | yes | fields: `clientDataJSON`, `signature`, `authenticatorData`, `userHandle`; sent in this request |
+  | `id` | string | yes | The credential identifier that is received from the WebAuthn client |
+  | `rawId` | string | yes | The credential identifier that is received from the WebAuthn client; sent in this request |
+  | `type` | string | yes | The credential type. It must be 'public-key' for FIDO; sent in this request |
+  | `getClientExtensionResults` | object | no | The results of processing client extensions requested by the Relying Party |
+  | `authenticatorAttachment` | string | no | The authenticator's attachment modality |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/assertionresult)

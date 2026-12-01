@@ -1,0 +1,6 @@
+info:
+  name: Query Logs
+  type: folder
+
+request:
+  auth: inherit

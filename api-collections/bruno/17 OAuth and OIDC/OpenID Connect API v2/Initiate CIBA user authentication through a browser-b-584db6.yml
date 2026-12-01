@@ -1,0 +1,70 @@
+info:
+  name: Initiate CIBA user authentication through a browser-based login flow
+  type: http
+  seq: 17
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/oauth2/ciba_user_authorize/:transactionID"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: transactionID
+      value: "{{transaction_id}}"
+      type: path
+      description: The CIBA transaction ID.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/ciba_user_authorize/:transactionID"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/oauth2/ciba_user_authorize/:transactionID"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /oauth2/ciba_user_authorize/{transactionID}`
+
+  Performs user authentication and authorization through a browser-based login flow for a CIBA transaction.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_oauth2-ciba-user-authorize-transactionid)

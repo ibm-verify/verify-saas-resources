@@ -1,0 +1,85 @@
+info:
+  name: Delete all the requests that are filtered by one or more query parameters
+  type: http
+  seq: 4
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1.0/admin/requests"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: applicationId
+      value: string
+      type: query
+      description: The filter that is used to delete all the requests of a application
+      disabled: true
+    - name: beforeDate
+      value: 2026-11-01T00:00:00Z
+      type: query
+      description: "The filter that is used to delete all the requests that were created before the indicated date. NOTE: The date must be in the ISO 8601 format (2017-07-21T17:32:28Z) ."
+      disabled: true
+    - name: forceDelete
+      value: "False"
+      type: query
+      description: If set to true, delete the requests forcefully even if the corresponding assignment is not deleted.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/requests"
+      method: DELETE
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/admin/requests"
+      method: DELETE
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `DELETE /v1.0/admin/requests`
+
+  Entitlements required: tenantadmin (Tenant Administrator)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deletebyfilter_0)

@@ -1,0 +1,73 @@
+info:
+  name: Terminate user session at authorization server (POST /oauth2/rplogout)
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}/oauth2/rplogout"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/x-www-form-urlencoded
+  body:
+    type: form-urlencoded
+    data:
+      - name: client_id
+        value: string
+      - name: id_token_hint
+        value: string
+      - name: post_logout_redirect_uri
+        value: https://example.com/resource
+      - name: state
+        value: string
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/oauth2/rplogout"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /oauth2/rplogout`
+
+  The API logs the user out from the authorization server. The endpoint requires valid login session cookies for the tenant.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/x-www-form-urlencoded`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `client_id` | string | no | The OIDC client ID.; sent in this request |
+  | `id_token_hint` | string | no | The ID Token that was previously issued by the authorization server to an application as a hint about the user's current authenticated...; sent in this request |
+  | `post_logout_redirect_uri` | string | no | The post logout redirection URI.; sent in this request |
+  | `state` | string | no | The state is an opaque value that is used to maintain the state between the request and the callback. The minimum length is 8 characters.; sent in this request |
+  | `ui_locales` | string | no | A space-delimited list of preferred languages for the user interface, ordered by preference. This parameter takes precedence over the lang... |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_oauth2-rplogout)

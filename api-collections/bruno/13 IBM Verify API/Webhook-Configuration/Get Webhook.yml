@@ -1,0 +1,212 @@
+info:
+  name: Get Webhook
+  type: http
+  seq: 7
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{webhook_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "name": "string",
+            "purpose": [
+              "string"
+            ],
+            "type": "realtime",
+            "urls": [
+              "https://example.com/resource"
+            ],
+            "authentication": {
+              "type": "header",
+              "basic": {
+                "password": "string",
+                "username": "string"
+              },
+              "header": {
+                "values": [
+                  {
+                    "key": "string",
+                    "sensitive": false,
+                    "value": "string"
+                  }
+                ]
+              },
+              "jwt": {
+                "alg": "HS256",
+                "httpHeaderName": "string",
+                "lifetime": 61,
+                "sub": "string",
+                "additionalClaims": {},
+                "header": {},
+                "httpHeaderPrefix": "string",
+                "personalCertificateLabel": "string",
+                "secretKey": "string"
+              },
+              "mtls": {
+                "personalCertificateLabel": "string"
+              },
+              "oauth": {
+                "client_id": "string",
+                "client_secret": "string",
+                "token_endpoint": "https://example.com/resource",
+                "token_endpoint_auth_method": "client_secret_post",
+                "expires_in": 0,
+                "personalCertificateLabel": "string",
+                "scope": "string",
+                "window": 0
+              }
+            },
+            "expectedStatus": [
+              0
+            ],
+            "headers": [
+              {
+                "key": "string",
+                "value": "string"
+              }
+            ],
+            "metadata": {
+              "connector": "string",
+              "contactEmail": "user@example.com",
+              "contactName": "string",
+              "createdBy": "string",
+              "createdByType": "string",
+              "dateCreated": "2026-11-01T00:00:00Z",
+              "dateModified": "2026-11-01T00:00:00Z",
+              "modifiedBy": "string",
+              "modifiedByType": "string",
+              "properties": {}
+            },
+            "notification": {
+              "enabled": false,
+              "interests": [
+                {
+                  "clauses": [
+                    {
+                      "key": "event_type, data.resource",
+                      "operation": "include",
+                      "value": "string"
+                    }
+                  ],
+                  "name": "string",
+                  "description": "string"
+                }
+              ],
+              "deadletters": {
+                "autoFlushEnabled": false,
+                "flushIntervalMins": 0
+              },
+              "recordDeadletters": false
+            },
+            "references": [
+              {
+                "created": "2026-11-01T00:00:00Z",
+                "location": "string",
+                "metadata": {},
+                "name": "string"
+              }
+            ],
+            "resources": {},
+            "transform": {
+              "incoming": "string",
+              "outgoing": "string"
+            },
+            "id": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/webhooks/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "string",
+            "messageId": "string"
+          }
+
+docs: |-
+  Retrieve a single webhook subscription by ID.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/webhookget)

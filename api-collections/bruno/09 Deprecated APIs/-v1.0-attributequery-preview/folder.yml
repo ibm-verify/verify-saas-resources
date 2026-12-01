@@ -1,0 +1,6 @@
+info:
+  name: /v1.0/attributequery/preview
+  type: folder
+
+request:
+  auth: inherit

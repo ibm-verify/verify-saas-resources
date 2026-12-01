@@ -1,0 +1,91 @@
+info:
+  name: Update the rights values of a role
+  type: http
+  seq: 14
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/entitlements/:entitlement/children/:permission/rights"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: Unique identifier of the role.
+    - name: permission
+      value: "{{permission}}"
+      type: path
+      description: Unique identifier of the child permission.
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "op": "add",
+          "value": "string",
+          "oldValue": "string"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("Status is one of [200, 207]", () => expect([200, 207]).to.include(res.getStatus()));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/entitlements/:entitlement/children/:permission/rights"
+      method: PATCH
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "op": "add",
+              "oldValue": "string",
+              "value": "string",
+              "success": false,
+              "messageId": "<message_error_id>",
+              "messageDescription": "<message_text>"
+            }
+          ]
+
+docs: |-
+  `PATCH /v1.0/entitlements/{entitlement}/children/{permission}/rights`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements]. A role may have child permissions with associated right values. While invoking this api, the parent entitlement code, along with the child permission code, for which the right value needs modification, has to be provided. The preferred language can be selected from the right panel to generate the selected Response example. Unique identifier of the role, and the child permission needs to be provided in the respective pathparam textboxes. In the body of the api, the following details needs to be provided: operation: add, remove, or...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | yes | The operation to be performed.add - add right value to an assignment.remove - remove right value from an assignment.replace - replace...; one of `add`, `remove`, `replace`; sent in this request |
+  | `value` | string | yes | Unique identifier of right value used for the operation.; sent in this request |
+  | `oldValue` | string | no | Unique identifier of existing right value to be replaced with the new right value. This field is mandatory only if the operation is...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatefixedrightvalues)

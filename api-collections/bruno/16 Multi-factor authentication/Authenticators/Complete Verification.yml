@@ -1,0 +1,163 @@
+info:
+  name: Complete Verification
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: returnJwt
+      value: "true"
+      type: query
+      description: If included and set to 'true', a JWT will be included in the verification response.
+      disabled: true
+    - name: id
+      value: "{{authenticator_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+    - name: vId
+      value: "{{signature_verification_id}}"
+      type: path
+      description: Verification ID. Defaults to the ID captured by the folder's Initiate Verification request.
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "id": "{{signature_enrollment_id}}",
+          "userAction": "CANCELED"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: POST
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "messageDescription": "CSIBH1234X The access token included in the request is not valid.",
+              "messageId": "CSIBH1234X",
+              "requestObject": {
+                "id": "f867dceb-a360-44f4-883f-70723272d27f",
+                "userAction": "VERIFY_ATTEMPT",
+                "signedData": "563r324F3214=="
+              }
+            }
+          ]
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications/:vId"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Complete a verification transaction. The body is an array of `{id, userAction}` objects where `id` is the authentication method (enrollment) ID, taken from `authenticationMethods[].id` of the initiate response. `userAction` is one of `CANCELED`, `USER_DENIED`, `USER_FRAUDULENT`, `BIOMETRY_FAILED` or `VERIFY_ATTEMPT`. `VERIFY_ATTEMPT` also requires `signedData`, which is the transaction data signed with the enrolled private key and cannot be produced in Postman. The default here is `CANCELED`. Returns 204 with no body.
+
+  **API reference:** Complete a specific verification transaction that is associated with an authenticator registration.
+
+  This request fulfills a second factor authentication challenge from the associated authenticator registration.
+
+  **NB**: When the query parameter 'returnJwt' is included and set to 'true', the response will change from a **204** with no content to a **200** with a JSON body. This body will contain an assertion in the form of a JWT, which serves as cryptographic proof of the factor performed. The format of the response body is:
+  {
+      "assertion": "ey..."
+  }
+
+  **Entitlements:** `verifyAuthenticator`
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | The unique identifier for the authentication method enrollment; sent in this request |
+  | `userAction` | string | yes | The user wishes to complete the transaction with one of the following state changes: CANCELED - The transaction has been cancelled by the...; one of `CANCELED`, `USER_DENIED`, `USER_FRAUDULENT`, `BIOMETRY_FAILED`, `VERIFY_ATTEMPT`; sent in this request |
+  | `signedData` | string | no | The base64 encoded value of the data as a result of signing the 'transactionData' with the private key created for this enrollment. This is... |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/fulfillverification)

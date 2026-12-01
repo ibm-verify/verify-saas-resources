@@ -1,0 +1,83 @@
+info:
+  name: Bulk delete, disable, or enable OIDC grants
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/grants"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "op": "replace",
+          "path": "/52a3374e-604b-4d8a-bedb-a51ceb96389b/enabled",
+          "value": false
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("Status is one of [204, 207]", () => expect([204, 207]).to.include(res.getStatus()));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/grants"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/grants"
+      method: PATCH
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PATCH /v1.0/grants`
+
+  Delete, disable, or enable all of the specified OIDC or OAuth grants and the associated tokens. Entitlements required: manageOidcGrants (Manage OIDC and OAuth grants)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | yes | The operation to be performed.; one of `remove`, `replace`; sent in this request |
+  | `path` | string | yes | The path to perform the operation on. For "remove" operations, the path is /{Grant Identifier} For "replace" operations, the path is...; sent in this request |
+  | `value` | boolean | no | Replace the existing value with this value. Required for the "replace" operation only.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchgrant_1)

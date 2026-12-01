@@ -1,0 +1,98 @@
+info:
+  name: Update the state of an existing purpose
+  type: http
+  seq: 10
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{purpose_id}}"
+      type: path
+      description: Purpose id
+    - name: version
+      value: "{{version}}"
+      type: path
+      description: Purpose version
+  body:
+    type: json
+    data: |-
+      {
+        "op": "replace",
+        "path": "state",
+        "value": 0
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version"
+      method: PATCH
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version"
+      method: PATCH
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `PATCH /config/v1.0/privacy/purposes/{id}/{version}`
+
+  Use this API to update the state of an existing purpose. Entitlements required: managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | yes | Patch Operation, "replace" is the only allowed value; sent in this request |
+  | `path` | string | yes | Path of the attribute being modified (State), "state" is the only allowed value; sent in this request |
+  | `value` | integer | yes | Value of the attribute being modified (State), allowed values are [1,2]; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatepurpose)

@@ -1,0 +1,73 @@
+info:
+  name: Deprecated - Add new assignments to a continuous campaign instance
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/instance/:id/assignments"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign instance Id
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "id": "string",
+          "applicationId": "string"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("202 Accepted", () => expect(res.getStatus()).to.equal(202));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 202 Accepted
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instance/:id/assignments"
+      method: POST
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /v1.0/admin/instance/{id}/assignments`
+
+  The api to add new assignments v1.0 (v1.0/admin/instance/{id}/assignments) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: POST /v2.0/instances/{id}/assignments API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. API for adding new assignments in a specific instance of a continuous campaign. If called by an application owner, the API can add assignments only for campaigns that the owner created or that contain at least one application that the owner owns. Entitlements...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | Assignment Id; sent in this request |
+  | `applicationId` | string | no | Application identifier; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/adminbulkaddition)

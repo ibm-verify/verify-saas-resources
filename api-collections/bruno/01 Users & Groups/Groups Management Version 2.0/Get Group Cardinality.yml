@@ -1,0 +1,59 @@
+info:
+  name: Get Group Cardinality
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/Groups/cardinality"
+  headers:
+    - name: Accept
+      value: application/scim+json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has totalGroups", () => expect(res.getBody().totalGroups).to.be.a("number"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/Groups/cardinality"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:schemas:ibm:core:2.0:group:Cardinality"
+            ],
+            "totalGroups": 12
+          }
+
+docs: |-
+  Returns the total number of groups in the Cloud Directory.
+
+  **Entitlements:** `readUserGroups`, `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `readGroups`, `readStandardGroups`, `readGroupMembers`, `readStandardGroupMembers`, `manageGroups`, `manageStandardGroups`, `manageGroupMembers`, `manageStandardGroupMembers`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getcardinality)

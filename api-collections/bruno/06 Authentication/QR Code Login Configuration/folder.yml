@@ -1,0 +1,6 @@
+info:
+  name: QR Code Login Configuration
+  type: folder
+
+request:
+  auth: inherit

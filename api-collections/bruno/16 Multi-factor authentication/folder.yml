@@ -1,0 +1,6 @@
+info:
+  name: 16 Multi-factor authentication
+  type: folder
+
+request:
+  auth: inherit

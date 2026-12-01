@@ -1,0 +1,6 @@
+info:
+  name: reCAPTCHA
+  type: folder
+
+request:
+  auth: inherit

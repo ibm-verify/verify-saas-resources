@@ -1,0 +1,6 @@
+info:
+  name: FIDO MDS Configuration
+  type: folder
+
+request:
+  auth: inherit

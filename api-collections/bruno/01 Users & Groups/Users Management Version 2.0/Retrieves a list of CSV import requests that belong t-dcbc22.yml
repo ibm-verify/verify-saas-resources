@@ -1,0 +1,92 @@
+info:
+  name: Retrieves a list of CSV import requests that belong to the specified tenant
+  type: http
+  seq: 5
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/CSV/jobs"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filter
+      value: abandoned
+      type: query
+      description: Filter the requests.
+      disabled: true
+    - name: jobType
+      value: csvimportuser
+      type: query
+      description: An optional query parameter that filters the requests by request type.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/CSV/jobs"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "jobs": [
+              {
+                "state": "CANCELLED",
+                "tenant": "string",
+                "tenantUUID": "00000000-0000-0000-0000-000000000000",
+                "_id": "string",
+                "description": "string",
+                "stats": {
+                  "errorsCount": 0,
+                  "processedCount": 0,
+                  "startTime": "string",
+                  "totalCount": 0,
+                  "unprocessedCount": 0,
+                  "endTime": "string",
+                  "errors": [
+                    {}
+                  ],
+                  "unprocessed": [
+                    "string"
+                  ],
+                  "lastUpdateTime": 0,
+                  "minutesToWait": 0
+                }
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v2.0/CSV/jobs`
+
+  The filter query parameter supports the options: "abandoned", "cancelled", "completed" and "running". "abandoned" - the filter shows the abandoned requests. "cancelled" - the filter shows the cancelled requests. "completed" - the filter shows the completed requests. "running" - the filter shows the running requests. No filter shows all the requests. The job type query parameter supports the options: "csvimportgroup" and "csvimportuser". "csvimportgroup" - the filter shows the group import requests. "csvimportuser" - the filter shows the user import requests. "csvdeleteuser" - the filter shows the user delete requests. No job type filter shows all the requests. Entitlement required:...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getjobs1)

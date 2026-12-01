@@ -1,0 +1,185 @@
+info:
+  name: Retrieves the details of the campaign configuration from the specific tenant
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/campaigns/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+  params:
+    - name: id
+      value: "{{campaign_id}}"
+      type: path
+      description: Campaign Configuration ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["applications", "name", "priority", "type"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "applications": [
+              {
+                "id": "string",
+                "name": "string",
+                "icon": "string",
+                "url": "string",
+                "description": "string"
+              }
+            ],
+            "name": "string",
+            "priority": "high",
+            "type": "userassignment",
+            "owner": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "description": "string",
+            "reviewer": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "userFilter": {
+              "userInclusionList": [
+                {
+                  "id": "string",
+                  "name": "string",
+                  "email": "user@example.com",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string",
+                  "aGroup": false,
+                  "accountStatus": "compliant",
+                  "accountOwnershipType": "string"
+                }
+              ],
+              "userExclusionList": [
+                {
+                  "id": "string",
+                  "name": "string",
+                  "email": "user@example.com",
+                  "formatted": "string",
+                  "givenName": "string",
+                  "familyName": "string",
+                  "realm": "string",
+                  "userType": "string",
+                  "description": "string",
+                  "aGroup": false,
+                  "accountStatus": "compliant",
+                  "accountOwnershipType": "string"
+                }
+              ],
+              "userConditionSet": [
+                {}
+              ]
+            },
+            "entitlementFilter": {
+              "entitlementInclusionList": [
+                {
+                  "entitlementId": "string"
+                }
+              ],
+              "entitlementExclusionList": [
+                {
+                  "entitlementId": "string"
+                }
+              ]
+            },
+            "launchDate": "2026-11-01T00:00:00Z",
+            "creationDate": "2026-11-01T00:00:00Z",
+            "duration": 0
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns/:id"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/campaigns/:id"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v2.0/campaigns/{id}`
+
+  The API is used to retrieve the campaign configuration details from the specific tenant. The owners of the application can retrieve campaign configuration that is created by them or includes at least one application owned by them. Entitlements required: manageCertifications [Manage Certifications].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getcampaignbyid)

@@ -1,0 +1,81 @@
+info:
+  name: Get Last run reconciliation status for an application
+  type: http
+  seq: 11
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/applications/:applicationId/reconciliation/status"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: Unique identifier of an application
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/reconciliation/status"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "reconciliationId": "string",
+            "applicationId": "string",
+            "reconStatus": "string",
+            "reconStartTime": "2026-11-01T00:00:00Z",
+            "reconEndTime": "2026-11-01T00:00:00Z",
+            "reconOpType": "string",
+            "adoptionStatus": "string"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/reconciliation/status"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/applications/{applicationId}/reconciliation/status`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle), manageappaccessowner (Manage application entitlements) Gets the status of last account sync operation run for the application
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getlastreconciliationstatus)

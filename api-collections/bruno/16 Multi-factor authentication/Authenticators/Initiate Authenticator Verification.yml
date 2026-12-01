@@ -1,0 +1,207 @@
+info:
+  name: Initiate Authenticator Verification
+  type: http
+  seq: 10
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{authenticator_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "pushNotification": {
+          "message": "Approve sign-in",
+          "send": true,
+          "sound": "default"
+        },
+        "logic": "OR",
+        "expiresIn": 120,
+        "transactionData": {
+          "message": "Approve sign-in",
+          "originIpAddress": "192.168.222.222",
+          "originUserAgent": "Mozilla Firefox 11"
+        },
+        "authenticationMethods": [
+          {
+            "id": "{{signature_enrollment_id}}",
+            "methodType": "signature"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        if (body && body.id) {
+          bru.setVar("signature_verification_id", body.id);
+          console.log("Set signature_verification_id =", body.id);
+        }
+        const m = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })().authenticationMethods;
+        if (m && m.length && m[0].id) { bru.setVar("signature_enrollment_id", m[0].id); }
+    - type: tests
+      code: |-
+        test("202 Accepted", () => expect(res.getStatus()).to.equal(202));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 202 Accepted
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+      method: POST
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "a5f562cb-684b-4918-bca6-def6f6c4a81b",
+            "owner": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+            "creationTime": "2026-11-01T00:00:00.000Z",
+            "expiryTime": "2026-11-01T00:05:00.000Z",
+            "authenticatorId": "7b676daa-8725-472d-a7f2-88f05c0b798b",
+            "transactionUri": "https://tenant.verify.ibm.com/v1.0/authenticators/7b676daa-8725-472d-a7f2-88f05c0b798b/verifications/a5f562cb-684b-4918-bca6-def6f6c4a81b",
+            "state": "PENDING",
+            "logic": "OR",
+            "authenticationMethods": [
+              {
+                "id": "f867dceb-a360-44f4-883f-70723272d27f",
+                "methodType": "signature",
+                "subType": "userPresence"
+              }
+            ],
+            "transactionData": "{\"message\":\"Approve sign-in\"}",
+            "userActions": [],
+            "completionTime": "2018-04-19T09:21:38.414Z",
+            "pushNotification": {
+              "completionTime": "2018-04-19T09:21:38.414Z",
+              "message": "You have a pending authentication challenge",
+              "pushToken": "5fw75HqyXnivkpmb%3AudWNSI7s",
+              "send": true,
+              "sendState": "SENDING",
+              "startTime": "2018-04-19T09:21:38.414Z",
+              "title": "IBM Verify"
+            }
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+      method: POST
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The request cannot be processed because the request body contains improperly structured JSON",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id/verifications"
+      method: POST
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  Send a push notification to the user's registered IBM Verify device requesting approval.
+
+  **API reference:** Initiate a verification transaction that is associated with an authenticator registration.
+
+  The transaction specifies the authentication methods that the user must complete. This request creates a transaction and sends a push notification to the associated authenticator.
+
+  The transaction will remain in a PENDING state until one or more of the following conditions occur:
+   - All or one of the requested authentication methods is successfully validated based on the transaction logic.
+   - One or none of the requested authentication methods fails the validation based on the transaction logic.
+   - The transaction is denied for any reason.
+   - The transaction is canceled.
+   - The transaction expires.
+
+  **Entitlements:** `authnAnyUser`, `authn`
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `transactionData` | object | yes | The JSON representation of the transactional data to be signed.; fields: `message`, `originIpAddress`, `originUserAgent`, `additionalData`; sent in this request |
+  | `pushNotification` | object | yes | The push notification parameters.; fields: `message`, `title`, `send`, `useDevCreds`, `sound`; sent in this request |
+  | `authenticationMethods` | array of object | yes | The authentication methods allowed for the transaction; fields: `id`, `methodType`; sent in this request |
+  | `logic` | string | yes | The logical operator to apply to the list of authentication methods; sent in this request |
+  | `expiresIn` | integer | yes | The length of time, in seconds, the transaction will be valid; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/initiateverification)

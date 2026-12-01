@@ -1,0 +1,109 @@
+info:
+  name: Get the list of admin entitlements
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/entitlements/search"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: search
+      value: string
+      type: query
+      description: "Search filter. Supported attributes: code, name, description, type, subtype, ootb, subscription, status Allowable values for status attribute: waiting, inprogress, reviewpublish, failed, active,..."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "Sort the result by attribute values. Supported attributes: name, description, type, subtype, ootb, subscription. (**+** ascending, **-** descending) Default is ascending."
+      disabled: true
+    - name: details
+      value: "False"
+      type: query
+      description: If true the Details field will be filled
+      disabled: true
+    - name: properties
+      value: "False"
+      type: query
+      description: If true the result will contain also the entitlement properties
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of elements for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+  body:
+    type: json
+    data: "{}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/entitlements/search"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "name": "adminEntitlement",
+                "type": "role",
+                "code": "d866d244-43dc-4a54-bb6d-fe31ed81d822",
+                "label": "Admin Entitlement",
+                "description": "Admin Entitlement",
+                "subType": "regular",
+                "ootb": false,
+                "disabled": false,
+                "status": "active",
+                "hasScope": 0,
+                "assignPolicy": 0,
+                "subscription": "cig"
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v1.0/admin/entitlements/search`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findadminentitlements)

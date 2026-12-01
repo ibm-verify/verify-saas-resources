@@ -1,0 +1,17 @@
+info:
+  name: Webhook-Configuration
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Webhook management. IBM Verify can push real-time event notifications to your systems.
+
+    **Payload signatures:** Every delivery includes an `X-IBM-Verify-Signature` header containing an HMAC-SHA256 signature of the raw payload body, keyed with your webhook `secret`. Validate it in your receiver: `HMAC-SHA256(secret, rawBody) == header_value`.
+
+    **Retry behaviour:** Failed deliveries are retried with exponential back-off. Events that fail all retries appear in the **Dead Letters** sub-resource.
+
+    📖 [Webhooks documentation](https://docs.verify.ibm.com/verify/reference/webhookpost)
+  type: text/markdown

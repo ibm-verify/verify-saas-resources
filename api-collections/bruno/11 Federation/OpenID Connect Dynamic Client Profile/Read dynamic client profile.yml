@@ -1,0 +1,90 @@
+info:
+  name: Read dynamic client profile
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/dynamic-client-profile"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["grant_types"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/dynamic-client-profile"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "grant_types": [
+              "authorization_code"
+            ],
+            "id_token_claims": [
+              "string"
+            ],
+            "token_claims": [
+              "string"
+            ],
+            "access_token_type": "default",
+            "id_token_signed_response_alg": "string",
+            "consent_action": "never_prompt",
+            "access_token_lifetime": {},
+            "refresh_token_lifetime": {},
+            "enforce_pkce": false,
+            "all_users_entitled": false,
+            "allow_custom_client_creds": false,
+            "req_allowed_signing_algs": [
+              "string"
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/dynamic-client-profile"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/dynamic-client-profile`
+
+  Retrieves the default settings for creating dynamic client of this tenant. Entitlements required: readFederations (Read federations)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/readprofile)

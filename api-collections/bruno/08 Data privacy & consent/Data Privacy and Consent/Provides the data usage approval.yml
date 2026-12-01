@@ -1,0 +1,105 @@
+info:
+  name: Provides the data usage approval
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/privacy/data-usage-approval"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "items": [
+          {
+            "purposeId": "string",
+            "profileId": "string",
+            "accessTypeId": "string",
+            "attributeId": "string",
+            "attributeValue": "string"
+          }
+        ],
+        "subjectId": "string",
+        "isExternalSubject": false,
+        "geoIP": "192.0.2.1",
+        "trace": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("207 Multi-Status", () => expect(res.getStatus()).to.equal(207));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 207 Multi-Status
+    request:
+      url: "{{baseUrl}}/v1.0/privacy/data-usage-approval"
+      method: POST
+    response:
+      status: 207
+      statusText: Multi-Status
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "purposeId": "string",
+              "accessTypeId": "string",
+              "attributeId": "string",
+              "attributeValue": "string",
+              "result": [
+                {
+                  "approved": false,
+                  "reason": {
+                    "messageDescription": "string",
+                    "messageId": "string"
+                  },
+                  "trace": {
+                    "rule": {},
+                    "consent": {}
+                  },
+                  "attributeId": "string"
+                }
+              ]
+            }
+          ]
+
+docs: |-
+  `POST /v1.0/privacy/data-usage-approval`
+
+  Use this API to provide the data usage approval (rule, purpose and attribute level) at runtime. Entitlements required: performDUA (Check for data usage approval)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `items` | array of object | no | fields: `purposeId`, `profileId`, `accessTypeId`, `attributeId`, `attributeValue`; sent in this request |
+  | `subjectId` | string | no | Subject ID; sent in this request |
+  | `isExternalSubject` | boolean | no | Flag to indicate whether the subject is a Cloud Directory user or an external user.; default `False`; sent in this request |
+  | `geoIP` | string | no | Reference to IP address of the client, if not given the HTTP headers are used to determine the IP address. If there are active privacy...; sent in this request |
+  | `trace` | boolean | no | Reference to indicate if details of rules information and consent information needs to be present in the response, false by default.; default `False`; sent in this request |
+  | `authorizedPartyType` | string | no | The type of authorized party making the data usage approval request.; one of `actor`, `clientEntity`, `app` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_v1-0-privacy-data-usage-approval)

@@ -1,0 +1,109 @@
+info:
+  name: Create a new purpose
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/privacy/purposes"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "accessTypes": [
+          {
+            "id": "string"
+          }
+        ],
+        "name": "string",
+        "id": "string",
+        "tags": [
+          "string"
+        ],
+        "defaultConsentDuration": 1,
+        "description": "string",
+        "previousConsentApply": true,
+        "category": "default",
+        "customAttributes": [
+          {
+            "name": "string",
+            "value": "string"
+          }
+        ],
+        "termsOfUse": {
+          "ref": "https://example.com/resource",
+          "external": false
+        },
+        "attributes": [
+          {
+            "id": "string",
+            "accessTypes": [
+              {
+                "id": "string"
+              }
+            ],
+            "mandatory": true,
+            "retentionPeriod": 1
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /config/v1.0/privacy/purposes`
+
+  Use this API to create a new purpose. Entitlements required: managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the purpose.; sent in this request |
+  | `accessTypes` | array of object | yes | Access types associated with this purpose.; fields: `id`; sent in this request |
+  | `id` | string | no | Purpose identifier. This fields needs to be provided, it accepts a alphanumeric characters and -,_. Purpose starting with id "ibm-" or with...; sent in this request |
+  | `tags` | array of string | no | Tags to indicate what the purpose is going to be collected; sent in this request |
+  | `defaultConsentDuration` | integer | no | The default validity (in days) of user consents created for this purpose.; sent in this request |
+  | `description` | string | no | Description of the purpose.; sent in this request |
+  | `previousConsentApply` | boolean | no | A boolean flag that indicates whether attributes can continue to be accessed under consent to previous version.; default `True`; sent in this request |
+  | `category` | string | no | The purpose category: "eula" or "default".; default `default`; sent in this request |
+  | `customAttributes` | array of object | no | A list of custom attributes for this purpose.; fields: `name`, `value`; sent in this request |
+  | `termsOfUse` | object | no | The terms of use documentation associated with this purpose.; fields: `ref`, `external`; sent in this request |
+  | `attributes` | array of object | no | fields: `id`, `accessTypes`, `mandatory`, `retentionPeriod`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/postpurpose)

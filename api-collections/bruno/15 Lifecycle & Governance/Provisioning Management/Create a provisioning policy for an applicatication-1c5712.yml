@@ -1,0 +1,79 @@
+info:
+  name: Create a provisioning policy for an applicatication. Provisioning policy enables or
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/prov/policy/:application"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: application
+      value: "{{application}}"
+      type: path
+      description: Unique Identifier of the application
+  body:
+    type: json
+    data: |-
+      {
+        "provisioning": 0,
+        "schemaId": "da4e5eee-72d0-420e-8189-b85ea6fb02a8",
+        "targetId": "6096872148",
+        "targetKey": "549c70ea-89fd-4611-9ccb-d4ce58ec78d0",
+        "targetType": "Salesforce"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/prov/policy/:application"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: '"string"'
+
+docs: |-
+  `POST /v1.0/prov/policy/{application}`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `targetId` | string | yes | Identifier of the target system; sent in this request |
+  | `targetKey` | string | yes | Key of the target system; sent in this request |
+  | `targetType` | string | yes | Type of the target system; sent in this request |
+  | `schemaId` | string | yes | Schema Id of the target system; sent in this request |
+  | `provisioning` | integer | yes | Enable or disable provisioning; one of `0`, `1`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createprovisioningpolicy)

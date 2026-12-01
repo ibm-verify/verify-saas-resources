@@ -1,0 +1,82 @@
+info:
+  name: Get a specific set of configured mobile push provider credentials
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/push-notification/credentials/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{credential_id}}"
+      type: path
+      description: The CI assigned identifier of the push credential set
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["appId", "id"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/push-notification/credentials/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "appId": "string",
+            "id": "string",
+            "apnsPushConfig": {
+              "developmentCreds": {
+                "base64Cert": "string",
+                "certPassword": "string"
+              },
+              "productionCreds": {
+                "base64Cert": "string",
+                "certPassword": "string"
+              }
+            },
+            "firebasePushConfig": {
+              "developmentCreds": {
+                "serviceAccountJSON": {}
+              },
+              "productionCreds": {
+                "serviceAccountJSON": {}
+              }
+            }
+          }
+
+docs: |-
+  `GET /config/v1.0/push-notification/credentials/{id}`
+
+  Get a specific set of configured mobile push provider credentials. Entitlements required: readPushCreds (Read Push Notification Credentials) or managePushCreds (Manage Push Notification Credentials).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getpushcredentials)

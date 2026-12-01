@@ -1,0 +1,154 @@
+info:
+  name: Deprecated - Retrieve campaign instances
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/admin/instances"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: type
+      value: all
+      type: query
+      description: "The filter for the campaign instance type: 'all', 'userassignment', 'groupassignment', or 'account'."
+      disabled: true
+    - name: state
+      value: all
+      type: query
+      description: "The filter for the campaign instance state: 'all', 'noinstance', 'aborted', 'closed', 'completed', 'created', 'deleted', 'failed', 'paused', 'running', 'starting', 'success', 'cancelled'. Multiple..."
+      disabled: true
+    - name: priority
+      value: all
+      type: query
+      description: "The filter for the campaign instance priority: 'all', 'high', 'medium', or 'low'."
+      disabled: true
+    - name: preview
+      value: all
+      type: query
+      description: "The filter for getting preview campaign instances: 'all', 'yes', 'no'."
+      disabled: true
+    - name: continuous
+      value: all
+      type: query
+      description: "The filter for getting continuous campaign instances: 'all', 'yes', 'no'."
+      disabled: true
+    - name: reviewersId
+      value: ""
+      type: query
+      description: The filter for the campaign reviewer. Provide multiple values in new lines or separated by commas. For example, 607000JX53, 6050001F7Z, 50EEPX4TQC
+      disabled: true
+    - name: supervisorsId
+      value: ""
+      type: query
+      description: The filter for the campaign supervisor. Provide multiple values in new lines or separated by commas. For example, 607000JX53, 6050001F7Z, 50EEPX4TQC
+      disabled: true
+    - name: ownersId
+      value: ""
+      type: query
+      description: The filter for the campaign owner. Provide multiple values in new lines or separated by commas. For example, 607000JX53, 6050001F7Z, 50EEPX4TQC
+      disabled: true
+    - name: appsId
+      value: ""
+      type: query
+      description: The filter for the campaign application. Provide multiple values in new lines or separated by commas. For example,7728662622850583652, 7729580475382480456
+      disabled: true
+    - name: overallState
+      value: all
+      type: query
+      description: "To filter based on the overall state of the campaign instance. This filter is to logically 'group' the possible campaign instance states: 'all', 'active', 'inactive'."
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "The generic filter for returning campaign instances that contain the passed string in one of the following attributes: name (Campaign instance name)."
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: "The attribute of the campaign instance that is used to sort results. The possible values are: name, type, priority, status, timelaststart, timeclosed, progress, lastpausedate, timeremaining. When you..."
+      disabled: true
+    - name: sortDesc
+      value: "true"
+      type: query
+      description: Decides sort order.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: Specifies the maximum number of resources that the search returns for a page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "totalCount": 0,
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "tenantId": "string",
+                "tenantUUID": "00000000-0000-0000-0000-000000000000",
+                "campaignConfigurationId": "string",
+                "priority": "string",
+                "name": "string",
+                "assignmentSources": [
+                  "string"
+                ],
+                "timeLastStart": "2026-11-01T00:00:00Z",
+                "timeLastPause": "2026-11-01T00:00:00Z",
+                "timeClosed": "2026-11-01T00:00:00Z",
+                "timeRemaining": 0,
+                "state": "string",
+                "progress": 0
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/admin/instances`
+
+  The api to get campaign instances v1.0 (v1.0/admin/instances) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/instances API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get a list of campaign instances. If called by an application owner, the API can get only instances associated to configurations he created or containing at least one Application he owns. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/admincampaigninstancefind)

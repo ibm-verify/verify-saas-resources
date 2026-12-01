@@ -1,0 +1,135 @@
+info:
+  name: Update the apple app site association file for iOS verifiable links
+  type: http
+  seq: 1
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/verify/.well-known/apple-app-site-association"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "applinks": {
+          "details": [
+            {
+              "appIDs": [
+                "string"
+              ],
+              "components": [
+                {}
+              ],
+              "appID": "string",
+              "paths": [
+                "string"
+              ]
+            }
+          ],
+          "defaults": {
+            "/": "/${path_var}*",
+            "?": {},
+            "#": "*",
+            "exclude": false,
+            "comment": "This is an example comment on an example component.",
+            "caseSensitive": true,
+            "percentEncoded": true
+          },
+          "substitutionVariables": {}
+        },
+        "webcredentials": {
+          "apps": [
+            "string"
+          ]
+        },
+        "appclips": {
+          "apps": [
+            "string"
+          ]
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/verify/.well-known/apple-app-site-association"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/verify/.well-known/apple-app-site-association"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/verify/.well-known/apple-app-site-association"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `PUT /v1.0/verify/.well-known/apple-app-site-association`
+
+  Set the apple app site association file for iOS for the service.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `applinks` | object | yes | fields: `details`, `defaults`, `substitutionVariables`; sent in this request |
+  | `webcredentials` | object | no | fields: `apps`; sent in this request |
+  | `appclips` | object | no | fields: `apps`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/setappsiteassociationfile)

@@ -1,0 +1,6 @@
+info:
+  name: Social JWT Exchange
+  type: folder
+
+request:
+  auth: inherit

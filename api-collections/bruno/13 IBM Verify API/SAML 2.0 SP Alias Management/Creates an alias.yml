@@ -1,0 +1,95 @@
+info:
+  name: Creates an alias
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/saml/spalias"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "uuid": "uuidcd62e8bb-d4aa-4a6a-883e-00bc853ffae7",
+        "alias": "string",
+        "spProvidedId": "string",
+        "userId": "5010XT81MV",
+        "tenantUuid": "af270768-5cd1-4c77-9c5e-dccc206ef825",
+        "partnerUuid": "uuida2d53c5f-438f-44ab-b93b-8d22fef6504a",
+        "idsId": "string",
+        "idsName": "SAML Identity source",
+        "nameQualifier": "string",
+        "spNameQualifier": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("201 Created", () => expect(res.getStatus()).to.equal(201));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/saml/spalias"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/saml/spalias"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /v1.0/saml/spalias`
+
+  Creates an alias generated from a SAML identity source for a user. Entitlements required: createSamlAliases (Create SAML aliases). Note: You need the required entitlement to access this api. Following payload properties are required to create an alias: alias The SAML persistent name identifier alias string value, it could be up to 256 characters length based on SAML2 spec. userId The user's UID from Cloud Directory. idsId The identity source's id, it can be found from the URL when accessing the identity source in admin ui.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `uuid` | string | no | The alias's identifier; sent in this request |
+  | `alias` | string | no | sent in this request |
+  | `spProvidedId` | string | no | sent in this request |
+  | `userId` | string | no | The user's unique ID; sent in this request |
+  | `tenantUuid` | string | no | The tenant's identifier; sent in this request |
+  | `partnerUuid` | string | no | The SAML partner's identifier; sent in this request |
+  | `idsId` | string | no | The Identity source's ID; sent in this request |
+  | `idsName` | string | no | The Identity source's name; sent in this request |
+  | `nameQualifier` | string | no | The alias's nameQualifier; sent in this request |
+  | `spNameQualifier` | string | no | The alias's SpNameQualifier; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createspalias_0)

@@ -1,0 +1,6 @@
+info:
+  name: Agent management
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,67 @@
+info:
+  name: List Personal Certificates
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/personalcert"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/personalcert"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "issuer": "CN=IBM, OU=IBM, O=IBM, L=city, ST=state, C=country",
+              "keysize": 2048,
+              "label": "HttpsSSLCert",
+              "notafter": "7 Feb 2027 08:14:24 GMT",
+              "notbefore": "8 Mar 2017 08:14:24 GMT",
+              "serial_number": "145048539",
+              "signature_algorithm": "SHA256withRSA",
+              "subject": "CN=IBM, OU=IBM, O=IBM, L=city, ST=state, C=country",
+              "version": 3
+            }
+          ]
+
+docs: |-
+  List personal certificate enrollments for users.
+
+  **API reference:** Retrieves the list of personal certificates for this tenant.
+
+  **Entitlements:** `readCerts`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getpersonalcerts)

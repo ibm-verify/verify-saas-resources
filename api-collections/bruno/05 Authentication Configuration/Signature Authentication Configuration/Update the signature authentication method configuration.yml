@@ -1,0 +1,122 @@
+info:
+  name: Update the signature authentication method configuration
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/authnmethods/signature"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "enabled": true,
+        "userPresence": {
+          "algorithm": "RSASHA256",
+          "enabled": true,
+          "supportedAlgorithms": [
+            "string"
+          ]
+        },
+        "fingerprint": {
+          "algorithm": "RSASHA256",
+          "enabled": true,
+          "supportedAlgorithms": [
+            "string"
+          ]
+        },
+        "face": {
+          "algorithm": "RSASHA256",
+          "enabled": true,
+          "supportedAlgorithms": [
+            "string"
+          ]
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signature"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signature"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authnmethods/signature"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `PUT /v1.0/authnmethods/signature`
+
+  Update the signature authentication methods that is used in IBM Verify instances or in the custom mobile authenticators that are built from the IBM Verify SDK. Entitlements: - manageMFAMethods (Manage second-factor authentication method configuration)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `enabled` | boolean | yes | The enabled state of signature authentication methods. If 'false' this will override any subtype enabled states; sent in this request |
+  | `userPresence` | object | no | fields: `enabled`, `algorithm`, `supportedAlgorithms`; sent in this request |
+  | `fingerprint` | object | no | fields: `enabled`, `algorithm`, `supportedAlgorithms`; sent in this request |
+  | `face` | object | no | fields: `enabled`, `algorithm`, `supportedAlgorithms`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/putsignatureconfiguration)

@@ -1,0 +1,126 @@
+info:
+  name: List Themes
+  type: http
+  seq: 2
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/branding/themes"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned on a page. If no pagination parameters are passed in, the 1st 200 results are returned. You can use the following query parameters: page - Use to identify the..."
+      disabled: true
+    - name: sortBy
+      value: name
+      type: query
+      description: Sort the results by the specified attribute.
+      disabled: true
+    - name: sortOrder
+      value: ASC
+      type: query
+      description: The sorting order.
+      disabled: true
+    - name: searchBy
+      value: name
+      type: query
+      description: Search by the specified attribute.
+      disabled: true
+    - name: searchText
+      value: string
+      type: query
+      description: A string to be searched.
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "limit": 0,
+            "page": 0,
+            "total": 0,
+            "themeRegistrations": [
+              {}
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/branding/themes"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  List available login page theme templates.
+
+  **API reference:** List of all the themes that are registered for the tenant.
+   This generates a list of registered themes for the tenant, which includes the theme name and description(optional).
+
+  The default theme is always present since it is the current themeID for your Verify tenant.
+
+  **Entitlements:** `manageTemplates`, `readTemplates`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getthemeregistrations_0)

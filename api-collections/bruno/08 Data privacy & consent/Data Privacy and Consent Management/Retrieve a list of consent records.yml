@@ -1,0 +1,109 @@
+info:
+  name: Retrieve a list of consent records
+  type: http
+  seq: 18
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/privacy/consents"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: sort
+      value: string
+      type: query
+      description: Specify how the results are to be sorted. The results are sorted by lastModifiedTime if the sort query parameter is not specified. Each attribute must be prefixed with either + for ascending or - for...
+      disabled: true
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. A maximum of 50 results are returned if no pagination query parameters are specified. Specify the following parameters: **count** - Defines the total..."
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: "Specify the search criteria for the results. Supported values are: subjectId, purposeId, applicationId, attributeId, accessTypeId, geoIP, state, and isExternalSubject. Supported operators are: =. Use..."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/consents"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "consents": [
+              {
+                "id": "string",
+                "version": 0,
+                "subjectId": "string",
+                "purposeId": "string",
+                "purposeVersion": 0,
+                "isExternalSubject": false,
+                "isGlobal": false,
+                "attributeId": "string",
+                "attributeValue": "john.doe@example.com",
+                "accessTypeId": "string",
+                "geoIP": "192.0.2.1",
+                "state": 0
+              }
+            ],
+            "page": 0,
+            "limit": 0,
+            "count": 0,
+            "total": 0
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/consents"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `GET /config/v1.0/privacy/consents`
+
+  Use this API to retrieve a list of consent records. Entitlements required (one of the following): readSelfPrivacyConsent (Read your own privacy consents) manageSelfPrivacyConsent (Manage your own privacy consents) readPrivacyConsent (Read privacy consents) managePrivacyConsent (Manage privacy consents) readAppPrivacyConsent (Read the privacy consents of the applications that you own)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getconsents)

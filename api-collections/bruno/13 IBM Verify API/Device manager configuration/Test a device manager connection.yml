@@ -1,0 +1,103 @@
+info:
+  name: Test a device manager connection
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/mdm/device-managers/testconnection"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: mdmType
+      value: string
+      type: query
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "identitySourceId": "a231aea8-27ae-4620-8d04-667b51e71ed7",
+        "mdmProps": {
+          "authentication": {
+            "clientId": "f106a7b3-cc2a-444d-a356-c71ec161e145",
+            "clientSecret": "<SECRET>",
+            "password": "<SECRET>",
+            "serviceAccount": {
+              "accountEmail": "admin@example.com",
+              "serviceAccountEmail": "mdm-service@example.com",
+              "serviceAccountPrivateKey": "<Private key as a single line string>"
+            },
+            "username": "Basic Authentication username"
+          },
+          "tenantName": "hostname.verify.ibm.com"
+        },
+        "syncUserDeviceInfo": false,
+        "uniqueUserIdentifier": "id",
+        "realm": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/device-managers/testconnection"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/mdm/device-managers/testconnection"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /config/v1.0/mdm/device-managers/testconnection`
+
+  Tests the device-manager connection. Entitlements required: manageIdentitySources (Manage identity providers).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `mdmProps` | object | yes | fields: `tenantName`, `authentication`; sent in this request |
+  | `identitySourceId` | string | yes | The identity source Id.; sent in this request |
+  | `syncUserDeviceInfo` | boolean | no | Flag to indicate CI, if we should contact mdm provider to fetch user/device info or not; sent in this request |
+  | `uniqueUserIdentifier` | string | no | The name of the attribute to be used as the unique identifier.; sent in this request |
+  | `realm` | string | no | sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/testconnectionbeforecreation)

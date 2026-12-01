@@ -1,0 +1,169 @@
+info:
+  name: Update a STS client
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/sts/oauth/clients/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{sts_client_id}}"
+      type: path
+      description: client identifier
+  body:
+    type: json
+    data: |-
+      {
+        "clientAuthentication": {
+          "clientAuthMethod": "default",
+          "clientSecret": "string",
+          "clientAssertionSigningAlg": "string",
+          "validateClientAssertionJti": false,
+          "allowedClientAssertionVerificationKeys": [
+            "string"
+          ],
+          "tlsClientAuthAttribute": "subject_dn",
+          "tlsClientAuthAttributeValue": "string",
+          "rotatedSecrets": [
+            {
+              "description": "string",
+              "value": "string",
+              "rotatedAt": 0,
+              "expiredAt": 0
+            }
+          ]
+        },
+        "clientName": "string",
+        "tokenExchangeSettings": {
+          "requestedTokenTypes": [
+            "string"
+          ],
+          "subjectTokenTypes": [
+            "string"
+          ],
+          "actorTokenTypes": [
+            "string"
+          ],
+          "actorTokenRequired": false
+        },
+        "enabled": false,
+        "policyId": "string",
+        "clientGroups": {
+          "tokenExchange": [
+            "string"
+          ],
+          "introspect": [
+            "string"
+          ]
+        },
+        "tokenSettings": {
+          "signingAlg": "string",
+          "signingKeyLabel": "string",
+          "encryptAlg": "string",
+          "encryptEnc": "string",
+          "encryptKey": "string",
+          "jwksUri": "https://example.com/resource",
+          "attributeMap": [
+            {
+              "function": {
+                "name": "string",
+                "custom": "string",
+                "predefined": "string"
+              },
+              "name": "string",
+              "sourceId": "string",
+              "isDefault": false,
+              "refresh": false
+            }
+          ],
+          "accessTokenLifetime": {},
+          "accessTokenType": "default",
+          "introspectMap": [
+            {
+              "function": {
+                "name": "string",
+                "custom": "string",
+                "predefined": "string"
+              },
+              "name": "string",
+              "sourceId": "string",
+              "isDefault": false,
+              "refresh": false
+            }
+          ],
+          "certificateBoundAccessTokens": false,
+          "dpopBoundAccessTokens": false
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/sts/oauth/clients/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/sts/oauth/clients/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `PUT /v1.0/sts/oauth/clients/{id}`
+
+  Update an OIDC STS client
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `clientName` | string | yes | Display name. Maximum 256 characters.; sent in this request |
+  | `clientAuthentication` | object | yes | fields: `clientAuthMethod`, `clientSecret`, `clientAssertionSigningAlg`, `validateClientAssertionJti`, `allowedClientAssertionVerificationKeys`, `tlsClientAuthAttribute`, `tlsClientAuthAttributeValue`, `rotatedSecrets`; sent in this request |
+  | `tokenExchangeSettings` | object | yes | fields: `subjectTokenTypes`, `actorTokenTypes`, `requestedTokenTypes`, `actorTokenRequired`; sent in this request |
+  | `enabled` | boolean | no | Enable the client. If not provided, the value will be set to true.; sent in this request |
+  | `policyId` | string | no | Access policy ID associated with this client.; sent in this request |
+  | `clientGroups` | object | no | fields: `tokenExchange`, `introspect`; sent in this request |
+  | `tokenSettings` | object | no | fields: `signingAlg`, `signingKeyLabel`, `encryptAlg`, `encryptEnc`, `encryptKey`, `jwksUri`, `attributeMap`, `accessTokenLifetime`, ...; sent in this request |
+  | `tokenRequestMap` | array of object | no | List of enrichment mapping for token endpoint request.; fields: `name`, `type`, `custom`, `predefined` |
+  | `tokenResponseMap` | array of object | no | List of enrichment mapping for token endpoint response.; fields: `name`, `type`, `custom`, `predefined` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updatestsclient)

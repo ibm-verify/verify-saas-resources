@@ -1,0 +1,6 @@
+info:
+  name: External Consent Providers
+  type: folder
+
+request:
+  auth: inherit

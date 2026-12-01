@@ -1,0 +1,6 @@
+info:
+  name: OpenID Connect Dynamic Client Profile
+  type: folder
+
+request:
+  auth: inherit

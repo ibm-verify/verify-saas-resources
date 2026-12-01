@@ -1,0 +1,142 @@
+info:
+  name: Get the list of admin assignments
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/entitlements/assignments/search"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: details
+      value: "False"
+      type: query
+      description: If true the Details field will be filled
+      disabled: true
+    - name: user
+      value: string
+      type: query
+      description: The user code to filter.
+      disabled: true
+    - name: group
+      value: string
+      type: query
+      description: The group code to filter.
+      disabled: true
+    - name: enable
+      value: "True"
+      type: query
+      description: Filter to return the direct assignments enabled or not.
+      disabled: true
+    - name: assignmentType
+      value: USER
+      type: query
+      description: The assignment type filter.
+      disabled: true
+    - name: isDelegated
+      value: "False"
+      type: query
+      description: Retrieve only assignments that are delegated.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of elements for page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "name": "adminEntitlement",
+        "type": "role",
+        "code": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+        "description": "Admin Entitlement",
+        "subType": "regular",
+        "properties": {
+          "resourceType": "string"
+        },
+        "hasScope": 0
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/entitlements/assignments/search"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "f165f244-43dc-4a54-bb6d-fe3dyd81d8233",
+                "type": "USER",
+                "reserved": false,
+                "entitlement": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "entitlementName": "read",
+                "entitlementType": "role",
+                "entitlementSubType": "regular",
+                "user": "6000005EKH",
+                "groupType": "regular",
+                "group": "50CFD1VTR1",
+                "delegator": "50CFD1VTR1",
+                "enable": false
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v1.0/admin/entitlements/assignments/search`
+
+  If more than one parameter is specified in the filter object, "AND" is used as logical operator. Entitlements required: tenantadmin [Tenant Administrator], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Name of the admin entitlement.; sent in this request |
+  | `type` | string | yes | Type of the admin entitlement.; one of `role`, `permission`; sent in this request |
+  | `code` | string | no | Unique identifier of the admin entitlement.; sent in this request |
+  | `description` | string | no | Description of the admin entitlement.; sent in this request |
+  | `subType` | string | no | [Deprecated] Sub type of the admin entitlement.; one of `regular`, `dynamic`; sent in this request |
+  | `properties` | object | no | fields: `resourceType`; sent in this request |
+  | `hasScope` | integer | no | Indicate the the entitlement has scope. If the value is 0 the entitlement doesn't have scope, otherwise the entitlement has scope.; one of `0`, `1`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findadminassignments)

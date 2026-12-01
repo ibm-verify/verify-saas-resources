@@ -1,0 +1,17 @@
+info:
+  name: 00 Authentication
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    OAuth 2.0 / OIDC token endpoints. Run **Get Access Token (Client Credentials)** first — the script stores `access_token` as a run variable, which Introspect and Revoke Token use.
+
+    Bruno fetches and refreshes the token automatically (collection-level OAuth 2.0 auth).
+
+    📖 [IBM Verify OAuth 2.0 documentation](https://docs.verify.ibm.com/verify/reference/handletoken)
+
+    This folder holds the token requests that every other request relies on. It is separate from the API reference area named Authentication, which has its own numbered folder.
+  type: text/markdown

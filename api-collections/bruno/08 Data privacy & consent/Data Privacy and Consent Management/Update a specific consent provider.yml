@@ -1,0 +1,123 @@
+info:
+  name: Update a specific consent provider
+  type: http
+  seq: 38
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/config/v1.0/privacy/consent-providers/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{consent_provider_id}}"
+      type: path
+      description: Consent provider id
+  body:
+    type: json
+    data: |-
+      {
+        "integrationId": "string",
+        "name": "string",
+        "type": "webhook",
+        "id": "string",
+        "description": "string",
+        "referenceId": "string",
+        "profile": {
+          "restrictScopes": true,
+          "scopes": [
+            "string"
+          ],
+          "restrictPurposes": true,
+          "purposes": [
+            "string"
+          ],
+          "subjectMapping": {
+            "attributeId": "string",
+            "transform": "string",
+            "rule": "string"
+          }
+        },
+        "batchSize": {
+          "dua": 0,
+          "dsp": 0,
+          "consents": 0
+        },
+        "meta": {
+          "createdTime": "2026-11-01T00:00:00Z",
+          "lastModifiedTime": "2026-11-01T00:00:00Z"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/consent-providers/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/consent-providers/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `PUT /config/v1.0/privacy/consent-providers/{id}`
+
+  Use this API to update an existing consent provider. Entitlements required: managePrivacyConsentProvider (Manage the privacy consent providers)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Consent provider name. This field is required.; sent in this request |
+  | `type` | string | yes | Integration type. This field is required.; one of `webhook`; sent in this request |
+  | `integrationId` | string | yes | If the integration type is webhook, this is the webhook identifier. This field is required, it accepts a alphanumeric characters and -,_.; sent in this request |
+  | `id` | string | no | Consent provider identifier. This field is required, it accepts a alphanumeric characters and -,_.; sent in this request |
+  | `description` | string | no | Consent provider description. This field is required.; sent in this request |
+  | `referenceId` | string | no | Webhook reference id. This field is required if the integration type is webhook, it accepts a alphanumeric characters and -,_.; sent in this request |
+  | `profile` | object | no | fields: `restrictScopes`, `scopes`, `restrictPurposes`, `purposes`, `subjectMapping`; sent in this request |
+  | `batchSize` | object | no | fields: `dua`, `dsp`, `consents`; sent in this request |
+  | `meta` | object | no | fields: `createdTime`, `lastModifiedTime`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/put_config-v1-0-privacy-consent-providers-id)

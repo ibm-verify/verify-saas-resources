@@ -1,0 +1,72 @@
+info:
+  name: Remove entries from SMS and Voice suppression list for a tenant
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/suppression/phone/tenant"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "patterns": [
+          "string"
+        ],
+        "countryFilterType": "BLOCK",
+        "countries": [
+          "US"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/suppression/phone/tenant"
+      method: PATCH
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `PATCH /v1.0/suppression/phone/tenant`
+
+  Removes regex-based phone number patterns and/or country codes from the tenant’s SMS and Voice suppression list. The request may include patterns, countries, or both. A tenant can have either a country allow list or a block list, but not both. Supported countryFilterType values are ALLOW and BLOCK. If countryFilterType is provided and differs from the current value, the countryFilterType is updated to the new value. Any patterns and/or countries included in the request are removed from the existing list. Entitlements required: manageSmsVoiceOtpSuppressionList (Manage SMS and voice OTP suppression list).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `patterns` | array of string | no | List of regex phone number patterns. This field is optional. The request may contain patterns, countries, or both.; sent in this request |
+  | `countryFilterType` | string | no | Country filter type for the tenant. Supported values are ALLOW and BLOCK. A tenant can have either an allow list or a block list, but not...; one of `ALLOW`, `BLOCK`; sent in this request |
+  | `countries` | array of string | no | List of ISO 3166-1 alpha-2 country codes. This field is optional. The request may contain patterns, countries, or both.; sent in this request |
+
+  **Source:** IBM Verify API reference (page not in the OpenAPI spec)
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/removeblockedphonenumber)

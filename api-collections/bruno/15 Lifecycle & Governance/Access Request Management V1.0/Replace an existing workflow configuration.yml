@@ -1,0 +1,84 @@
+info:
+  name: Replace an existing workflow configuration
+  type: http
+  seq: 28
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/workflows/:id?force=False"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: force
+      value: "False"
+      type: query
+      description: "If set to true, the replace workflow operation is done even if inflight requests exist. NOTE: The status of the inflight requests is set to INVALIDATED."
+    - name: id
+      value: "{{workflow_id}}"
+      type: path
+      description: Workflow ID
+  body:
+    type: json
+    data: |-
+      {
+        "applicationId": "string",
+        "isAMrequired": false,
+        "isUMrequired": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/workflows/:id?force=False"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "applicationId": "string",
+            "isAMrequired": false,
+            "isUMrequired": false
+          }
+
+docs: |-
+  `PUT /v1.0/workflows/{id}`
+
+  Entitlements required: manageAccessWorkflow [Manage Access Request Work Flows]
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `applicationId` | string | no | sent in this request |
+  | `isAMrequired` | boolean | no | sent in this request |
+  | `isUMrequired` | boolean | no | sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/replace_0)

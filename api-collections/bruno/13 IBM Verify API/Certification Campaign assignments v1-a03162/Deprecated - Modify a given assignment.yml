@@ -1,0 +1,144 @@
+info:
+  name: Deprecated - Modify a given assignment
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/admin/assignments/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{assignment_id}}"
+      type: path
+      description: Campaign Assignment ID
+  body:
+    type: json
+    data: |-
+      {
+        "id": "string",
+        "operation": "none",
+        "applicationId": "string",
+        "reviewer": {
+          "id": "string",
+          "name": "string",
+          "email": "string",
+          "formatted": "string",
+          "givenName": "string",
+          "familyName": "string",
+          "realm": "string",
+          "userType": "string",
+          "description": "string"
+        },
+        "justification": "string",
+        "doImmediateFulfillment": false
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/assignments/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "configId": "string",
+            "instanceId": "string",
+            "tenantId": "string",
+            "tenantUUID": "00000000-0000-0000-0000-000000000000",
+            "reminderCount": 0,
+            "lastReminderDate": "2026-11-01T00:00:00Z",
+            "application": {
+              "id": "string",
+              "name": "string",
+              "icon": "string",
+              "url": "string",
+              "description": "string"
+            },
+            "additionalData": {
+              "extId": "string",
+              "name": "string",
+              "type": "ENTITLEMENT",
+              "subType": "string",
+              "assigner": {
+                "id": "string",
+                "name": "string",
+                "email": "string",
+                "formatted": "string",
+                "givenName": "string",
+                "familyName": "string",
+                "realm": "string",
+                "userType": "string",
+                "description": "string"
+              },
+              "creationDate": "2026-11-01T00:00:00Z",
+              "extRef": "string",
+              "rightsRef": "string",
+              "accountName": "string",
+              "accountOwnershipType": "string"
+            },
+            "rights": [
+              "string"
+            ],
+            "assignmentId": "string",
+            "reviewer": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            }
+          }
+
+docs: |-
+  `PUT /v1.0/admin/assignments/{id}`
+
+  The api to modify a specific assignment v1.0 (v1.0/admin/assignments/{id}) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: PUT /v2.0/assignments/{id} API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Modify a specific assignment. If called by an application owner, the API can modify assignments only for campaigns that the owner created or that contain at least one application that the owner owns. Entitlements required: manageAccessWorkflow [Manage Access Work Flows].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | Assignment Id; sent in this request |
+  | `operation` | string | yes | The operation executed by the reviewer. Supported operations: 'none', 'approved', 'rejected', 'redirected', 'escalated'.; sent in this request |
+  | `applicationId` | string | no | Application identifier; sent in this request |
+  | `reviewer` | object | no | Represents a user group; fields: `id`, `name`, `email`, `formatted`, `givenName`, `familyName`, `realm`, `userType`, ...; sent in this request |
+  | `justification` | string | no | Justification of the operation in case of rejections and redirections.; sent in this request |
+  | `doImmediateFulfillment` | boolean | no | If the campaign sign-off policy is manual and doImmediateFulfillment is set, the operation is run immediately.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/adminreplace)

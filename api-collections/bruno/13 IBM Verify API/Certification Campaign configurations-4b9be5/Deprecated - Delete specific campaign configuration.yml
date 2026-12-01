@@ -1,0 +1,57 @@
+info:
+  name: Deprecated - Delete specific campaign configuration
+  type: http
+  seq: 3
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1.0/admin/campaigns/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{campaign_id}}"
+      type: path
+      description: Campaign Configuration ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/admin/campaigns/:id"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `DELETE /v1.0/admin/campaigns/{id}`
+
+  The api to delete a specific campaign configuration v1.0 (v1.0/admin/campaigns/{id}) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: DELETE /v2.0/campaigns/{id} API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Delete a specific campaign configuration. If called by an application owner, the API can delete only campaigns that the owner created or that the associated applications are all owned by the owner. Entitlements required: tenantadmin [Tenant Administrator].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deletev1)

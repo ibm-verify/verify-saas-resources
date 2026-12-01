@@ -1,0 +1,119 @@
+info:
+  name: V2 Retrieve the details of a particular identity source instance of the tenant with the
+  type: http
+  seq: 5
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/identitysources/:instanceId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: instanceId
+      value: "{{instance_id}}"
+      type: path
+      description: The unique ID of identity source instance.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["enabled", "instanceName", "properties", "sourceTypeId"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/identitysources/:instanceId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "enabled": true,
+            "instanceName": "Cloud Directory",
+            "properties": [
+              {
+                "key": "realm",
+                "sensitive": false,
+                "value": "cloudIdentityRealm"
+              }
+            ],
+            "sourceTypeId": 5,
+            "status": "configured",
+            "predefined": false,
+            "attributeMappings": [
+              {
+                "attrId": "12",
+                "idsAttrName": "dept",
+                "jitpOption": "ALWAYS",
+                "postEval": {
+                  "custom": "string",
+                  "id": "uppercase"
+                }
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/identitysources/:instanceId"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "You are not authorized to access this resource.",
+            "messageId": "CSIAK4300E"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/identitysources/:instanceId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The retrieval failed because the resource wasn't found",
+            "messageId": "CSIAG0605E"
+          }
+
+docs: |-
+  `GET /v2.0/identitysources/{instanceId}`
+
+  The REST interface that retrieves the details of a particular identity source instance of the tenant. NOTE: If the identity source has V1 properties, they are translated to V2 equivalents. See the table in the V2 PUT and POST descriptions Entitlements required: readIdentitySources , manageIdentitySources
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getinstancev2)

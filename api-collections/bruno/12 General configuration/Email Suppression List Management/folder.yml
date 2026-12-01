@@ -1,0 +1,6 @@
+info:
+  name: Email Suppression List Management
+  type: folder
+
+request:
+  auth: inherit

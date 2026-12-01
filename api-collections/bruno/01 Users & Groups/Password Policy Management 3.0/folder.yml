@@ -1,0 +1,6 @@
+info:
+  name: Password Policy Management 3.0
+  type: folder
+
+request:
+  auth: inherit

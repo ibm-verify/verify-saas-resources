@@ -1,0 +1,6 @@
+info:
+  name: Partner Reseller Identity Providers Management
+  type: folder
+
+request:
+  auth: inherit

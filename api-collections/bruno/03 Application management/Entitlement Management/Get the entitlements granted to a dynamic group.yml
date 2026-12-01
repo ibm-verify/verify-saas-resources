@@ -1,0 +1,112 @@
+info:
+  name: Get the entitlements granted to a dynamic group
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/dynamicgroups/:dynamicgroup/entitlements"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: sublevels
+      value: "False"
+      type: query
+      description: If true, entitlements are returned at the sublevels. By default, it's false.
+      disabled: true
+    - name: type
+      value: role
+      type: query
+      description: "The entitlement type filter. By default, entitlement with type 'role' as well as 'permission' gets listed. role: If role is selected, only entitlement with type as role gets filtered. permission: If..."
+      disabled: true
+    - name: brt
+      value: "0"
+      type: query
+      description: "The birthright filter. By default, entitlements with birthright both 0 and 1 are listed. 0: Signifies that entitlement is available for discretionary assignment. 1: Signifies entitlement inherited..."
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of resources for a page. By default, a maximum of 500 resources are returned, if no limit query parameter is passed. For example, if the limit parameter is set to 25, then, 25...
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number used to get resources for specific page. Resources are returned for first page if no ,page query parameter is passed or less than 1 is passed. For example, if the page parameter is set to...
+      disabled: true
+    - name: dynamicgroup
+      value: "{{dynamic_group_id}}"
+      type: path
+      description: Code of the dynamic group.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:dynamicgroup/entitlements"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "<unique identifier>",
+                "name": "Test entitlement unique name",
+                "description": "Test entitlement description",
+                "type": "role",
+                "application": "<unique identifier>",
+                "extRef": "<unique_identifier>",
+                "category": "Test category",
+                "countChildren": 0,
+                "assignPolicy": 0,
+                "properties": {
+                  "rightsRef": "permissionSet",
+                  "rightsLabel": "Rights",
+                  "mandatory": "false",
+                  "multivalue": "true",
+                  "type": "reference",
+                  "canonicalValues": "[admin, user]"
+                },
+                "groupType": "regular",
+                "group": "<groupid>"
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/dynamicgroups/{dynamicgroup}/entitlements`
+
+  The API fetches the entitlements granted to the specified dynamic group. Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/finddynamicgroupentitlements)

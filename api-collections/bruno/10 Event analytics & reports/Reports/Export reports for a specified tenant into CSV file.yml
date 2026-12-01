@@ -1,0 +1,70 @@
+info:
+  name: Export reports for a specified tenant into CSV file
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/reports/export/:name"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: name
+      value: "{{name}}"
+      type: path
+      description: Name of the report to export into CSV file. The report name for exporting user activities is user_activity_csv.
+  body:
+    type: json
+    data: "{}"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/reports/export/:name"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /v1.0/reports/export/{name}`
+
+  This synchronous API exports user activity and returns a CSV file as the response. Entitlements required: read or manage reports.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  The body is a flat map of string values. Report parameters: **The default value for the optional filters is "\\\"*\\\""** NOTE: FROM and TO parameters must be supplied always through request. No default values provided and should be in epoch timestamp format
+
+  Optional filters and extra parameters for each report. Common parameters for every report: `FROM`, `TO`, `SIZE`, `SORT_BY`, `SORT_ORDER`.
+
+  | Report | Optional filters | Extra parameters |
+  |---|---|---|
+  | user_activity_csv | RESULT, PERFORMED_BY_USERNAME, CLIENT_IP, EVENT_TYPE, COUNTRY_NAME, COUNTRY_CODE | { "USERID":"60000076X0", "FROM":"1690952400000", "TO":"1693586702789" } |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/runexportreport)

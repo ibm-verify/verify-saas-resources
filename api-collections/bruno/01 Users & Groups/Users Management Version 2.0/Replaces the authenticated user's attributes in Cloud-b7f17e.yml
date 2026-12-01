@@ -1,0 +1,194 @@
+info:
+  name: Replaces the authenticated user's attributes in Cloud Directory
+  type: http
+  seq: 10
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v2.0/Me"
+  headers:
+    - name: Accept
+      value: application/scim+json
+    - name: Content-Type
+      value: application/scim+json
+  params:
+    - name: hashed
+      value: string
+      type: query
+      description: A comma-separated list of attributes whose values are to be hashed.
+      disabled: true
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:2.0:User"
+        ],
+        "userName": "string",
+        "externalId": "string",
+        "title": "string",
+        "password": "string",
+        "name": {
+          "formatted": "string",
+          "familyName": "string",
+          "givenName": "string",
+          "middleName": "string"
+        },
+        "displayName": "string",
+        "preferredLanguage": "en-us",
+        "active": false,
+        "emails": [
+          {
+            "type": "work",
+            "value": "user@example.com"
+          }
+        ],
+        "addresses": [
+          {
+            "locality": "string",
+            "country": "string",
+            "type": "work",
+            "streetAddress": "string",
+            "postalCode": "string",
+            "formatted": "string",
+            "primary": false,
+            "region": "string"
+          }
+        ],
+        "phoneNumbers": [
+          {
+            "type": "work",
+            "value": "tel:+1-201-555-0123"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["addresses", "emails", "id", "name", "schemas", "userName"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/Me"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "addresses": [
+              {
+                "locality": "string",
+                "country": "string",
+                "type": "work",
+                "streetAddress": "string",
+                "postalCode": "string",
+                "formatted": "string",
+                "primary": false,
+                "region": "string"
+              }
+            ],
+            "emails": [
+              {
+                "type": "work",
+                "value": "user@example.com"
+              }
+            ],
+            "id": "string",
+            "name": {
+              "formatted": "string",
+              "familyName": "string",
+              "givenName": "string",
+              "middleName": "string"
+            },
+            "schemas": [
+              "urn:ietf:params:scim:schemas:core:2.0:User"
+            ],
+            "userName": "string",
+            "externalId": "string",
+            "meta": {
+              "resourceType": "string",
+              "created": "string",
+              "lastModified": "string",
+              "location": "https://example.com/resource",
+              "deactivated": "api"
+            },
+            "title": "string",
+            "displayName": "string",
+            "preferredLanguage": "en-us",
+            "active": false
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Me"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  `PUT /v2.0/Me`
+
+  Entitlement required: manageSelfProfile (Manage your user profile). On Success, the returned response includes the user and group membership details. The HTTP PUT method is used to replace the resource's attributes. For example, clients that previously retrieved the entire resource and revised it, can replace the resource by using an HTTP PUT. The user's groups cannot be modified and are ignored in the payload. Group membership is managed by using the PUT /v2.0/Groups/{id} and PATCH /v2.0/Groups/{id} API. By default, an email is sent to the user that includes the changed attributes. The email template for branding is at...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/scim+json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `schemas` | array of string | yes | An array of strings that contain the URIs that indicate the namespaces of the SCIM schemas that define the attributes in the current JSON...; sent in this request |
+  | `userName` | string | yes | The unique identifier for the user that is typically used by the user to directly authenticate to the service provider. It is often...; sent in this request |
+  | `externalId` | string | no | The unique identifier for the resource that is defined by the provisioning client. It identifies a resource between the provisioning client...; sent in this request |
+  | `title` | string | no | The user's title, such as "Vice President." Maximum length is 128 characters.; sent in this request |
+  | `password` | string | no | The user's clear text password. This attribute is used to specify an initial password when a new user is created or to reset an existing...; sent in this request |
+  | `name` | object | no | fields: `formatted`, `familyName`, `givenName`, `middleName`; sent in this request |
+  | `displayName` | string | no | The name of the user that is displayed to users. Each user returned may include a non-empty displayName value. Typically it is the full...; sent in this request |
+  | `preferredLanguage` | string | no | The language code identifying the preferred language of this identity, for example, en-us or fr-ca. Maximum length is 5 characters.; sent in this request |
+  | `active` | boolean | no | A Boolean value that indicates the user's administrative status. The definitive meaning of this attribute is determined by the service...; sent in this request |
+  | `emails` | array of object | no | A list of email addresses that can be used to create a user.; fields: `value`, `type`; sent in this request |
+  | `addresses` | array of object | no | A list of addresses that can be used to create a user.; fields: `locality`, `country`, `type`, `streetAddress`, `postalCode`, `formatted`, `primary`, `region`; sent in this request |
+  | `phoneNumbers` | array of object | no | A list of phone numbers that can be used to create a user.; fields: `value`, `type`; sent in this request |
+  | `urn:ietf:params:scim:schemas:extension:ibm:2.0:User` | object | no | fields: `userCategory`, `emailVerified`, `realm`, `unqualifiedUserName`, `twoFactorAuthentication`, `delegate`, `customAttributes`, `organizations`, ... |
+  | `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` | object | no | fields: `department`, `employeeNumber`, `manager` |
+  | `urn:ietf:params:scim:schemas:extension:ibm:2.0:Notification` | object | no | fields: `notifyType`, `notifyPassword`, `notifyManager` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/putuser)

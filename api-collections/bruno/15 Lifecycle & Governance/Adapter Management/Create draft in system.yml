@@ -1,0 +1,118 @@
+info:
+  name: Create draft in system
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/profiles"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "string",
+        "targetEndpoint": "string",
+        "description": "string",
+        "attributeList": [
+          {
+            "attributeId": "string",
+            "attributeMapping": "string",
+            "mutability": "string"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        if (res.getStatus() >= 200 && res.getStatus() < 300) {
+          try {
+            const created = res.getBody();
+            if (created && created.id) { bru.setVar("profile_id", created.id); }
+          } catch (e) {}
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["id"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/profiles"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "attr_list": {
+              "targetEndpoint": "string",
+              "attributes": [
+                {
+                  "schema": "string",
+                  "attributeName": "string",
+                  "attributeMapping": "string",
+                  "dataType": "string",
+                  "displayName": "string",
+                  "mutability": "string",
+                  "multivalued": false,
+                  "customAttribute": false
+                }
+              ]
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/profiles"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `POST /config/v1.0/profiles`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`*/*`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Unique Name for the draft; sent in this request |
+  | `targetEndpoint` | string | yes | Name of the target like box,salesforce.; sent in this request |
+  | `description` | string | no | sent in this request |
+  | `attributeList` | array of object | no | Attribute object.; fields: `attributeId`, `attributeMapping`, `mutability`; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createdraft)

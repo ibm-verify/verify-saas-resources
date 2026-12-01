@@ -1,0 +1,81 @@
+info:
+  name: Recover the user's forgotten user name
+  type: http
+  seq: 10
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/usc/username/recovery/:trxId"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+    - name: trxId
+      value: "{{trx_id}}"
+      type: path
+      description: The transaction identifier for the user name recovery request.
+  body:
+    type: json
+    data: |-
+      {
+        "otp": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["userName"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/usc/username/recovery/:trxId"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "userName": "bob",
+            "stateId": "default"
+          }
+
+docs: |-
+  `PUT /v1.0/usc/username/recovery/{trxId}`
+
+  Entitlements required: recoverUsername (Recover user name). Verifies the user's identity by using the last step's method of verification and if successful, recovers the user's user name. When an OTP is not required, call this method with an empty body to complete the transaction and generate the audit event. On Success, an email is sent to the user with the recovered username. The email template for branding is at "authentication/login/cloud_directory/username/username_recovery.xml". Pass in the themeId query parameter to brand the email template for notifications.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `otp` | string | no | The OTP string for the last step to verify the user's identify before recovering the user name.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/usernamerecoverycomplete)

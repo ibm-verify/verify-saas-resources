@@ -1,0 +1,120 @@
+info:
+  name: Get all models
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/config/models"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: status
+      value: string
+      type: query
+      description: "Filter models by their status. Supported status: 'draft', 'published'. If not specified, all models are included."
+      disabled: true
+    - name: tag
+      value: string
+      type: query
+      description: "Filter models by a specific tag. Supported tag: 'access-request-approval'. If not specified, all models are included."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/config/models"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "flows": [
+              {
+                "tags": [
+                  "string"
+                ],
+                "create_time": 0,
+                "description": "string",
+                "id": "string",
+                "name": "string",
+                "reference": "string",
+                "status": "string",
+                "tenantId": "string",
+                "update_time": 0
+              }
+            ],
+            "limit": 0,
+            "page": 0,
+            "total": 0
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/config/models"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/config/models"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+
+docs: |-
+  `GET /v1.0/config/models`
+
+  Retrieves a list of all models for a given tenant. **Entitlement required:** readFlows, manageFlows.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-config-models)

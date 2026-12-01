@@ -1,0 +1,6 @@
+info:
+  name: 05 Authentication Configuration
+  type: folder
+
+request:
+  auth: inherit

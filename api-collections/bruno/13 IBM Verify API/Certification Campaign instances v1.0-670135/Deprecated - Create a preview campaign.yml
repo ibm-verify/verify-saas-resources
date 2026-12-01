@@ -1,0 +1,73 @@
+info:
+  name: Deprecated - Create a preview campaign
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/admin/instances/:id/preview"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/instances/:id/preview"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "tenantId": "string",
+            "tenantUUID": "00000000-0000-0000-0000-000000000000",
+            "campaignConfigurationId": "string",
+            "priority": "string",
+            "name": "string",
+            "assignmentSources": [
+              "string"
+            ],
+            "timeLastStart": "2026-11-01T00:00:00Z",
+            "timeLastPause": "2026-11-01T00:00:00Z",
+            "timeClosed": "2026-11-01T00:00:00Z",
+            "timeRemaining": 0,
+            "state": "string",
+            "progress": 0
+          }
+
+docs: |-
+  `POST /v1.0/admin/instances/{id}/preview`
+
+  The api to create a preview campaign v1.0 (v1.0/admin/instances/{id}/preview) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: POST /v2.0/instances/{id}/preview API request is only valid for resources created using V1 version. When a V1 resource is modified by using the V2 API, it will be aligned as a V2 resource. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Create a preview campaign from the specified campaign instance. Entitlements required: manageAccessCertification [Manage Access Certification].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/admingeneratepreviewcampaigninstancebyid)

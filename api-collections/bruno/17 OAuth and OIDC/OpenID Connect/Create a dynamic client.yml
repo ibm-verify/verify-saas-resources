@@ -1,0 +1,152 @@
+info:
+  name: Create a dynamic client
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: opName
+      value: "{{op_name}}"
+      type: path
+      description: The OpenID Connect provider ID. The default provider ID is "default".
+  body:
+    type: json
+    data: |-
+      {
+        "client_id": "string",
+        "client_name": "string",
+        "client_secret": "string",
+        "redirect_uris": [
+          "string"
+        ],
+        "request_uris": [
+          "string"
+        ],
+        "response_types": [
+          "string"
+        ],
+        "grant_types": [
+          "string"
+        ],
+        "jwks_uri": "string",
+        "id_token_signed_response_alg": "string",
+        "userinfo_signed_response_alg": "string",
+        "userinfo_encrypted_response_alg": "string",
+        "userinfo_encrypted_response_enc": "string"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["client_id", "client_name", "client_secret", "client_secret_expires_at", "redirect_uris"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "client_id": "string",
+            "client_name": "string",
+            "client_secret": "string",
+            "client_secret_expires_at": "string",
+            "redirect_uris": [
+              "string"
+            ],
+            "client_id_issued_at": "string",
+            "registration_client_uri": "https://example.com/resource",
+            "registration_access_token": "string",
+            "grant_types": [
+              "string"
+            ],
+            "id_token_signed_response_alg": "string",
+            "initiate_login_uri": "https://example.com/resource",
+            "all_users_entitled": false
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/endpoint/:opName/client_registration"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "string",
+            "error_description": "string"
+          }
+
+docs: |-
+  `POST /v1.0/endpoint/{opName}/client_registration`
+
+  Use this API to create a dynamic client. Entitlements required: manageAppAccessAdmin (Manage application lifecycle).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `client_name` | string | yes | Client name.; sent in this request |
+  | `client_id` | string | yes | Client ID. Will be automatically generated if not provided.; sent in this request |
+  | `client_secret` | string | yes | Client secret. Will be automatically generated if not provided.; sent in this request |
+  | `redirect_uris` | array of string | yes | Array of redirection URIs for use in redirect-based flows.; sent in this request |
+  | `request_uris` | array of string | no | Array of request_uri values that are pre-registered by the RP for use at the OP.; sent in this request |
+  | `response_types` | array of string | no | Array of the OAuth 2.0 response types that the client may use.; sent in this request |
+  | `grant_types` | array of string | no | Array of grant types that the client may use. The allowed grant types are 'authorization_code', 'implicit', 'password', 'refresh_token' and...; sent in this request |
+  | `jwks_uri` | string | no | URL referencing the client's JSON Web Key Set document representing the client's public keys.; sent in this request |
+  | `id_token_signed_response_alg` | string | no | Token signing algorithm. Required for signing the ID token issued for this client.; sent in this request |
+  | `userinfo_signed_response_alg` | string | no | Userinfo response JWT signing algorithm.; sent in this request |
+  | `userinfo_encrypted_response_alg` | string | no | Userinfo response JWT encryption algorithm.; sent in this request |
+  | `userinfo_encrypted_response_enc` | string | no | Userinfo response JWT encryption content algorithm.; sent in this request |
+  | `request_object_signing_alg` | string | no | JWS alg algorithm that MUST be used for signing request objects sent to the OP. |
+  | `request_object_encryption_alg` | string | no | JWE alg algorithm the RP is declaring that it may use for encrypting request objects sent to the OP. |
+  | `request_object_encryption_enc` | string | no | JWE enc algorithm the RP is declaring that it may use for encrypting request objects sent to the OP. |
+  | `token_endpoint_auth_method` | string | no | Requested authentication method for the token endpoint. |
+  | `token_endpoint_auth_signing_alg` | string | no | JWS alg algorithm that MUST be used for signing the JWT used to authenticate the Client at the Token Endpoint for the private_key_jwt and... |
+  | `initiate_login_uri` | string | no | URI using the https scheme that a third party can use to initiate a login by the RP. |
+  | `all_users_entitled` | boolean | no | Set to true if all users are entitled to use this client. |
+  | `consent_action` | boolean | no | Request for user consent. |
+  | `enforce_pkce` | boolean | no | Enforce the usage of PKCE. |
+  | `tls_client_certificate_bound_access_tokens` | boolean | no | Indicates if certificate binding for access token is required. |
+  | `tls_client_auth_subject_dn` | string | no | The expected subject distinguished name of the certificate that the client will use in mutual TLS authentication. |
+  | `tls_client_auth_san_dns` | string | no | The expected DNS name SAN entry in the certificate that the client will use in mutual TLS authentication. |
+  | `tls_client_auth_san_uri` | string | no | The expected URI SAN entry in the certificate that the client will use in mutual TLS authentication. |
+  | `tls_client_auth_san_ip` | string | no | The expected IP address SAN entry in the certificate that the client will use in mutual TLS authentication. |
+  | `tls_client_auth_san_email` | string | no | The expected email address SAN entry in the certificate that the client will use in mutual TLS authentication. |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/handleclientregistrationpost)

@@ -1,0 +1,129 @@
+info:
+  name: Update Access Policy
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{policy_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Step-up for Sensitive Apps",
+        "description": "Updated description",
+        "rules": [
+          {
+            "name": "Allow access",
+            "alwaysRun": false,
+            "firstFactor": false,
+            "conditions": [],
+            "result": {
+              "action": "ACTION_ALLOW",
+              "serverSideActions": [],
+              "authnMethods": []
+            }
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": 123456,
+            "name": "Step-up for Sensitive Apps",
+            "description": "Requires MFA for access"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIBI1234X The access token in the request is not valid.",
+            "messageId": "CSIBI1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v5.0/policyvault/accesspolicy/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIBI1234X The authenticated user does not have permissions to perform the requested operation.",
+            "messageId": "CSIBI1234X"
+          }
+
+docs: |-
+  Replace an access policy's full configuration.
+
+  **API reference:** Update the primary revision for the access policy.
+
+  **NB:** if the change is significant a new revision will be created.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The name of the policy; sent in this request |
+  | `description` | string | no | The description of the policy; sent in this request |
+  | `containsFirstFactor` | boolean | no | Policy contains firstFactor rules or not. |
+  | `rules` | array of object | no | fields: `id`, `name`, `description`, `alwaysRun`, `firstFactor`, `conditions`, `result`; sent in this request |
+  | `meta` | object | no | Metadata for a access policy; fields: `state`, `schema`, `label`, `scope`, `enforcementType`, `evaluationContext`, `tenantDefaultPolicy` |
+  | `validations` | object | no | fields: `subscriptionsNeeded` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateaccesspolicy)

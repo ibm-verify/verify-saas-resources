@@ -1,0 +1,6 @@
+info:
+  name: Account Lifecycle
+  type: folder
+
+request:
+  auth: inherit

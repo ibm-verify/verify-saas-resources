@@ -1,0 +1,211 @@
+info:
+  name: Perform an operation on a specified campaign instance that belong to a specified tenant
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v2.0/instances/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: x-admin-invocation
+      value: "False"
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{instance_id}}"
+      type: path
+      description: Campaign Instance ID
+  body:
+    type: json
+    data: |-
+      {
+        "eventType": "cancel"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/instances/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "campaignConfigurationId": "string",
+            "campaignConfiguration": {
+              "applications": [
+                {
+                  "id": "string",
+                  "name": "string",
+                  "icon": "string",
+                  "url": "string",
+                  "description": "string"
+                }
+              ],
+              "name": "string",
+              "priority": "high",
+              "type": "userassignment",
+              "owner": {
+                "id": "string",
+                "name": "string",
+                "email": "string",
+                "formatted": "string",
+                "givenName": "string",
+                "familyName": "string",
+                "realm": "string",
+                "userType": "string",
+                "description": "string"
+              },
+              "description": "string",
+              "reviewer": {
+                "id": "string",
+                "name": "string",
+                "email": "string",
+                "formatted": "string",
+                "givenName": "string",
+                "familyName": "string",
+                "realm": "string",
+                "userType": "string",
+                "description": "string"
+              },
+              "userFilter": {
+                "userInclusionList": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "user@example.com",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string",
+                    "aGroup": false,
+                    "accountStatus": "compliant",
+                    "accountOwnershipType": "string"
+                  }
+                ],
+                "userExclusionList": [
+                  {
+                    "id": "string",
+                    "name": "string",
+                    "email": "user@example.com",
+                    "formatted": "string",
+                    "givenName": "string",
+                    "familyName": "string",
+                    "realm": "string",
+                    "userType": "string",
+                    "description": "string",
+                    "aGroup": false,
+                    "accountStatus": "compliant",
+                    "accountOwnershipType": "string"
+                  }
+                ],
+                "userConditionSet": [
+                  {}
+                ]
+              },
+              "entitlementFilter": {
+                "entitlementInclusionList": [
+                  {
+                    "entitlementId": "string"
+                  }
+                ],
+                "entitlementExclusionList": [
+                  {
+                    "entitlementId": "string"
+                  }
+                ]
+              },
+              "launchDate": "2026-11-01T00:00:00Z",
+              "creationDate": "2026-11-01T00:00:00Z",
+              "duration": 0
+            },
+            "priority": "string",
+            "name": "string",
+            "assignmentSources": [
+              "string"
+            ],
+            "timeLastStart": "2026-11-01T00:00:00Z",
+            "timeLastPause": "2026-11-01T00:00:00Z",
+            "timeLastModified": "2026-11-01T00:00:00Z",
+            "timeClosed": "2026-11-01T00:00:00Z",
+            "timeRemaining": 0,
+            "state": "noinstance"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v2.0/instances/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/instances/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `PUT /v2.0/instances/{id}`
+
+  This API is used to perform an operation on a specified campaign instance that belongs to a specified tenant. The owners of the application can perform operation on a specified campaign instance that is created by them or includes at least one application owned by them. Entitlements required: manageAccessWorkflow [Manage Access Request Work Flows].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `eventType` | string | yes | The action to be applied to the campaign. Allowed values: 'cancel', 'pause', 'restart', 'runnow'.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/replaceput)

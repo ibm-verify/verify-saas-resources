@@ -1,0 +1,85 @@
+info:
+  name: Get provisioning policy for an application
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/prov/policy/:application"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: application
+      value: "{{application}}"
+      type: path
+      description: Unique Identifier of the application
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["provisioning", "targetId", "targetKey", "targetType"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/prov/policy/:application"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "provisioning": 0,
+            "targetId": "6096872148",
+            "targetKey": "549c70ea-89fd-4611-9ccb-d4ce58ec78d0",
+            "targetType": "Salesforce",
+            "code": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+            "application": "5519383071221766610",
+            "creationUser": "6000005EKH",
+            "creationDate": "2026-11-01T00:00:00Z",
+            "lastModUser": "6000005EKH",
+            "lastModTime": "2026-11-01T00:00:00Z"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/prov/policy/:application"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: '"string"'
+
+docs: |-
+  `GET /v1.0/prov/policy/{application}`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findprovisioningpolicy)

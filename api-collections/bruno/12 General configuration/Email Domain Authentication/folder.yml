@@ -1,0 +1,6 @@
+info:
+  name: Email Domain Authentication
+  type: folder
+
+request:
+  auth: inherit

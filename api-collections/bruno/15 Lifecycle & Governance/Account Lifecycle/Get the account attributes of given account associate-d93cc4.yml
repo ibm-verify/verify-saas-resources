@@ -1,0 +1,80 @@
+info:
+  name: Get the account attributes of given account associated with an application
+  type: http
+  seq: 7
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts/:accountId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: applicationId
+      value: "{{application_id}}"
+      type: path
+      description: Unique identifier of an application. Value can be obtained from Get Application List (Gets the list of all applications that were onboarded by tenant administrator. ) API
+    - name: accountId
+      value: "{{account_id}}"
+      type: path
+      description: Unique identifier of the account. Value can be obtained from Get Account List (Gets the list of accounts for the specified application. ) API
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts/:accountId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "attributes": {}
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/:applicationId/accounts/:accountId"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/applications/{applicationId}/accounts/{accountId}`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle), manageappaccessowner (Manage application entitlements) List all the attributes of the given account associated with the application.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getaccount_0)

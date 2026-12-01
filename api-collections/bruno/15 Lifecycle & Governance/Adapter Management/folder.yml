@@ -1,0 +1,6 @@
+info:
+  name: Adapter Management
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,81 @@
+info:
+  name: Get the right values of a permission assigned to a user
+  type: http
+  seq: 21
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/users/:user/permissions/:permission/rights"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of elements for page.
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number.
+      disabled: true
+    - name: user
+      value: "{{user}}"
+      type: path
+      description: The code of the user.
+    - name: permission
+      value: "{{permission}}"
+      type: path
+      description: The code of the permission.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/users/:user/permissions/:permission/rights"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              "string"
+            ]
+          }
+
+docs: |-
+  `GET /v1.0/users/{user}/permissions/{permission}/rights`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/finduserpermissionrightvalues)

@@ -1,0 +1,13 @@
+info:
+  name: Access Policy Management V5.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Access policy management (v5 policy vault). Policies control sign-on flows for applications — you can require step-up MFA, enforce network restrictions, or allow/deny based on risk signals.
+
+    📖 [Access Policies documentation](https://docs.verify.ibm.com/verify/reference/getaccesspolicies)
+  type: text/markdown

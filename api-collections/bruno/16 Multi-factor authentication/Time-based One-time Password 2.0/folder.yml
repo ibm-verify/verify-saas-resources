@@ -1,0 +1,15 @@
+info:
+  name: Time-based One-time Password 2.0
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Time-based One-Time Password (TOTP) authenticator app factor. Compatible with Google Authenticator, Microsoft Authenticator, and IBM Verify.
+
+    **Verify path:** `POST /v2.0/factors/totp/{id}` returns **204** by default. Append `?returnJwt=true` to receive a **200** with a signed JWT.
+
+    📖 [TOTP documentation](https://docs.verify.ibm.com/verify/reference/gettotpenrollments_20)
+  type: text/markdown

@@ -1,0 +1,98 @@
+info:
+  name: Gets the details of a download job or gets a CSV report
+  type: http
+  seq: 9
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/reports/jobs/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{job_id}}"
+      type: path
+      description: The identifier of the download request for which the details are being retrieved.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["state", "updated_at"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/reports/jobs/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "state": "cancelled",
+            "updated_at": "string",
+            "_id": "string",
+            "fileName": "string",
+            "totalEventCount": 0,
+            "internalCount": 0,
+            "statistics": {
+              "creationTime": "string",
+              "duration": "string",
+              "size": 0,
+              "version": "string",
+              "startTime": "string",
+              "endTime": "string"
+            },
+            "parameters": {},
+            "category": "OPERATIONAL_STATUS"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/reports/jobs/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  `GET /v1.0/reports/jobs/{id}`
+
+  If Response Content Type is application/json, then this API uses the job ID to get the details of the CSV file. If Response Content Type is application/zip, this API gets the .zip file that is identified by the job ID. Allowed Response Content Type are application/json and application/zip Entitlements required: manage reports.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getjob_0)

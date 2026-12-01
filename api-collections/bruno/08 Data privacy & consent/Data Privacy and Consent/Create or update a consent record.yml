@@ -1,0 +1,92 @@
+info:
+  name: Create or update a consent record
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/privacy/consents"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "purposeId": "string",
+        "state": 0,
+        "subjectId": "string",
+        "isExternalSubject": false,
+        "isGlobal": false,
+        "attributeId": "string",
+        "attributeValue": "john.doe@example.com",
+        "accessTypeId": "string",
+        "geoIP": "192.0.2.1",
+        "startTime": 1589178082,
+        "endTime": 1590178082,
+        "customAttributes": [
+          {
+            "name": "string",
+            "value": "string"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/privacy/consents"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `POST /v1.0/privacy/consents`
+
+  Use this API to create or update a consent record at runtime. Entitlements required: createPrivacyConsent (Create privacy consent records)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `purposeId` | string | yes | The unique identifier of the purpose that the consent had been provided for.; sent in this request |
+  | `state` | integer | yes | The type of consent that the user provided: * 1 - Consent allow, * 2 - Consent deny, * 3 - Opt in, * 4 - Opt out, * 5 - Transparency; sent in this request |
+  | `subjectId` | string | no | The unique identifier of the user. It is the Cloud Directory user ID if isExternalSubject is false.; sent in this request |
+  | `isExternalSubject` | boolean | no | Indicates if the subjectId is a Cloud Directory user.; sent in this request |
+  | `isGlobal` | boolean | no | Indicates if the consent applies across all applications.; sent in this request |
+  | `attributeId` | string | no | The unique identifier of an attribute that the consent had been provided for. (required when data value provided); sent in this request |
+  | `attributeValue` | string | no | The value corresponding to the attributeId that the consent had been provided for.; sent in this request |
+  | `accessTypeId` | string | no | The unique identifier of the AccessType that the consent had been provided for. It is either for the purpose or the attribute.; sent in this request |
+  | `geoIP` | string | no | The IP address where the consent was provided.; sent in this request |
+  | `startTime` | integer | no | Consent start time in epoch format. If not supplied a default value is set to the current timestamp; sent in this request |
+  | `endTime` | integer | no | Consent end time in epoch format. If not supplied a default value is set to the startTime + the purpose’s defaultConsentDuration value or...; sent in this request |
+  | `customAttributes` | array of object | no | fields: `name`, `value`; sent in this request |
+  | `authorizedPartyType` | string | no | The type of authorized party on behalf of which the consent is being recorded.; one of `actor`, `clientEntity`, `app` |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/postconsent)

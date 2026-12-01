@@ -1,0 +1,107 @@
+info:
+  name: Retrieves the details of a CSV import request that belong to the specified tenant
+  type: http
+  seq: 6
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v2.0/CSV/jobs/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{job_id}}"
+      type: path
+      description: The identifier of the import request whose details are being retrieved.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["state", "tenant", "tenantUUID"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/CSV/jobs/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "state": "CANCELLED",
+            "tenant": "string",
+            "tenantUUID": "00000000-0000-0000-0000-000000000000",
+            "_id": "string",
+            "description": "string",
+            "stats": {
+              "errorsCount": 0,
+              "processedCount": 0,
+              "startTime": "string",
+              "totalCount": 0,
+              "unprocessedCount": 0,
+              "endTime": "string",
+              "errors": [
+                {
+                  "failureReason": "string",
+                  "id": "string",
+                  "statusCode": "string"
+                }
+              ],
+              "unprocessed": [
+                "string"
+              ],
+              "lastUpdateTime": 0,
+              "minutesToWait": 0
+            }
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/CSV/jobs/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  `GET /v2.0/CSV/jobs/{id}`
+
+  The details that are returned include the request ID, state, and statistics. Entitlement required: manageUserGroups (Manage users and groups) or manageAllUserGroups (Synchronize users and groups) or manageUserStandardGroups (Manage users and standard groups), or manageUsers (Manage all users), or manageUsersInStandardGroups (Manage users in standard groups).or manageGroups (Manage all groups but not their members), or manageStandardGroups (Manage standard groups but not their members), or manageGroupMembers (Manage all group and their members), or manageStandardGroupMembers (Manage standard groups and their members). Note: You only need one entitlement, but you can have more than one.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getjob1)

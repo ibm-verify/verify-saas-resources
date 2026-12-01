@@ -1,0 +1,57 @@
+info:
+  name: Delete an admin entitlement
+  type: http
+  seq: 9
+  tags:
+    - destructive
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/v1.0/admin/entitlements/:entitlement"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: entitlement
+      value: "{{entitlement}}"
+      type: path
+      description: Code of the admin entitlement to delete.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/admin/entitlements/:entitlement"
+      method: DELETE
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+
+docs: |-
+  `DELETE /v1.0/admin/entitlements/{entitlement}`
+
+  Entitlements required: tenantadmin [Tenant Administrator], manageEntitlements [Manage Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/deleteadminentitlement)

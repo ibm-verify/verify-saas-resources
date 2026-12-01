@@ -1,0 +1,183 @@
+info:
+  name: Create an agent configuration
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/config/v1.0/onpremagents"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "description": "For authenticating against the on premise LDAP server",
+        "heartbeat": 120,
+        "modules": [
+          {}
+        ],
+        "name": "Authentication Agent",
+        "authnCacheTimeout": 0,
+        "certLabel": "personalcert",
+        "references": [
+          {
+            "id": "bd45bba8-a1d4-4de2-bc80-be2855589363",
+            "ref": "identitysources",
+            "type": "/v1.0/identitySources/bd45bba8-a1d4-4de2-bc80-be2855589363"
+          }
+        ],
+        "purpose": "LDAPAUTH",
+        "apiClients": [
+          {
+            "clientId": "bd45bba8-a1d4-4de2-bc80-be2855589363",
+            "clientSecret": "<SECRET>",
+            "ipFilterOp": "allow",
+            "ipFilters": "[\"1.2.3.4\", \"1.2.3.0/24\", \"1.2.3.4-1.2.3.42\",\"2001:db8::1\", \"2001:db8:1234::/48\", \"2001:db8::1-2001:db8::ff\"]"
+          }
+        ],
+        "identitySources": [
+          {
+            "attributeMappings": [
+              {
+                "attrId": "string",
+                "idsAttrName": "string",
+                "jitpOption": "NONE"
+              }
+            ],
+            "instanceName": "string",
+            "id": "string",
+            "enabled": false,
+            "predefined": false,
+            "properties": [
+              {
+                "key": "string",
+                "value": "string",
+                "sensitive": false
+              }
+            ],
+            "sourceTypeId": "string",
+            "status": "string",
+            "realmName": "string",
+            "agentId": "string",
+            "enabledForAdmin": false,
+            "enabledForEndUser": false
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["apiClients", "description", "heartbeat", "modules", "name"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "apiClients": [
+              "string"
+            ],
+            "description": "For authenticating against the on premise LDAP server",
+            "heartbeat": 120,
+            "modules": [
+              {}
+            ],
+            "name": "Authentication Agent",
+            "id": "bd45bba8-a1d4-4de2-bc80-be2855589363",
+            "authnCacheTimeout": 0,
+            "certLabel": "personalcert",
+            "references": [
+              {
+                "id": "bd45bba8-a1d4-4de2-bc80-be2855589363",
+                "ref": "identitysources",
+                "type": "/v1.0/identitySources/bd45bba8-a1d4-4de2-bc80-be2855589363"
+              }
+            ],
+            "purpose": "LDAPAUTH"
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/onpremagents"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `POST /config/v1.0/onpremagents`
+
+  Creates a new agent configuration. Entitlements: - manageExternalAgents (Manage external Agent configurations) - readExternalAgents (Read external Agent configurations) - runExternalAgent must be disabled/unchecked
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | The name of the agent configuration; sent in this request |
+  | `description` | string | yes | The description of the agent configuration; sent in this request |
+  | `heartbeat` | integer | yes | How often the agent should emit a heartbeat; sent in this request |
+  | `modules` | array of object | yes | The associated modules with the agent configuration; sent in this request |
+  | `authnCacheTimeout` | integer | no | Time in minutes to cache authentications. Default is no caching; sent in this request |
+  | `certLabel` | string | no | The certificate label used to encrypt modules data, default certificate used if not supplied; sent in this request |
+  | `references` | array of object | no | The entities referenced by this configuration.; fields: `id`, `type`, `ref`; sent in this request |
+  | `purpose` | string | no | The purpose of the agent configuration; one of `LDAPAUTH`, `PROV`, `CERTIFICATION`, `EXTERNAL`, `AUTHN`, `EXTAUTHN`; sent in this request |
+  | `apiClients` | array of object | no | fields: `clientId`, `clientSecret`, `ipFilterOp`, `ipFilters`; sent in this request |
+  | `identitySources` | array of object | no | fields: `attributeMappings`, `instanceName`, `id`, `enabled`, `predefined`, `properties`, `sourceTypeId`, `status`, ...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/createonpremagent)

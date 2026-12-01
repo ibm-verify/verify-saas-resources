@@ -1,0 +1,13 @@
+info:
+  name: OpenID Connect
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    Advanced OAuth 2.0 token exchange flows — RFC 8693 token exchange for impersonation/delegation, RFC 7523 JWT bearer grants, and RFC 7522 SAML bearer grants.
+
+    📖 [Token Exchange documentation](https://docs.verify.ibm.com/verify/reference/tokenexchange)
+  type: text/markdown

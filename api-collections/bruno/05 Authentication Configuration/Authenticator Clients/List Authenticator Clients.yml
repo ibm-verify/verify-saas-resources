@@ -1,0 +1,126 @@
+info:
+  name: List Authenticator Clients
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/authenticators/clients"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: "Controls the results that are returned in a page. You can use the following query parameters: page - Use to identify the requested page, or the offset. limit - Use to define the total number of..."
+      disabled: true
+    - name: search
+      value: ""
+      type: query
+      description: Returns results based on the search criteria. Valid operators for Strings are = , != and contains. Use double quotation marks for the search values. Valid operators for Booleans are = and != Valid...
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: "Displays results based on the filter criteria. Filter values to be inclusive or exclusive only. It cannot be combined. Use a comma (,) to separate multiple filter parameters. Note : The filter..."
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const body = (() => { try { return res.getBody() || {}; } catch (e) { return {}; } })();
+        const items = body.Resources || body.items || body.apiClients || body.applications || body.policies || body.webhooks || [];
+        if (Array.isArray(items) && items.length > 0 && items[0].id) {
+          bru.setVar("authenticator_client_id", items[0].id);
+          console.log("Set authenticator_client_id from list =", items[0].id);
+        }
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/clients"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "clients": [
+              {
+                "accessTokenLifetime": 3600,
+                "authorizationCodeLifetime": 120,
+                "enabled": false,
+                "id": "ecb2bbbb-fd45-4ce9-957f-f18eaf65dfe8",
+                "name": "VerifyAuthenticator",
+                "refreshTokenLifetime": 63115200
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/clients"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/clients"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  List configured authenticator client profiles. The first client ID is stored in `authenticator_client_id`.
+
+  **API reference:** Retrieve the list of authenticator clients for IBM Verify instances or custom mobile authenticators that are built from the IBM Verify SDK.
+
+  Authenticator clients provide the ability to configure specific access controls of an OAuth grant for authenticator registrations that are associated with it.
+
+  **Entitlements:** `manageAuthenticatorsConfig`, `readAuthenticatorsConfig`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getclients)

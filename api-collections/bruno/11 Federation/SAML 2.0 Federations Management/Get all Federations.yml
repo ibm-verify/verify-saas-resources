@@ -1,0 +1,79 @@
+info:
+  name: Get all Federations
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/saml/federations"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/saml/federations"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          [
+            {
+              "role": "ip",
+              "messageValidTime": 300,
+              "keySelectionCriteria": "only.alias",
+              "crlEnabled": true,
+              "defaultNameIDFormat": "urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress",
+              "organizationName": "string",
+              "organizationDisplayName": "string",
+              "organizationURL": "string"
+            }
+          ]
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/saml/federations"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/saml/federations`
+
+  Retrieves the federation configurations. Entitlements required: readFederations (Read federations) or manageFederations (Manage federations) or manageAppAccessAdmin (Manage application lifecycle) or manageIdentitySources (Manage identity sources) or readIdentitySources (Read identity sources). Note: You only need one entitlement, but you can have more than one. The configuration properties that are used for the service provider federations are: clockSkew The tolerance in seconds when the received SAML assertion NotBefore and NotOnOrAfter is validated. includeAllAttributes Includes all attributes available in the SAML assertion, even if it is mapped to a standard IBM Security Verify...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getpublicfederations)

@@ -1,0 +1,15 @@
+info:
+  name: External MFA Providers
+  type: folder
+
+request:
+  auth: inherit
+
+docs:
+  content: |-
+    External MFA provider integrations. Allows IBM Verify to delegate MFA to third-party providers such as Duo Security or RSA SecurID.
+
+    **Corrected path:** `/config/v1.0/mfaproviders` (not `/v1.0/authnmethods/externalmfa`).
+
+    📖 [External MFA documentation](https://docs.verify.ibm.com/verify/reference/getexternalmfaproviders)
+  type: text/markdown

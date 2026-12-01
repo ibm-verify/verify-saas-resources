@@ -1,0 +1,87 @@
+info:
+  name: Retrieves a list of CSV import requests that belong to the specified tenant
+  type: http
+  seq: 6
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v3.0/PasswordDictionary/CSV/jobs"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: filter
+      value: cancelled
+      type: query
+      description: Filter the requests
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v3.0/PasswordDictionary/CSV/jobs"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "jobs": [
+              {
+                "state": "CANCELLED",
+                "tenant": "string",
+                "tenantUUID": "00000000-0000-0000-0000-000000000000",
+                "_id": "string",
+                "description": "string",
+                "stats": {
+                  "errorsCount": 0,
+                  "processedCount": 0,
+                  "startTime": "string",
+                  "totalCount": 0,
+                  "unprocessedCount": 0,
+                  "endTime": "string",
+                  "errors": [
+                    {}
+                  ],
+                  "unprocessed": [
+                    "string"
+                  ],
+                  "lastUpdateTime": 0,
+                  "minutesToWait": 0
+                }
+              }
+            ]
+          }
+
+docs: |-
+  `GET /v3.0/PasswordDictionary/CSV/jobs`
+
+  The filter query parameter supports the options: cancelled just shows the cancelled requests. completed just shows the completed requests. running just shows the running requests. abandoned just shows the abandoned requests. No filter shows all the requests. Entitlement required: managePwdPolicy (Manage password policy).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getjobs)

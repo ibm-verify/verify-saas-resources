@@ -1,0 +1,83 @@
+info:
+  name: Set the session exchange config
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/config/sessionexchange"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "redirectUrls": [
+          "string"
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/config/sessionexchange"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/config/sessionexchange"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "CSIAG5401E The access token included in the request is not valid.",
+            "messageId": "CSIAG5401E"
+          }
+
+docs: |-
+  `PUT /v1.0/config/sessionexchange`
+
+  The REST interface to set the configuration for session exchange. This is the list of allowed redirect_url that can be used in the TokenExchange API for a tenant. { "redirectUrls": [ "https://url_regex_1", "https://url_reg_ex2" ] } 'redirectUrls' The entries in the list are treated as regular expressions. When calling the TokenExchange API, the redirect_url parameter must match one of these conditions: - URL paths that start with the tenant domain are allowed by default, "https://tenantname.com". - Relative paths, that start with "/", are allowed by default. - Else, it must match one of the regular expressions in this list.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `redirectUrls` | array of string | yes | 'redirectUrls' the list of redirect URLs allowed to be passed to the Token Exchange API.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/setsessionexchangeconfig)

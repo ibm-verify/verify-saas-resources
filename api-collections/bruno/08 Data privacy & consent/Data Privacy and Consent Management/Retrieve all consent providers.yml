@@ -1,0 +1,107 @@
+info:
+  name: Retrieve all consent providers
+  type: http
+  seq: 35
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/privacy/consent-providers"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/consent-providers"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "consentProviders": [
+              {
+                "integrationId": "string",
+                "name": "string",
+                "type": "webhook",
+                "id": "string",
+                "description": "string",
+                "referenceId": "string",
+                "profile": {
+                  "restrictScopes": true,
+                  "scopes": [
+                    "string"
+                  ],
+                  "restrictPurposes": true,
+                  "purposes": [
+                    "string"
+                  ],
+                  "subjectMapping": {
+                    "attributeId": "string",
+                    "transform": "string",
+                    "rule": "string"
+                  }
+                },
+                "batchSize": {
+                  "dua": 0,
+                  "dsp": 0,
+                  "consents": 0
+                },
+                "meta": {
+                  "createdTime": "2026-11-01T00:00:00Z",
+                  "lastModifiedTime": "2026-11-01T00:00:00Z"
+                }
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/consent-providers"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `GET /config/v1.0/privacy/consent-providers`
+
+  Use this API to retrieve all consent providers. Entitlements required (one of the following): readPrivacyConsentProvider (Read privacy consent providers) managePrivacyConsentProvider (Manage the privacy consent providers)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_config-v1-0-privacy-consent-providers)

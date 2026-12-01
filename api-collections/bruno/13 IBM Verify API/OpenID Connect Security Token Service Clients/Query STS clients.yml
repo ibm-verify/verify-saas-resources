@@ -1,0 +1,153 @@
+info:
+  name: Query STS clients
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/sts/oauth/clients"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: pagination
+      value: string
+      type: query
+      description: Pagination's count, page and limit
+      disabled: true
+    - name: sort
+      value: string
+      type: query
+      description: Sort string
+      disabled: true
+    - name: search
+      value: string
+      type: query
+      description: Search string
+      disabled: true
+    - name: filter
+      value: string
+      type: query
+      description: Filter string
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/sts/oauth/clients"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "limit": 0,
+            "page": 0,
+            "total": 0,
+            "clients": [
+              {
+                "clientAuthentication": {
+                  "clientAuthMethod": "default",
+                  "clientSecret": "string",
+                  "clientAssertionSigningAlg": "string",
+                  "validateClientAssertionJti": false,
+                  "allowedClientAssertionVerificationKeys": [
+                    "string"
+                  ],
+                  "tlsClientAuthAttribute": "subject_dn",
+                  "tlsClientAuthAttributeValue": "string",
+                  "rotatedSecrets": [
+                    {}
+                  ]
+                },
+                "clientName": "string",
+                "tokenExchangeSettings": {
+                  "requestedTokenTypes": [
+                    "string"
+                  ],
+                  "subjectTokenTypes": [
+                    "string"
+                  ],
+                  "actorTokenTypes": [
+                    "string"
+                  ],
+                  "actorTokenRequired": false
+                },
+                "enabled": false,
+                "policyId": "string",
+                "clientGroups": {
+                  "tokenExchange": [
+                    "string"
+                  ],
+                  "introspect": [
+                    "string"
+                  ]
+                },
+                "tokenSettings": {
+                  "signingAlg": "string",
+                  "signingKeyLabel": "string",
+                  "encryptAlg": "string",
+                  "encryptEnc": "string",
+                  "encryptKey": "string",
+                  "jwksUri": "https://example.com/resource",
+                  "attributeMap": [
+                    {}
+                  ],
+                  "accessTokenLifetime": {},
+                  "accessTokenType": "default",
+                  "introspectMap": [
+                    {}
+                  ],
+                  "certificateBoundAccessTokens": false,
+                  "dpopBoundAccessTokens": false
+                }
+              }
+            ]
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/sts/oauth/clients"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/sts/oauth/clients`
+
+  Query OIDC STS clients with pagination, sorting, filtering features
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/readstsclients)

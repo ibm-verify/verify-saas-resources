@@ -1,0 +1,145 @@
+info:
+  name: Update the editable attributes of a specific authenticator registration
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v1.0/authenticators/:id"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: id
+      value: "{{authenticator_id}}"
+      type: path
+      description: The authenticator registration identifier.
+  body:
+    type: json
+    data: |-
+      {
+        "attributes": {
+          "accountName": "Savings Account",
+          "applicationId": "com.ibm.security.verifyapp",
+          "applicationVersion": "1.0.5",
+          "deviceId": "3f9821f4-b79f-47e3-9efc-51a48cf00ea7",
+          "deviceName": "John's iPhone",
+          "deviceType": "iPhone",
+          "faceSupport": false,
+          "fingerprintSupport": true,
+          "frontCameraSupport": true,
+          "osVersion": "11.2.1",
+          "pushToken": "5fw75HqyXnivkpmb%3AudWNSI7s",
+          "verifySdkVersion": "1.0.1"
+        },
+        "clientId": "64f20377-6041-47ec-a47f-d9bd0a5095e7",
+        "creationTime": "2018-04-19T09:21:38.414Z",
+        "enabled": true,
+        "id": "7b676daa-8725-472d-a7f2-88f05c0b798b",
+        "owner": "50TPV1B8Q9",
+        "state": "ACTIVE"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("204 No Content", () => expect(res.getStatus()).to.equal(204));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 204 No Content
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id"
+      method: PUT
+    response:
+      status: 204
+      statusText: No Content
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id"
+      method: PUT
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The unauthenticated user does not have the permissions to perform the requested operation",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The access token included in the request is not valid",
+            "messageId": "CSIXX1234X"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/authenticators/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "The resource cannot be found",
+            "messageId": "CSIXX1234X"
+          }
+
+docs: |-
+  `PUT /v1.0/authenticators/{id}`
+
+  Update the editable attributes of a specific authenticator registration for IBM Verify instances or custom mobile authenticators that are built from the IBM Verify SDK. Entitlements: - manageAuthenticatorsAnyUser (Manage authenticator registrations for all users) - manageAuthenticators (Manage authenticator registrations for yourself)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `id` | string | yes | The unique identifier for the registration; set by the server; sent in this request |
+  | `owner` | string | yes | The unique identifier of the owner of the registration; set by the server; sent in this request |
+  | `creationTime` | string | yes | The time at which this registration was created; set by the server; sent in this request |
+  | `clientId` | string | yes | The unique identifier of the authenticator client associated with the registration; set by the server; sent in this request |
+  | `enabled` | boolean | yes | The enabled state of the registration to be used for runtime flows; sent in this request |
+  | `state` | string | yes | The overall state of the authenticator registration. After initial registration, the state will be ENROLLING. The ENROLLING state is the...; set by the server; sent in this request |
+  | `attributes` | object | yes | Additional attributes to be associated with the registration. All values must be URL encoded.; fields: `pushToken`, `accountName`, `applicationId`, `applicationVersion`, `verifySdkVersion`, `deviceName`, `deviceType`, `platformType`, ...; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/updateauthenticator)

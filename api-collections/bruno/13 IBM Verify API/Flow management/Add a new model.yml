@@ -1,0 +1,131 @@
+info:
+  name: Add a new model
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/config/models"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: autoConnect
+      value: "False"
+      type: query
+      description: "If set to true, tasks are connected automatically using these rules: 1. If a task does not have a `next` property, it is automatically linked to the immediate next node's id. 2. If any task (except..."
+      disabled: true
+    - name: showErrors
+      value: "False"
+      type: query
+      description: If set to true, returns issues pertaining the model. The model can still be saved in draft mode. However, all issues need to be fixed before publishing the model.
+      disabled: true
+  body:
+    type: multipart-form
+    data:
+      - name: model
+        type: file
+        value: []
+      - name: name
+        type: text
+        value: string
+      - name: reference
+        type: text
+        value: string
+      - name: description
+        type: text
+        value: string
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/v1.0/config/models"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "errors": [
+              {
+                "messageDescription": "<validation_error_description>",
+                "messageId": "<error_message_id>",
+                "nodeId": "<invalid_node_id>",
+                "nodeName": "<invalid_node_name>"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/config/models"
+      method: POST
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/config/models"
+      method: POST
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+
+docs: |-
+  `POST /v1.0/config/models`
+
+  Creates a new model by uploading a model file and specifying metadata such as name, description, and reference. The model is to be authored in Domain Specific Language (DSL). **Entitlement required:** manageFlows.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`multipart/form-data`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `reference` | string | yes | Unique reference of the model.; sent in this request |
+  | `name` | string | yes | Unique name of the model.; sent in this request |
+  | `model` | string (binary) | yes | File containing the model. Only JSON format is supported.; sent in this request |
+  | `description` | string | no | Description of the model.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/post_v1-0-config-models)

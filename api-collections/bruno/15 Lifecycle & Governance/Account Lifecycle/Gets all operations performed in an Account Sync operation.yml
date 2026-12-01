@@ -1,0 +1,100 @@
+info:
+  name: Gets all operations performed in an Account Sync operation
+  type: http
+  seq: 18
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/reconciliation/operations"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: search
+      value: string
+      type: query
+      description: 'Specify the search param to filter the operations to be fetched. Search can be specified for 1. Application: "applicationId= " Application Id value can be obtained from Get Application List 2....'
+      disabled: true
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["operations", "totalCount"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/reconciliation/operations"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "operations": [
+              {
+                "accountId": "string",
+                "accountName": "string",
+                "applicationId": "string",
+                "applicationName": "string",
+                "name": "string",
+                "operationStatus": "string",
+                "operationType": "REC (Reconciliation start or stop)",
+                "reconId": "string",
+                "remediationPolicy": "ON_TARGET",
+                "reason": {
+                  "statusCode": "string",
+                  "description": "string"
+                },
+                "groupInfo": {
+                  "name": "string",
+                  "id": "string",
+                  "status": "string"
+                },
+                "timestamp": 0
+              }
+            ],
+            "totalCount": 0
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/reconciliation/operations"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/reconciliation/operations`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle) or manageAppAccessOwner (Manage application entitlements) Returns a list of all operations performed in account synchronization for the tenant.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getallreconoperationdetails)

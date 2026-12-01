@@ -1,0 +1,83 @@
+info:
+  name: Retrieve the metadata of a particular SAML Enterprise
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/identitysourcetypes/:sourceTypeId/metadata"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: sourceTypeId
+      value: "{{source_type_id}}"
+      type: path
+      description: The numeric identifier of identity provider type.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: test("200 OK", () => expect(res.getStatus()).to.equal(200));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/identitysourcetypes/:sourceTypeId/metadata"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: ""
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/identitysourcetypes/:sourceTypeId/metadata"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/identitysourcetypes/:sourceTypeId/metadata"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/identitysourcetypes/{sourceTypeId}/metadata`
+
+  The REST interface that retrieves the metadata of a particular SAML Enterprise. Entitlements required: readIdentitySources , manageIdentitySources Note: This endpoint is applicable for the SAML Enterprise type only, i.e. sourceTypeId = 4.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/exportmetadata)

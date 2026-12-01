@@ -1,0 +1,94 @@
+info:
+  name: Deprecated - Retrieve a specific campaign configuration
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/admin/campaigns/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{campaign_id}}"
+      type: path
+      description: Campaign Configuration ID
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["duration", "launchDate", "name", "priority", "type"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/admin/campaigns/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "duration": 0,
+            "launchDate": "2026-11-01T00:00:00Z",
+            "name": "string",
+            "priority": "high",
+            "type": "all",
+            "id": "string",
+            "rev": "string",
+            "tenantId": "string",
+            "tenantUUID": "string",
+            "owner": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            },
+            "description": "string",
+            "reviewer": {
+              "id": "string",
+              "name": "string",
+              "email": "string",
+              "formatted": "string",
+              "givenName": "string",
+              "familyName": "string",
+              "realm": "string",
+              "userType": "string",
+              "description": "string"
+            }
+          }
+
+docs: |-
+  `GET /v1.0/admin/campaigns/{id}`
+
+  The api to get a specific campaign configuration v1.0 (v1.0/admin/campaigns/{id}) is deprecated. The end of life is 31-Dec-2025. Use the following alternative API: GET /v2.0/campaigns/{id} API request is only valid for resources created using V1 version. Attempting to access V2-exclusive resources with the V1 API will result in a 400 error. Additionally, V2 resources are excluded from V1 API filter search results. Get a specific campaign configuration and manage it. If called by an application owner, the API can retrieve only configurations that the owner created or that contain at least one application that the owner owns. Entitlements required: manageAccessCertification [Manage Access...
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/admingetcampaignbyid)

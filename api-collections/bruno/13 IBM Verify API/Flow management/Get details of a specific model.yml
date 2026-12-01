@@ -1,0 +1,160 @@
+info:
+  name: Get details of a specific model
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/config/models/:reference"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: includeModelData
+      value: "True"
+      type: query
+      description: If set to true, includes the model data in the response.
+      disabled: true
+    - name: showErrors
+      value: "False"
+      type: query
+      description: If set to true, returns issues pertaining the model. The model can still be saved in draft mode. However, all issues need to be fixed before publishing the model.
+      disabled: true
+    - name: reference
+      value: "{{reference}}"
+      type: path
+      description: Reference of the model.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/:reference"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "tags": [
+              "string"
+            ],
+            "create_time": 0,
+            "description": "string",
+            "id": "string",
+            "name": "string",
+            "reference": "string",
+            "status": "string",
+            "tenantId": "string",
+            "update_time": 0,
+            "errors": [
+              {
+                "messageDescription": "<validation_error_description>",
+                "messageId": "<error_message_id>",
+                "nodeId": "<invalid_node_id>",
+                "nodeName": "<invalid_node_name>"
+              }
+            ],
+            "model": {
+              "model": [
+                {
+                  "branches": [
+                    {}
+                  ],
+                  "id": "<unique_task_id>",
+                  "input": "<task_specific_input_params_if_any>",
+                  "next": {
+                    "node": "<id_of_next_task_to_execute>"
+                  },
+                  "output": "<task_specific_output_params_if_any>",
+                  "taskName": "<unique_task_name>",
+                  "taskType": "<task_type>"
+                }
+              ],
+              "propertiesSchemaVersion": 1,
+              "reference": "flow_with_approval"
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/:reference"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/:reference"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/:reference"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+
+docs: |-
+  `GET /v1.0/config/models/{reference}`
+
+  Retrieves detailed information about a specific model, identified by its reference. **Entitlement required:** readFlows, manageFlows.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-config-models-reference)

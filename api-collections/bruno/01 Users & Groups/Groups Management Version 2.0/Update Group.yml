@@ -1,0 +1,188 @@
+info:
+  name: Update Group
+  type: http
+  seq: 6
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/v2.0/Groups/:id"
+  headers:
+    - name: Content-Type
+      value: application/scim+json
+    - name: Accept
+      value: application/scim+json
+  params:
+    - name: themeId
+      value: string
+      type: query
+      description: The identifier of the theme that you want to apply.
+      disabled: true
+    - name: id
+      value: "{{group_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  body:
+    type: json
+    data: |-
+      {
+        "schemas": [
+          "urn:ietf:params:scim:schemas:core:2.0:Group"
+        ],
+        "displayName": "Engineering Updated",
+        "members": [
+          {
+            "type": "user",
+            "value": "{{user_id}}"
+          }
+        ]
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v2.0/Groups/:id"
+      method: PUT
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "grp-a1b2c3d4-0000-0000-0000-000000000001",
+            "displayName": "Engineering",
+            "members": [
+              {
+                "value": "620b2a00-6c13-4300-8b07-6b7db96c7de1",
+                "$ref": "https://example.com/resource",
+                "addresses": [
+                  {
+                    "locality": "string",
+                    "country": "string",
+                    "type": "work",
+                    "streetAddress": "string",
+                    "postalCode": "string",
+                    "formatted": "string",
+                    "primary": false,
+                    "region": "string"
+                  }
+                ],
+                "emails": [
+                  {
+                    "type": "work",
+                    "value": "user@example.com"
+                  }
+                ],
+                "name": {
+                  "formatted": "string",
+                  "familyName": "string",
+                  "givenName": "string",
+                  "middleName": "string"
+                },
+                "type": "user",
+                "userName": "string"
+              }
+            ],
+            "schemas": [
+              "urn:ietf:params:scim:schemas:core:2.0:Group"
+            ]
+          }
+  - name: 400 Bad Request
+    request:
+      url: "{{baseUrl}}/v2.0/Groups/:id"
+      method: PUT
+    response:
+      status: 400
+      statusText: Bad Request
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v2.0/Groups/:id"
+      method: PUT
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/v2.0/Groups/:id"
+      method: PUT
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "schemas": [
+              "urn:ietf:params:scim:api:messages:2.0:Error"
+            ],
+            "status": "string",
+            "detail": "string"
+          }
+
+docs: |-
+  Replace a group resource. Include all members — omitted values are removed.
+
+  **Entitlements:** `manageUserGroups`, `manageAllUserGroups`, `manageUserStandardGroups`, `manageGroups`, `manageStandardGroups`, `manageGroupMembers`, `manageStandardGroupMembers`
+
+  **Body fields** (`application/scim+json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `schemas` | array of string | yes | An array of strings that contain the URIs that indicate the namespaces of the SCIM schemas that define the attributes in the current JSON...; sent in this request |
+  | `displayName` | string | yes | The display name of the group. Maximum length is 255 characters.; sent in this request |
+  | `members` | array of object | no | A list of members that are being added. When creating a group, the number of elements must be less than or equal to 10,000.; fields: `type`, `value`; sent in this request |
+  | `urn:ietf:params:scim:schemas:extension:ibm:2.0:Group` | object | no | fields: `description`, `owners`, `attachedPasswordPolicy`, `organizations` |
+  | `urn:ietf:params:scim:schemas:extension:ibm:2.0:Notification` | object | no | fields: `notifyType`, `notifyPassword`, `notifyManager` |
+  | `externalId` | string | no | Identifier of the Group resource as defined by the provisioning client. Maximum length is 240 characters. |
+  | `visible` | boolean | no |  |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/putgroup)

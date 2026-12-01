@@ -1,0 +1,118 @@
+info:
+  name: Bulk create or patch consent records
+  type: http
+  seq: 2
+
+http:
+  method: PATCH
+  url: "{{baseUrl}}/v1.0/privacy/consents"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "op": "add",
+          "value": {
+            "purposeId": "string",
+            "state": 0,
+            "subjectId": "string",
+            "isExternalSubject": false,
+            "isGlobal": false,
+            "attributeId": "string",
+            "attributeValue": "john.doe@example.com",
+            "accessTypeId": "string",
+            "geoIP": "192.0.2.1",
+            "startTime": 1589178082,
+            "endTime": 1590178082,
+            "customAttributes": [
+              {
+                "name": "string",
+                "value": "string"
+              }
+            ]
+          },
+          "path": "null"
+        }
+      ]
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("207 Multi-Status", () => expect(res.getStatus()).to.equal(207));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 207 Multi-Status
+    request:
+      url: "{{baseUrl}}/v1.0/privacy/consents"
+      method: PATCH
+    response:
+      status: 207
+      statusText: Multi-Status
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string",
+            "results": [
+              {
+                "op": "add",
+                "value": {
+                  "purposeId": "string",
+                  "state": 0,
+                  "subjectId": "string",
+                  "isExternalSubject": false,
+                  "isGlobal": false,
+                  "attributeId": "string",
+                  "attributeValue": "john.doe@example.com",
+                  "accessTypeId": "string",
+                  "geoIP": "192.0.2.1",
+                  "startTime": 1589178082,
+                  "endTime": 1590178082,
+                  "customAttributes": [
+                    {}
+                  ]
+                },
+                "path": "null",
+                "result": "string",
+                "error": "string"
+              }
+            ]
+          }
+
+docs: |-
+  `PATCH /v1.0/privacy/consents`
+
+  Use this API to create new or update existing consent records in bulk at runtime. op="add" is the only supported operation and "value" is a consent record. Entitlements required: createPrivacyConsent (Create privacy consent records)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an array of objects)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `op` | string | yes | Patch Operation, 'add' and 'replace' are the only allowed values; sent in this request |
+  | `value` | object | yes | fields: `subjectId`, `purposeId`, `isExternalSubject`, `isGlobal`, `attributeId`, `attributeValue`, `accessTypeId`, `geoIP`, ...; sent in this request |
+  | `path` | string | no | Path of the resource, allowed values are null, '', OR '/' OR '/:id/endTime; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/patchbulkconsent)

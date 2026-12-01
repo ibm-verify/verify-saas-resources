@@ -1,0 +1,6 @@
+info:
+  name: One-time Password
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,112 @@
+info:
+  name: Get a smartcard and other X.509 certificate providers
+  type: http
+  seq: 4
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/smartcard-providers/:smartcardProviderId"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: smartcardProviderId
+      value: "{{smartcard_provider_id}}"
+      type: path
+      description: smartcardProviderId path parameter.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["identitySourceEnabled", "identitySourceId", "instanceName", "jitpEnabled", "subjectKeyIdentifier", "uniqueUserIdentifier"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/smartcard-providers/:smartcardProviderId"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "identitySourceEnabled": false,
+            "identitySourceId": "<UUID>",
+            "instanceName": "MTLS-Auth provider",
+            "jitpEnabled": false,
+            "subjectKeyIdentifier": "6D:55:3E:F9:5D:82:14:C5:03:D2:93:4A:64:D9:0A:A1:CC:FB:B9:A0",
+            "uniqueUserIdentifier": "string",
+            "enabled": false,
+            "attributeMappings": [
+              {
+                "attrId": "3",
+                "idsAttrName": "mail",
+                "jitpOption": "ALWAYS",
+                "postEval": {
+                  "custom": "idsuser.$property[0]",
+                  "id": "base64encoding"
+                }
+              }
+            ],
+            "smartcardProviderId": "<UUID>",
+            "uniqueUserIdentifierRequestRule": "requestContext.subjectCN[0].split('@')[0]"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/config/v1.0/smartcard-providers/:smartcardProviderId"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/smartcard-providers/:smartcardProviderId"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /config/v1.0/smartcard-providers/{smartcardProviderId}`
+
+  Retrieves the smartcard and other X.509 certificate provider configuration. Entitlements required: readIdentitySources (Read identity providers) or manageIdentitySources (Manage identity providers). Note: You only need one entitlement, but you can have more than one.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getsmartcardproviderbyid)

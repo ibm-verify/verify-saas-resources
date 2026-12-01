@@ -1,0 +1,87 @@
+info:
+  name: Register a domain for email authentication
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/notification/config/v1.0/email-domain-auth"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "domain": "example.com"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("201 Created", () => expect(res.getStatus()).to.equal(201));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["domain", "expiresAt", "message", "providers"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 201 Created
+    request:
+      url: "{{baseUrl}}/notification/config/v1.0/email-domain-auth"
+      method: POST
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "domain": "example.com",
+            "expiresAt": "2026-02-10T16:59:00Z",
+            "message": "Add the DNS records and run verification once DNS propagation completes.",
+            "providers": [
+              {
+                "domainVerified": false,
+                "ownershipVerified": false,
+                "provider": "email-provider",
+                "requiredAction": "ADD_PROVIDER_DNS",
+                "requiredDnsRecords": [
+                  {
+                    "host": "em123.example.com",
+                    "type": "CNAME",
+                    "value": "mail-server.example.net"
+                  }
+                ]
+              }
+            ]
+          }
+
+docs: |-
+  `POST /notification/config/v1.0/email-domain-auth`
+
+  Registers a domain for sending authenticated emails. Returns DNS records that must be added to the domain before verification can be completed. Entitlements required: manageEmailNotificationDomainAuth (Manage Email Notification Domain Authentication).
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `domain` | string | yes | Domain name to register for email authentication; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/registerdomainauthentication)

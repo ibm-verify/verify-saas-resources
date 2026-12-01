@@ -1,0 +1,115 @@
+info:
+  name: Retrieve a specific privacy rule in a tenant
+  type: http
+  seq: 28
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/privacy/rules/:id"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{rule_id}}"
+      type: path
+      description: Privacy Rule id
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/rules/:id"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": "string",
+            "name": "string",
+            "description": "string",
+            "startTime": 1589178082,
+            "endTime": 1590178082,
+            "discloseable": true,
+            "assentUIDefault": false,
+            "legalCategory": 1,
+            "tags": [
+              "string"
+            ],
+            "meta": {
+              "createdTime": 1589178082,
+              "lastModifiedTime": 0
+            },
+            "decision": {
+              "result": "ALLOW",
+              "reason": "string",
+              "script": "string"
+            },
+            "conditions": [
+              {
+                "id": "string",
+                "accessTypeId": "string",
+                "purposeId": "string",
+                "attributeId": "string",
+                "geography": {
+                  "continentCode": "EU",
+                  "countryCode": "DE",
+                  "subdivisionOneCode": "BY",
+                  "subdivisionTwoCode": "BY"
+                },
+                "purposeTag": "string",
+                "isExternalSubject": false,
+                "subjectGroup": "string"
+              }
+            ]
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/rules/:id"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `GET /config/v1.0/privacy/rules/{id}`
+
+  Use this API to retrieve an existing privacy rule. Entitlements required (one of the following): readPrivacyPolicy (Read privacy rules and policy) managePrivacyPolicy (Manage privacy rules and policy)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getprivacyrule)

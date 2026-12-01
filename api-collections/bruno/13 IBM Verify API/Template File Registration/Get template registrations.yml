@@ -1,0 +1,85 @@
+info:
+  name: Get template registrations
+  type: http
+  seq: 1
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/branding/registration/:type"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: type
+      value: "{{type}}"
+      type: path
+      description: "Template type. Valid asset types are: js, css, image, icon, font"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/branding/registration/:type"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": {
+              "tenant": "string",
+              "component": "string",
+              "name": "string",
+              "revision": 0
+            },
+            "contentMaxSize": 0
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/branding/registration/:type"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "string",
+            "messageDescription": "string"
+          }
+
+docs: |-
+  `GET /v1.0/branding/registration/{type}`
+
+  List all the template files that have been registered. Entitlements required: manageTemplates (Manage templates and themes) or readTemplates (Read templates and themes)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/gettenantbasedtemplateregistrationsontype)

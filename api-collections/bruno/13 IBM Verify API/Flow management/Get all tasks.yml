@@ -1,0 +1,108 @@
+info:
+  name: Get all tasks
+  type: http
+  seq: 8
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/config/models/tasks"
+  headers:
+    - name: Accept
+      value: application/json
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/tasks"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "types": [
+              {
+                "branches": [
+                  {
+                    "condition": {},
+                    "next": {}
+                  }
+                ],
+                "id": "<unique_task_id>",
+                "input": "<task_specific_input_params_if_any>",
+                "next": {
+                  "node": "<id_of_next_task_to_execute>"
+                },
+                "output": "<task_specific_output_params_if_any>",
+                "taskName": "<unique_task_name>",
+                "taskType": "<task_type>"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/tasks"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+  - name: 403 Forbidden
+    request:
+      url: "{{baseUrl}}/v1.0/config/models/tasks"
+      method: GET
+    response:
+      status: 403
+      statusText: Forbidden
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "<error_message>",
+            "messageId": "<error_message_id>"
+          }
+
+docs: |-
+  `GET /v1.0/config/models/tasks`
+
+  Retrieves the list of custom tasks for a given tenant, including task details such as ID, name, type, and input/output configurations. **Entitlement required:** readFlows, manageFlows.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-config-models-tasks)

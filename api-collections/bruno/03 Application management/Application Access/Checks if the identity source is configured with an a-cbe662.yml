@@ -1,0 +1,105 @@
+info:
+  name: Checks if the identity source is configured with an application
+  type: http
+  seq: 3
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/applications/identitySources/:identitySourceId/applications"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: identitySourceId
+      value: "{{identity_source_id}}"
+      type: path
+      description: The identiy source ID for which details are being requested.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/applications/identitySources/:identitySourceId/applications"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "_embedded": {
+              "applications": [
+                {
+                  "applicationState": "string",
+                  "approvalRequired": "string",
+                  "customIcon": "https://example.com/resource",
+                  "defaultIcon": "https://example.com/resource",
+                  "description": "string",
+                  "icon": "https://example.com/resource",
+                  "name": "string",
+                  "providers": {},
+                  "provisioning": {
+                    "authentication": {},
+                    "attributeMappings": [],
+                    "reverseAttributeMappings": [],
+                    "policies": {},
+                    "extension": {},
+                    "provisioningState": "string"
+                  },
+                  "provisioningMode": "string",
+                  "templateId": "string",
+                  "type": "string",
+                  "visibleOnLaunchpad": "string"
+                }
+              ]
+            },
+            "_links": {
+              "self": {
+                "href": "https://example.com/resource"
+              }
+            }
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/applications/identitySources/:identitySourceId/applications"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: text/plain
+      body:
+        type: text
+        data: ""
+
+docs: |-
+  `GET /v1.0/applications/identitySources/{identitySourceId}/applications`
+
+  Entitlements required: manageAppAccessAdmin (Manage application lifecycle). Under the provisioning section the attributeMappings, reverseAttributeMappings, policies and extension sections will always be an empty object. Even though swagger mentions the provisioningState attribute in the example, the same is not returned in the response.
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/searchappsbyidentitysource)

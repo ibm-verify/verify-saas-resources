@@ -1,0 +1,139 @@
+info:
+  name: Search the assignments
+  type: http
+  seq: 22
+
+http:
+  method: POST
+  url: "{{baseUrl}}/v1.0/entitlements/assignments/search"
+  headers:
+    - name: Accept
+      value: application/json
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: user
+      value: string
+      type: query
+      description: The user code to be filtered. The assignment made to this particular user will be filtered.
+      disabled: true
+    - name: group
+      value: string
+      type: query
+      description: The group code to be filtered. The assignment made to this particular group will be filtered.
+      disabled: true
+    - name: type
+      value: USER
+      type: query
+      description: The assignment type filter [USER, GROUP, DYNAMIC_GROUP]. By default, user, group and dynamic group assignments will be listed. Otherwise assignments will be filtered based on type.
+      disabled: true
+    - name: includeRights
+      value: "False"
+      type: query
+      description: Includes rights for each assignment if present.
+      disabled: true
+    - name: limit
+      value: "500"
+      type: query
+      description: The maximum number of resources for a page. By default, a maximum of 500 resources are returned, if no limit query parameter is passed. For example, if the limit parameter is set to 25, then, 25...
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number used to get resources for specific page. Resources are returned for first page if no page query parameter is passed or less than 1 is passed. For example, if the page parameter is set to...
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "application": "<unique identifier>",
+        "name": "Test entitlement unique name",
+        "type": "role",
+        "code": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+        "description": "Test entitlement description",
+        "subType": "regular",
+        "category": "Test category",
+        "extRef": "<unique_identifier>"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/entitlements/assignments/search"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 0,
+            "page": 0,
+            "limit": 0,
+            "resources": [
+              {
+                "code": "f165f244-43dc-4a54-bb6d-fe3dyd81d8233",
+                "type": "USER",
+                "entitlement": "d865f244-43dc-4a54-bb6d-fe31ed81d821",
+                "entitlementName": "read",
+                "entitlementType": "role",
+                "entitlementSubType": "regular",
+                "entitlementExtRef": "<unique_identifier>",
+                "application": "5519128428712589829",
+                "rights": false,
+                "rightValues": "[read, write, read_write]",
+                "properties": {
+                  "rightsRef": "permissionSet",
+                  "rightsLabel": "Rights",
+                  "mandatory": "false",
+                  "multivalue": "true",
+                  "type": "reference",
+                  "canonicalValues": "[admin, user]"
+                },
+                "user": "6000005EKH"
+              }
+            ]
+          }
+
+docs: |-
+  `POST /v1.0/entitlements/assignments/search`
+
+  The API returns the assignment details associated with an entitlement. The assignment can be filtered based on whether the assignment is related to a particular user, a group, or both. Entitlements required: tenantadmin [Tenant Administrator], manageAppAccessOwner [Manage Application Entitlements], manageEntitlements [Manage Entitlements], readEntitlements [Read Entitlements].
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Body fields** (`application/json`, an object)
+
+  | Field | Type | Required | Description |
+  |---|---|---|---|
+  | `name` | string | yes | Unique name of the entitlement across the application.; sent in this request |
+  | `type` | string | yes | Specifies the type of the entitlement. Supported values are:1. role - To create an application role or dynamic role.2. permission - To...; one of `role`, `permission`; sent in this request |
+  | `application` | string | yes | Application code is the unique identifier of an application. If type is specified as 'permission' or 'role' with subtype as 'regular', then...; sent in this request |
+  | `code` | string | no | Code of the entitlement. Entitlement code is the unique identifier of an entitlement.; sent in this request |
+  | `description` | string | no | Description of the entitlement.; sent in this request |
+  | `subType` | string | no | [Deprecated] Specifies the subtype of the entitlement. Supported values are:1. regular - (default) If type is specified as permission, then...; one of `regular`, `dynamic`; sent in this request |
+  | `category` | string | no | Category of the entitlement.; sent in this request |
+  | `extRef` | string | no | Unique identifier of the mapped object in the connected application.; sent in this request |
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/findassignments_0)

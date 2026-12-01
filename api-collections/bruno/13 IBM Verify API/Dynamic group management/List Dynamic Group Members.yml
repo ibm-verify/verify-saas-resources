@@ -1,0 +1,119 @@
+info:
+  name: List Dynamic Group Members
+  type: http
+  seq: 9
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/v1.0/dynamicgroups/:id/members"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: details
+      value: "false"
+      type: query
+      description: If details is set to true, it provides additional information about the user who is active member of the dynamic group, user who created or last modified the dynamic group.
+      disabled: true
+    - name: attributes
+      value: string
+      type: query
+      description: "Filter the result based on attributes. Supported attributes: user, userType. For example: search=user,userType (The response is filtered to include only user and userType.)"
+      disabled: true
+    - name: countMembers
+      value: "true"
+      type: query
+      description: If countMembers is set to true, the total number of active members in the dynamic group is calculated.
+      disabled: true
+    - name: limit
+      value: "20"
+      type: query
+      description: The maximum number of resources for a page. By default, up to 25 resources are returned per page if the limit query parameter is not specified. The maximum allowable value for the limit parameter is...
+      disabled: true
+    - name: page
+      value: "1"
+      type: query
+      description: Page number used to get resources for specific page. Resources are returned for first page if no page query parameter is passed or less than 1 is passed. For example, if the page parameter is set to...
+      disabled: true
+    - name: id
+      value: "{{dynamic_group_id}}"
+      type: path
+      description: Resource ID. Defaults to the variable stored by this folder's create/list request.
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id/members"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "count": 10,
+            "page": 1,
+            "limit": 1,
+            "resources": [
+              {
+                "user": "3260007AGC",
+                "userType": "regular",
+                "creationUser": "3260007ABC",
+                "creationDate": 1728898904061,
+                "lastModUser": "3260007ADC",
+                "lastModTime": 1728898904061,
+                "userDetails": "{\"id\":\"3260007AGC\",\"userName\":\"user1\",\"email\":\"user1@example.com\"}",
+                "creationUserDetails": "{\"id\":\"3260007ABC\",\"userName\":\"user2\",\"email\":\"user2@example.com\"}",
+                "lastModUserDetails": "{\"id\":\"3260007ADC\",\"userName\":\"user3\",\"email\":\"user3@example.com\"}"
+              }
+            ]
+          }
+  - name: 401 Unauthorized
+    request:
+      url: "{{baseUrl}}/v1.0/dynamicgroups/:id/members"
+      method: GET
+    response:
+      status: 401
+      statusText: Unauthorized
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageId": "<error_message_id>",
+            "messageDescription": "<error_message>"
+          }
+
+docs: |-
+  List the current computed members of a dynamic group.
+
+  **API reference:** Retrieves all the active membership for a dynamic group where the dynamic group's state is one of the following: active, active_waiting, active_inprogress, active_reviewpublish, or active_failed.
+
+  **Entitlements:** `tenantAdmin`, `manageDynamicGroups`, `readDynamicGroups`
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/get_v1-0-dynamicgroups-id-members)

@@ -1,0 +1,6 @@
+info:
+  name: 19 AI Agents
+  type: folder
+
+request:
+  auth: inherit

@@ -1,0 +1,6 @@
+info:
+  name: User Self Care API
+  type: folder
+
+request:
+  auth: inherit

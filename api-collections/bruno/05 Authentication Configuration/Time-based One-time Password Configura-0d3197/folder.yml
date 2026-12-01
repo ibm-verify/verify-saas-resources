@@ -1,0 +1,6 @@
+info:
+  name: Time-based One-time Password Configuration 2.0
+  type: folder
+
+request:
+  auth: inherit

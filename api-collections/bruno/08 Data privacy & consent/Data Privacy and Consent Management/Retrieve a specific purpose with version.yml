@@ -1,0 +1,101 @@
+info:
+  name: Retrieve a specific purpose with version
+  type: http
+  seq: 7
+  tags:
+    - read-only
+
+http:
+  method: GET
+  url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version"
+  headers:
+    - name: Accept
+      value: application/json
+  params:
+    - name: id
+      value: "{{purpose_id}}"
+      type: path
+      description: Purpose id
+    - name: version
+      value: "{{version}}"
+      type: path
+      description: Purpose version
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("200 OK", () => expect(res.getStatus()).to.equal(200));
+        test("Response is JSON", () => expect(res.getBody()).to.satisfy(v => v !== null && typeof v === "object"));
+        test("Has required fields", () => expect(res.getBody()).to.include.keys(["accessTypes", "name"]));
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: 200 OK
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version"
+      method: GET
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "accessTypes": [
+              {
+                "id": "string"
+              }
+            ],
+            "name": "string",
+            "id": "string",
+            "tags": [
+              "string"
+            ],
+            "version": 0,
+            "similarToVersion": 0,
+            "defaultConsentDuration": 1,
+            "description": "string",
+            "state": 0,
+            "previousConsentApply": true,
+            "hasDraft": false,
+            "latestVersion": 0
+          }
+  - name: 404 Not Found
+    request:
+      url: "{{baseUrl}}/config/v1.0/privacy/purposes/:id/:version"
+      method: GET
+    response:
+      status: 404
+      statusText: Not Found
+      headers:
+        - name: Content-Type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "messageDescription": "String message",
+            "messageId": "CSIBTXXXXE"
+          }
+
+docs: |-
+  `GET /config/v1.0/privacy/purposes/{id}/{version}`
+
+  Use this API to retrieve an existing purpose with a specific version. Entitlements required (one of the following): readPurpose (Read privacy purposes and EULA) managePurpose (Manage privacy purposes and EULA)
+
+  Generated from the documented schema. Body and parameter values are placeholders and have not been run against a tenant.
+
+  **Source:** IBM Verify OpenAPI spec
+
+  📖 [Official documentation](https://docs.verify.ibm.com/verify/reference/getpurpose)

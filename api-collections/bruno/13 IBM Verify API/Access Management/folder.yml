@@ -1,0 +1,6 @@
+info:
+  name: Access Management
+  type: folder
+
+request:
+  auth: inherit
